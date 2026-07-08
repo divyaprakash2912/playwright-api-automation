@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Marketing V1 Campaign Response",
+  "description": "Loose schema for SDA V1 create/get campaign response (result already unwrapped by service)",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id", "name"],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "description": "Campaign ID"
+    },
+    "name": {
+      "type": "string",
+      "description": "Campaign name"
+    },
+    "campaign_type": {
+      "type": "string",
+      "description": "Campaign type e.g. AUCTION"
+    },
+    "page_type": {
+      "type": "string",
+      "description": "Page type e.g. home_page, search_results"
+    },
+    "campaign_start_date": {
+      "type": "string",
+      "description": "Campaign start date"
+    },
+    "campaign_end_date": {
+      "type": "string",
+      "description": "Campaign end date"
+    },
+    "budget_setting": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Budget configuration"
+    },
+    "bidding_strategy": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Bidding strategy configuration"
+    },
+    "ad_inventories": {
+      "type": "array",
+      "description": "Ad inventory list",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "frequency_capping": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Frequency capping configuration"
+    }
+  }
+}

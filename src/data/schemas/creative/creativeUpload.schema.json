@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "creativeUpload",
+  "description": "Schema for creative upload POST /upload response",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "creatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "_id": { "type": "string" },
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "fileSize": { "type": "number" },
+          "uploadedAt": { "type": "string" }
+        },
+        "required": ["_id", "name", "type", "fileSize", "uploadedAt"]
+      }
+    }
+  },
+  "required": ["creatives"]
+}

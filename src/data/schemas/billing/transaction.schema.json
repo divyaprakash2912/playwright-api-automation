@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CreateTransactionResponse",
+  "type": "object",
+  "properties": {
+    "result": {
+      "type": "object",
+      "properties": {
+        "os_transaction_id": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["ACCEPTED", "PENDING", "REJECTED"] },
+        "partner_transaction_id": { "type": "string" },
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      },
+      "required": ["os_transaction_id", "status"]
+    },
+    "requestId": { "type": "string" }
+  },
+  "required": ["result", "requestId"]
+}

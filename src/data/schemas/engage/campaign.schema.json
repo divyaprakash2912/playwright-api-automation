@@ -1,0 +1,146 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Engage Service Campaign Response",
+  "type": "object",
+  "properties": {
+    "result": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Campaign ID"
+        },
+        "agencyId": {
+          "type": "integer",
+          "description": "Agency ID"
+        },
+        "entityId": {
+          "type": "integer",
+          "description": "Entity ID"
+        },
+        "entityType": {
+          "type": "string",
+          "description": "Entity type"
+        },
+        "clientId": {
+          "type": "integer",
+          "description": "Client ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Campaign name"
+        },
+        "country": {
+          "type": "string",
+          "description": "Country"
+        },
+        "type": {
+          "type": "string",
+          "description": "Campaign type",
+          "enum": ["TTYA_AUDIENCE", "RETARGETING"]
+        },
+        "creationDate": {
+          "type": "integer",
+          "description": "Campaign creation timestamp"
+        },
+        "objective": {
+          "type": "string",
+          "description": "Campaign objective"
+        },
+        "status": {
+          "type": "string",
+          "description": "Campaign status",
+          "enum": ["DRAFT", "ACTIVE", "PAUSED", "COMPLETED", "PROCESSING"]
+        },
+        "effectiveStatus": {
+          "type": "string",
+          "description": "Effective campaign status",
+          "enum": ["DRAFT", "ACTIVE", "PAUSED", "COMPLETED", "PROCESSING"]
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "description": "Delivery status"
+        },
+        "startDate": {
+          "type": "integer",
+          "description": "Campaign start date timestamp"
+        },
+        "originalStartDate": {
+          "type": "integer",
+          "description": "Original start date timestamp"
+        },
+        "endDate": {
+          "type": "integer",
+          "description": "Campaign end date timestamp"
+        },
+        "category": {
+          "type": "string",
+          "description": "Campaign category"
+        },
+        "brief": {
+          "type": "string",
+          "description": "Campaign brief"
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Campaign metadata with nested structures and audit info"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "User who created the campaign"
+        },
+        "eventConfigurations": {
+          "type": ["object", "null"],
+          "description": "Event configurations"
+        },
+        "audiences": {
+          "type": "array",
+          "description": "Associated audiences",
+          "items": {
+            "type": "object",
+            "properties": {
+              "campaignId": {
+                "type": "integer"
+              },
+              "clientId": {
+                "type": "integer"
+              },
+              "audienceId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "info": {
+                "type": "object"
+              },
+              "estimates": {
+                "type": "object"
+              }
+            },
+            "required": ["audienceId", "name"]
+          }
+        },
+        "journey": {
+          "type": "array",
+          "description": "Journey configuration",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": ["id", "clientId", "name", "status", "audiences"]
+    },
+    "requestId": {
+      "type": "string",
+      "description": "Request ID for tracking"
+    }
+  },
+  "required": ["result", "requestId"]
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Marketing V1 Campaign List Response",
+  "description": "Loose schema for SDA V1 list campaigns response (result already unwrapped by service — body is the array or object)",
+  "oneOf": [
+    {
+      "type": "array",
+      "description": "Direct array of campaign items",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "description": "Paginated response wrapper",
+      "additionalProperties": true,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "total": { "type": "integer" },
+        "offset": { "type": "integer" },
+        "limit": { "type": "integer" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Defect Report — Comments Service API</title>
+<style>
+  @page { size: A4; margin: 22mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 22px; margin-bottom: 2px; }
+  .subtitle { color: #555; font-size: 12px; margin-bottom: 18px; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 11px; }
+  .meta-table td { padding: 3px 8px 3px 0; color: #333; }
+  .meta-table td.label { font-weight: 600; width: 140px; color: #555; }
+
+  h2.section-title {
+    font-size: 15px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  .defect {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+  .defect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f4f4f5;
+    border-bottom: 1px solid #ddd;
+  }
+  .defect-id { font-weight: 700; font-size: 13px; }
+  .defect-title { font-weight: 600; font-size: 13px; margin-left: 6px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .sev-critical { background: #b91c1c; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #6b7280; }
+  .status-open { background: #b91c1c; }
+  .status-fixed { background: #16a34a; }
+  .status-env { background: #7c3aed; }
+
+  .defect-body { padding: 10px 12px; }
+  .field { margin-bottom: 8px; }
+  .field-label { font-weight: 700; font-size: 10.5px; text-transform: uppercase; color: #555; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .field-value { font-size: 11.5px; }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 4px 0 0 0;
+  }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; font-size: 10.5px; }
+  ol, ul { margin: 2px 0 2px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+
+  table.affected {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  table.affected th, table.affected td {
+    border: 1px solid #ddd;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  table.affected th { background: #fafafa; }
+
+  .badges { display: flex; gap: 6px; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 8px; }
+  .summary-table th, .summary-table td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+  .summary-table th { background: #f4f4f5; }
+
+  .footer-note { font-size: 10px; color: #777; margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Defect Report — Comments Service API</h1>
+<div class="subtitle">playwright-api-framework · QA Environment · Compiled from automated API test runs</div>
+
+<table class="meta-table">
+  <tr><td class="label">Environment</td><td>QA (<code>ENV=qa</code>, <code>BASE_URL=http://test.onlinesales.ai</code>)</td></tr>
+  <tr><td class="label">Test Suite</td><td><code>src/tests/Internal/comments-service/comments-crud.spec.ts</code> — 120 tests tagged <code>@comments</code> (create/get/list comments, field validation, pagination, time-range filters, auth)</td></tr>
+  <tr><td class="label">Result</td><td>56 passed / 64 failed (after framework fixes — see note below)</td></tr>
+  <tr><td class="label">Report Date</td><td>2026-07-08</td></tr>
+  <tr><td class="label">Prepared By</td><td>QA Automation (Playwright API Framework)</td></tr>
+</table>
+
+<p style="font-size:11px; color:#444;">
+  Prior to this report, the suite had 105/120 failing due to three <strong>test-framework</strong> issues, all now fixed:
+  <code>CommentsApi.fetch()</code> was calling the wrong endpoint (unresolved <code>{comment_id}</code> path segment),
+  the required <code>clientId</code> field/token were missing from the local test config, and the response schema
+  still required fields (<code>hadesEntityId</code>/<code>hadesEntityType</code>) the API no longer returns at the
+  top level. Those are corrected in the framework. The <strong>64 failures below are genuine API defects</strong> —
+  confirmed by direct calls against the QA host independent of the test framework — and are grouped by root cause
+  rather than listed as 64 separate issues.
+</p>
+
+<h2 class="section-title">Summary</h2>
+<table class="summary-table">
+  <tr><th>ID</th><th>Title</th><th>Component</th><th>Failing Tests</th><th>Severity</th><th>Status</th></tr>
+  <tr><td>CS-DEF-001</td><td>Missing <code>X-UA-Token</code> auth header still returns HTTP 200 (auth bypass)</td><td>POST /commentsService/comments</td><td>1</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>CS-DEF-002</td><td><code>hadesEntityId</code> / <code>hadesEntityType</code> accepted with null, empty, boolean, negative, decimal, or omitted values</td><td>POST /commentsService/comments</td><td>16</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>CS-DEF-003</td><td><code>entityId</code> / <code>entityType</code> accepted with null, empty, boolean, negative, decimal, or omitted values</td><td>POST /commentsService/comments</td><td>13</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>CS-DEF-004</td><td><code>comments[]</code> array, <code>message</code>, <code>timestamp</code>, <code>attachments</code> not validated on create</td><td>POST /commentsService/comments</td><td>10</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>CS-DEF-005</td><td><code>limit</code> / <code>offset</code> accept negative and non-numeric values without rejection</td><td>POST/GET /commentsService/comments</td><td>4</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>CS-DEF-006</td><td>Required filter fields (<code>hadesEntityId</code>, <code>hadesEntityType</code>, <code>entityId</code>, <code>entityType</code>) not enforced on list/fetch when missing, null, or invalid</td><td>GET /commentsService/comments (list)</td><td>14</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>CS-DEF-007</td><td><code>fromTime</code> / <code>toTime</code> / <code>limit</code> filters not validated (string values, inverted range, future range accepted)</td><td>GET /commentsService/comments (list)</td><td>5</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>CS-DEF-008</td><td>Negative timestamps observed in list response</td><td>GET /commentsService/comments (list)</td><td>1</td><td><span class="badge sev-low">Low</span></td><td><span class="badge status-open">Open</span></td></tr>
+</table>
+
+<h2 class="section-title">Open Defects</h2>
+
+<!-- CS-DEF-001 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">CS-DEF-001</span><span class="defect-title">Missing X-UA-Token still returns HTTP 200 — authentication not enforced</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>POST /commentsService/comments</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      A create-comment request sent with no <code>X-UA-Token</code> header is accepted and processed, returning
+      <code>HTTP 200</code> with the comment persisted. The endpoint does not verify caller identity before writing
+      data, allowing unauthenticated writes to the comments store.
+    </div></div>
+    <div class="field"><div class="field-label">Representative Failure</div><div class="field-value">
+      <code>Post_Comment_79: Missing X-UA-Token returns 401</code> —
+      <code>expect([401, 403, 404, 503]).toContain(res.status())</code> → received <code>200</code>
+      (<code>comments-crud.spec.ts:753</code>)
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li>Send <code>POST http://test.onlinesales.ai/commentsService/comments</code> with a valid JSON body but
+        omit the <code>X-UA-Token</code> header.</li>
+        <li>Observe response is <code>200</code> with the comment created, instead of <code>401</code>/<code>403</code>.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Any client can create comments against arbitrary <code>entityId</code>/<code>hadesEntityId</code> records
+      without a valid token. This is an authentication bypass on a write endpoint.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Reject requests with a missing or invalid <code>X-UA-Token</code> with <code>401 Unauthorized</code> before
+      any business logic executes.
+    </div></div>
+  </div>
+</div>
+
+<!-- CS-DEF-002 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">CS-DEF-002</span><span class="defect-title">hadesEntityId / hadesEntityType accept invalid values without rejection</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>POST /commentsService/comments</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      <code>hadesEntityId</code> and <code>hadesEntityType</code> are documented/expected as required, typed fields,
+      but the API returns <code>HTTP 200</code> regardless of type or presence — integers, booleans, negative
+      numbers, decimals, null, empty string, and fully omitted values are all accepted the same as a valid value.
+      Combination cases (multiple invalid entity fields at once) are also accepted.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Case</th><th>Input</th><th>Expected</th><th>Actual</th></tr>
+        <tr><td>Post_Comment_07</td><td>hadesEntityId = 999999 (integer)</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_08</td><td>hadesEntityId = null</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_09</td><td>hadesEntityId = "" (empty)</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_12</td><td>hadesEntityId = true (boolean)</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_13</td><td>hadesEntityId = -999</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_14</td><td>hadesEntityId = 99.99</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_18</td><td>hadesEntityId omitted</td><td>400/422</td><td>200</td></tr>
+        <tr><td>Post_Comment_22 / 23 / 24 / 27 / 28 / 29</td><td>hadesEntityType null / empty / invalid / integer / boolean / omitted</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_80 / 81 / 82</td><td>Invalid hadesEntityId combined with other invalid/valid fields</td><td>4xx</td><td>200</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li>Run <code>ENV=qa npx playwright test --grep @comments comments-crud.spec.ts</code>.</li>
+        <li>Or send <code>POST /commentsService/comments</code> with <code>hadesEntityId: null</code> (all other
+        fields valid) — response is <code>200</code>.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Malformed or nonsensical entity references can be written to the comments store, which downstream
+      readers/joins on <code>hadesEntityId</code>/<code>hadesEntityType</code> will need to tolerate.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Add request-body schema validation (e.g. Joi/JSON-Schema) that rejects null, wrong-type, and missing
+      <code>hadesEntityId</code>/<code>hadesEntityType</code> with <code>422</code>.
+    </div></div>
+  </div>
+</div>
+
+<!-- CS-DEF-003 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">CS-DEF-003</span><span class="defect-title">entityId / entityType accept invalid values without rejection</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>POST /commentsService/comments</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Same class of issue as CS-DEF-002 but for <code>entityId</code> and <code>entityType</code>: integer, null,
+      empty string, boolean, negative, decimal, and omitted values are all accepted with <code>HTTP 200</code>
+      instead of a validation error.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Case</th><th>Input</th><th>Expected</th><th>Actual</th></tr>
+        <tr><td>Post_Comment_31</td><td>entityId = integer</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_32</td><td>entityId = null</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_33</td><td>entityId = "" (empty)</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_36</td><td>entityId = boolean</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_37</td><td>entityId = negative number</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_38</td><td>entityId = decimal</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_41</td><td>entityId omitted</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_44</td><td>entityType = null</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_45</td><td>entityType = "" (empty)</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_46</td><td>entityType = invalid string</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_49</td><td>entityType = integer</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_50</td><td>entityType omitted</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_51</td><td>entityType = boolean</td><td>422</td><td>200</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Add request-body schema validation that rejects null, wrong-type, and missing <code>entityId</code>/
+      <code>entityType</code> with <code>422</code>, consistent with CS-DEF-002.
+    </div></div>
+  </div>
+</div>
+
+<!-- CS-DEF-004 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">CS-DEF-004</span><span class="defect-title">comments[] array, message, timestamp, and attachments not validated on create</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>POST /commentsService/comments</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      The <code>comments</code> array and its nested fields accept malformed input without rejection: a
+      <code>null</code> or empty <code>comments</code> array, an empty object inside the array, an empty
+      <code>message</code>, a missing <code>commentDetails</code> object entirely, missing/null/negative/malformed
+      <code>timestamp</code>, and a non-array <code>attachments</code> value are all accepted with <code>HTTP 200</code>.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Case</th><th>Input</th><th>Expected</th><th>Actual</th></tr>
+        <tr><td>Post_Comment_58</td><td>comments = null</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_59</td><td>comments = [] (empty array)</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_60</td><td>comments = [{}] (empty object)</td><td>4xx</td><td>200</td></tr>
+        <tr><td>Post_Comment_62</td><td>timestamp = negative</td><td>4xx</td><td>200</td></tr>
+        <tr><td>Post_Comment_63</td><td>timestamp omitted</td><td>4xx</td><td>200</td></tr>
+        <tr><td>Post_Comment_64</td><td>timestamp = invalid format</td><td>4xx</td><td>200</td></tr>
+        <tr><td>Post_Comment_65</td><td>timestamp = null</td><td>4xx</td><td>200</td></tr>
+        <tr><td>Post_Comment_67</td><td>commentDetails.message = "" (empty)</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_68</td><td>attachments = non-array</td><td>4xx</td><td>200</td></tr>
+        <tr><td>Post_Comment_69</td><td>commentDetails omitted</td><td>422</td><td>200</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Validate the <code>comments</code> array is non-empty and each item has a non-empty
+      <code>commentDetails.message</code>, a valid numeric <code>timestamp</code>, and an array-typed
+      <code>attachments</code>; reject otherwise with <code>422</code>.
+    </div></div>
+  </div>
+</div>
+
+<!-- CS-DEF-005 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">CS-DEF-005</span><span class="defect-title">limit / offset accept negative and non-numeric values without rejection</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>POST/GET /commentsService/comments</code> — pagination params</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Negative and non-numeric <code>limit</code>/<code>offset</code> values are accepted without a validation
+      error, rather than being rejected as malformed pagination input.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Case</th><th>Input</th><th>Expected</th><th>Actual</th></tr>
+        <tr><td>Post_Comment_73</td><td>limit = negative</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_74</td><td>offset = negative</td><td>422</td><td>200</td></tr>
+        <tr><td>Post_Comment_75</td><td>limit = non-numeric (via URL)</td><td>4xx</td><td>200</td></tr>
+        <tr><td>Post_Comment_76</td><td>offset = non-numeric (via URL)</td><td>4xx</td><td>200</td></tr>
+        <tr><td>Fetch_Comment_28</td><td>limit = boolean</td><td>4xx</td><td>200</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Coerce and validate <code>limit</code>/<code>offset</code> as non-negative integers; reject with
+      <code>422</code> when the value cannot be parsed as such.
+    </div></div>
+  </div>
+</div>
+
+<!-- CS-DEF-006 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">CS-DEF-006</span><span class="defect-title">List/fetch endpoint does not enforce required filter fields</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>GET /commentsService/comments</code> (list, via <code>jsonQuery</code>)</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Listing comments with <code>hadesEntityId</code>, <code>hadesEntityType</code>, <code>entityId</code>, or
+      <code>entityType</code> missing, null, empty, or set to an invalid value does not return a validation error;
+      the endpoint still responds successfully (typically with an empty or unfiltered result set) instead of
+      rejecting the malformed query.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Case</th><th>Condition</th></tr>
+        <tr><td>Fetch_Comment_09 – 12</td><td>hadesEntityId / hadesEntityType / entityId / entityType each individually missing</td></tr>
+        <tr><td>Fetch_Comment_13</td><td>entityId = "" (empty)</td></tr>
+        <tr><td>Fetch_Comment_14</td><td>All required fields missing</td></tr>
+        <tr><td>Fetch_Comment_15 – 17</td><td>hadesEntityId / hadesEntityType / entityId each individually null</td></tr>
+        <tr><td>Fetch_Comment_18</td><td>All required fields null</td></tr>
+        <tr><td>Fetch_Comment_19 / 20</td><td>hadesEntityType / entityType set to an invalid value</td></tr>
+        <tr><td>Fetch_Comment_21 / 22</td><td>hadesEntityType / entityType = "" (empty)</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Require <code>hadesEntityId</code>, <code>hadesEntityType</code>, <code>entityId</code>, and
+      <code>entityType</code> on the list query and reject with <code>4xx</code> when any is missing, null, empty,
+      or not a recognized value.
+    </div></div>
+  </div>
+</div>
+
+<!-- CS-DEF-007 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">CS-DEF-007</span><span class="defect-title">fromTime / toTime / limit filters not validated on list</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>GET /commentsService/comments</code> (list, via <code>jsonQuery</code>)</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Time-range and limit filters are not validated: an inverted range (<code>fromTime &gt; toTime</code>), a
+      <code>fromTime</code> passed as a string, a <code>toTime</code>-only range with no <code>fromTime</code>, and
+      a fully future date range are all accepted without a validation error.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Case</th><th>Condition</th><th>Expected</th></tr>
+        <tr><td>Fetch_Comment_29</td><td>fromTime &gt; toTime (inverted range)</td><td>422</td></tr>
+        <tr><td>Fetch_Comment_33</td><td>fromTime passed as a string</td><td>4xx</td></tr>
+        <tr><td>Fetch with toTime only (no fromTime)</td><td>toTime supplied without fromTime</td><td>4xx</td></tr>
+        <tr><td>Fetch with future date range</td><td>Both fromTime and toTime in the future</td><td>empty result / 4xx</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Validate that <code>fromTime</code>/<code>toTime</code> are numeric timestamps, that <code>fromTime &lt;=
+      toTime</code>, and that a lone <code>toTime</code> without <code>fromTime</code> is rejected or explicitly
+      documented as valid.
+    </div></div>
+  </div>
+</div>
+
+<!-- CS-DEF-008 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">CS-DEF-008</span><span class="defect-title">Negative timestamps observed in list response</span></div>
+    <div class="badges"><span class="badge sev-low">Low</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>GET /commentsService/comments</code> (list)</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      <code>Fetch_Comment_40</code> asserts that no comment in a list response has a negative
+      <code>timestamp</code>/<code>timestampUtc</code>. This is a data-integrity check downstream of CS-DEF-004
+      (create allows negative timestamps to be written) — once negative timestamps can be written, they surface
+      back out on list.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Resolve CS-DEF-004 at write time; this check should pass once negative timestamps can no longer be persisted.
+    </div></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Generated from an automated Playwright API test run against the QA environment
+  (<code>src/tests/Internal/comments-service/comments-crud.spec.ts</code>, 120 tests tagged <code>@comments</code>).
+  56 passed, 64 failed. All 64 failures were independently reproduced with direct calls against the QA host outside
+  the test framework, ruling out test-code defects. Framework-side issues found during triage (wrong endpoint in
+  <code>CommentsApi.fetch()</code>, missing <code>COMMENTS_TOKEN</code>/<code>clientId</code>, stale response
+  schema) were fixed separately and are not included in this report.
+</div>
+
+</body>
+</html>

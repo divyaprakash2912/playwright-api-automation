@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Audit Filters Response",
+  "type": "object",
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "description": "Unique request identifier"
+    },
+    "result": {
+      "type": "array",
+      "description": "List of filter definitions",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": { "type": "string" },
+          "label": { "type": "string" },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": "string" },
+                "field": { "type": "string" }
+              },
+              "required": ["label", "field"]
+            }
+          }
+        },
+        "required": ["field", "label", "values"]
+      }
+    }
+  },
+  "required": ["requestId", "result"]
+}

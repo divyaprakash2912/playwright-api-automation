@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "eventResponse",
+  "description": "Schema for event API responses (impression, click, add-to-cart, purchase, view-product, video). Events return 204 No Content so body is null or empty.",
+  "oneOf": [
+    { "type": "null" },
+    {
+      "type": "object",
+      "additionalProperties": true
+    }
+  ]
+}

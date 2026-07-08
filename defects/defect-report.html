@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Defect Report — Billing &amp; Ticket Management APIs</title>
+<style>
+  @page { size: A4; margin: 22mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 22px; margin-bottom: 2px; }
+  .subtitle { color: #555; font-size: 12px; margin-bottom: 18px; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 11px; }
+  .meta-table td { padding: 3px 8px 3px 0; color: #333; }
+  .meta-table td.label { font-weight: 600; width: 140px; color: #555; }
+
+  h2.section-title {
+    font-size: 15px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  .defect {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+  .defect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f4f4f5;
+    border-bottom: 1px solid #ddd;
+  }
+  .defect-id { font-weight: 700; font-size: 13px; }
+  .defect-title { font-weight: 600; font-size: 13px; margin-left: 6px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .sev-critical { background: #b91c1c; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #6b7280; }
+  .status-open { background: #b91c1c; }
+  .status-fixed { background: #16a34a; }
+
+  .defect-body { padding: 10px 12px; }
+  .field { margin-bottom: 8px; }
+  .field-label { font-weight: 700; font-size: 10.5px; text-transform: uppercase; color: #555; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .field-value { font-size: 11.5px; }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 4px 0 0 0;
+  }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; font-size: 10.5px; }
+  ol, ul { margin: 2px 0 2px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+
+  table.affected {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  table.affected th, table.affected td {
+    border: 1px solid #ddd;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  table.affected th { background: #fafafa; }
+
+  .badges { display: flex; gap: 6px; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 8px; }
+  .summary-table th, .summary-table td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+  .summary-table th { background: #f4f4f5; }
+
+  .footer-note { font-size: 10px; color: #777; margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Defect Report — Billing &amp; Ticket Management APIs</h1>
+<div class="subtitle">playwright-api-framework · QA Environment · Compiled from automated API test runs</div>
+
+<table class="meta-table">
+  <tr><td class="label">Environment</td><td>QA (<code>ENV=qa</code>, <code>BASE_URL=http://test.onlinesales.ai</code>)</td></tr>
+  <tr><td class="label">Test Suites</td><td>src/tests/Internal/billing, src/tests/Internal/ticket-management</td></tr>
+  <tr><td class="label">Report Date</td><td>2026-07-08</td></tr>
+  <tr><td class="label">Prepared By</td><td>QA Automation (Playwright API Framework)</td></tr>
+</table>
+
+<h2 class="section-title">Summary</h2>
+<table class="summary-table">
+  <tr><th>ID</th><th>Title</th><th>Component</th><th>Severity</th><th>Status</th></tr>
+  <tr><td>DEF-001</td><td>Billing token lacks kuberService permissions</td><td>Billing / Wallet</td><td><span class="badge sev-high">High</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>DEF-002</td><td>403 returned instead of 401 for unauthenticated billing requests</td><td>Billing / Wallet</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>DEF-003</td><td>DB user lacks TRIGGER privilege on contacts table</td><td>Ticket Management</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>DEF-004</td><td>Empty contactList accepted instead of rejected</td><td>Ticket Management</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>DEF-005</td><td>Inconsistent auth-failure status codes across contact endpoints</td><td>Ticket Management</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>DEF-006</td><td><code>sourceDesk</code> required but undocumented</td><td>Ticket Management</td><td><span class="badge sev-low">Low</span></td><td><span class="badge status-fixed">Fixed (test-side)</span></td></tr>
+  <tr><td>DEF-007</td><td><code>mobile</code> field format undocumented</td><td>Ticket Management</td><td><span class="badge sev-low">Low</span></td><td><span class="badge status-fixed">Fixed (test-side)</span></td></tr>
+</table>
+
+<h2 class="section-title">Open Defects — Backend / Infrastructure Action Required</h2>
+
+<!-- DEF-001 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-001</span><span class="defect-title">Shared billing token lacks kuberService permissions, causing systemic 403 Access Denied</span></div>
+    <div class="badges"><span class="badge sev-high">High</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Billing / Wallet service (kuberService)</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      <code>BillingFactory.ts</code> resolves its auth token via <code>BILLING_TOKEN ?? BEARER_TOKEN</code>. No <code>BILLING_TOKEN</code>
+      is configured in the QA environment, so requests fall back to the shared <code>BEARER_TOKEN</code>, which is also reused for
+      audience, reports, and ad-server calls. That token does not carry permission for <code>kuberService</code> billing endpoints,
+      so nearly every wallet/billing request — including ones that should succeed — is rejected with <code>403 ACCESS_DENIED</code>.
+      This also masks the actual behavior of negative/validation tests, since auth is rejected before request-body validation runs.
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li>Run <code>npm run test:billing</code> (or any <code>kuberService/billing/*</code> endpoint) against QA with the current <code>.env</code>.</li>
+        <li>Observe that <code>POST /kuberService/billing/wallet</code>, <code>GET /kuberService/balance/wallets</code>,
+          <code>GET /kuberService/billing/wallet/logs</code>, and <code>GET /kuberService/billing/settings</code> all return 403,
+          including calls that supply fully valid payloads.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Actual Result</div><div class="field-value"><code>403 ACCESS_DENIED</code> — <em>"Access Denied for the request."</em></div></div>
+    <div class="field"><div class="field-label">Expected Result</div><div class="field-value"><code>200</code>/<code>201</code> for valid billing requests; <code>400</code>/<code>404</code> etc. for the specific validation errors under test.</div></div>
+    <div class="field"><div class="field-label">Evidence (sample)</div>
+      <pre>{
+  "error": {
+    "message": "Access Denied for the request.",
+    "code": "ACCESS_DENIED",
+    "details": []
+  },
+  "requestId": "01KX0HKM0D80DQB95XHAW0DZ2S"
+}</pre>
+    </div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      67 of 90 billing/wallet tests failed in a single run due to this one root cause. All wallet, transfer, wallet-logs, and
+      billing-settings positive-path coverage is currently non-functional in QA.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Issue a properly-scoped billing token for QA and set it as <code>BILLING_TOKEN</code>, separate from the shared <code>BEARER_TOKEN</code>.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-002 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-002</span><span class="defect-title">Billing endpoints return 403 instead of 401 for missing/invalid authentication</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Billing / Wallet service (kuberService)</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      HTTP semantics distinguish <code>401 Unauthorized</code> (no/invalid credentials presented) from <code>403 Forbidden</code>
+      (valid credentials, insufficient permission). Requests to wallet/balance/settings/logs endpoints sent with <strong>no token at
+      all</strong>, or with an explicitly invalid token, receive <code>403</code> rather than <code>401</code>. This is independent
+      of DEF-001 — even a syntactically well-formed request with a garbage token gets the same response as one with no
+      <code>Authorization</code> header whatsoever, meaning the API/gateway does not distinguish "who are you" failures from
+      "you don't have access" failures.
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li>Send <code>POST /kuberService/billing/wallet</code> with no auth headers at all.</li>
+        <li>Send the same request with <code>x-token: invalid_token</code>.</li>
+        <li>Both return <code>403</code>.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Actual Result</div><div class="field-value"><code>403</code> for both missing and invalid token cases.</div></div>
+    <div class="field"><div class="field-label">Expected Result</div><div class="field-value"><code>401 Unauthorized</code> when no valid credentials are presented.</div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Client integrations cannot reliably distinguish "not logged in" from "not permitted" from the status code alone, which
+      affects retry/redirect-to-login logic on consumers of this API.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Return <code>401</code> when no credentials or a syntactically/cryptographically invalid token is supplied; reserve
+      <code>403</code> for authenticated-but-unauthorized cases.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-003 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-003</span><span class="defect-title">QA database user lacks TRIGGER privilege on contacts table, causing intermittent 500s</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Ticket Management service — <code>POST /ticketManagementService/contact/create</code> (and any flow that inserts into <code>contacts</code>)</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Contact-creation requests intermittently fail with a <code>500</code> because the database user configured for this
+      environment does not have the <code>TRIGGER</code> privilege on the <code>contacts</code> table (a trigger presumably
+      fires on insert — e.g. for audit logging, CRM sync, or derived-field population — and the DB grant is missing).
+      This is not tied to a specific payload; the same request that succeeds on one attempt fails on another, indicating the
+      privilege issue is either environment-wide and constant (with success being a caching/retry artifact) or intermittent
+      at the DB/infra layer.
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li>Call <code>POST /ticketManagementService/contact/create</code> with a valid payload repeatedly.</li>
+        <li>A significant fraction of calls (observed roughly 20&ndash;40% in back-to-back runs) return 500 with the error below;
+          the remainder succeed with 200 for an identical payload shape.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Actual Result</div><div class="field-value"><code>500 DB_INSERT_ERROR</code></div></div>
+    <div class="field"><div class="field-label">Expected Result</div><div class="field-value"><code>200</code> with the created contact.</div></div>
+    <div class="field"><div class="field-label">Evidence</div>
+      <pre>{
+  "error": {
+    "message": "TRIGGER command denied to user 'rms_masater_admin'@'35.195.72.130' for table 'contacts'",
+    "code": "DB_INSERT_ERROR",
+    "details": []
+  },
+  "requestId": "01KX0NRTG06Q1EXYF3S3YQJNTR"
+}</pre>
+    </div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Highest-impact defect in this report: because nearly every ticket-management test creates a contact as setup, this single
+      DB grant issue caused up to 30 of 69 tests to fail in one run and 0 in another, purely based on which DB node/replica
+      served the request. Any downstream flow depending on contact creation is equally affected in production-equivalent
+      environments using the same DB credentials.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Grant <code>TRIGGER</code> on the <code>contacts</code> table (or the relevant schema) to the <code>rms_masater_admin</code>
+      DB user in the QA environment. If this user is shared across environments, audit whether production has the same gap.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-004 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-004</span><span class="defect-title">POST /contact/create accepts an empty contactList instead of rejecting it</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Ticket Management service — <code>POST /ticketManagementService/contact/create</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      The API is expected to reject a create request that supplies zero contacts, since there is nothing meaningful to
+      create. Instead it accepts <code>contactList: []</code> and returns <code>200</code>.
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li>Send <code>POST /ticketManagementService/contact/create</code> with a valid <code>agencyId</code>/<code>entityId</code>/<code>entityType</code>/<code>sourceDesk</code>, but <code>contactList: []</code>.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Actual Result</div><div class="field-value"><code>200</code></div></div>
+    <div class="field"><div class="field-label">Expected Result</div><div class="field-value"><code>400</code> — <code>contactList</code> must contain at least one contact.</div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">Add a minItems/non-empty validation rule on <code>contactList</code> at the API layer.</div></div>
+  </div>
+</div>
+
+<!-- DEF-005 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-005</span><span class="defect-title">Inconsistent auth-failure status codes across contact endpoints</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Ticket Management service — <code>/contact/list</code>, <code>/contact/update</code>, <code>/contact/delete</code> vs <code>/contact/create</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      <code>POST /contact/create</code> returns an application-level <code>401</code>/<code>403</code>/<code>400</code> when the
+      request lacks a valid <code>x-ua-token</code>/<code>x-ubid</code>. The <code>list</code> (GET), <code>update</code> (PUT), and
+      <code>delete</code> (DELETE) endpoints of the same service instead return a bare <code>404</code> for the identical
+      missing/invalid-auth condition, as if the route did not exist. This suggests those three routes are gated at a
+      proxy/gateway layer that 404s unauthenticated traffic rather than passing it to the application for a proper 401/403,
+      while <code>create</code> is handled differently.
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <table class="affected">
+        <tr><th>Endpoint</th><th>Method</th><th>No-auth result</th><th>Invalid-token result</th></tr>
+        <tr><td>/contact/create</td><td>POST</td><td>401/403/400</td><td>401/403/400</td></tr>
+        <tr><td>/contact/list</td><td>GET</td><td>404</td><td>404</td></tr>
+        <tr><td>/contact/update</td><td>PUT</td><td>404</td><td>404</td></tr>
+        <tr><td>/contact/delete</td><td>DELETE</td><td>404</td><td>404</td></tr>
+      </table>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      A <code>404</code> on an unauthenticated request can read as "this endpoint doesn't exist," which is misleading to API
+      consumers debugging auth issues, and is inconsistent with the documented/expected behavior of the sibling
+      <code>create</code> endpoint. Worth a security review to confirm this isn't an unintended gateway rule leaking route
+      existence information asymmetrically.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Align all four contact endpoints to return the same auth-failure status codes (<code>401</code> for missing/invalid
+      credentials, <code>403</code> for insufficient permission).
+    </div></div>
+  </div>
+</div>
+
+<h2 class="section-title">Documentation Gaps — Already Fixed on the Test Side</h2>
+<p style="font-size:11px; color:#444; margin-top:-4px;">
+  These were not backend bugs, but the API's real validation requirements were undocumented and diverged from
+  the framework's payload builders, which caused correct-looking test payloads to be rejected. Test-side factories
+  have already been corrected; listed here for backend/API-doc traceability.
+</p>
+
+<!-- DEF-006 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-006</span><span class="defect-title"><code>sourceDesk</code> is required by the API but marked optional in the type model / undocumented</span></div>
+    <div class="badges"><span class="badge sev-low">Low</span><span class="badge status-fixed">Fixed (test-side)</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      <code>POST /contact/create</code> rejects requests missing <code>sourceDesk</code> with <code>400 sourceDesk is required</code>,
+      but the internal TypeScript model (<code>CreateContactPayload.sourceDesk</code>) marks the field optional, and the
+      test payload factory previously omitted it entirely, causing every create call to fail with a 400.
+    </div></div>
+    <div class="field"><div class="field-label">Evidence</div>
+      <pre>{
+  "error": {
+    "message": "One or more request params are not valid.",
+    "code": "INVALID_PARAMETER",
+    "details": [{ "field": "sourceDesk", "message": "sourceDesk is required" }]
+  }
+}</pre>
+    </div>
+    <div class="field"><div class="field-label">Resolution</div><div class="field-value">
+      <code>TicketManagementFactory.ts</code> now defaults <code>sourceDesk: 'ZOHO'</code> on every generated payload.
+      Recommend updating the API contract/docs to mark <code>sourceDesk</code> as required, or clarify when it can be omitted.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-007 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-007</span><span class="defect-title">Required <code>mobile</code> format (with country code) is undocumented</span></div>
+    <div class="badges"><span class="badge sev-low">Low</span><span class="badge status-fixed">Fixed (test-side)</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      A 10-digit local mobile number (e.g. <code>9876543210</code>) is rejected with
+      <code>400 Invalid Mobile Number format</code>; the API requires an international-format number with a country
+      code (e.g. <code>+919876543210</code>). This format requirement is not reflected in the JSON schema
+      (<code>contact-response.schema.json</code> types <code>mobile</code> as a plain nullable string) or in any
+      available API documentation.
+    </div></div>
+    <div class="field"><div class="field-label">Evidence</div>
+      <pre>{
+  "error": {
+    "message": "One or more request params are not valid.",
+    "code": "INVALID_PARAMETER",
+    "details": [{ "field": "mobile", "message": "Invalid Mobile Number format" }]
+  }
+}</pre>
+    </div>
+    <div class="field"><div class="field-label">Resolution</div><div class="field-value">
+      Test factory and inline test payloads updated to use <code>+919876543210</code>. Recommend documenting the
+      expected mobile number format (and ideally returning a more specific error indicating the required E.164-style format).
+    </div></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Generated from automated Playwright API test runs against the QA environment. Request IDs in evidence blocks can be used
+  to correlate with backend/application logs for further investigation.
+</div>
+
+</body>
+</html>

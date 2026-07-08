@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OnBoarding Seller Config Response - Feature Flag Management",
+  "type": "object",
+  "properties": {
+    "clientId": {
+      "type": "number",
+      "description": "Client/Organization ID"
+    },
+    "creationDate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When config was created"
+    },
+    "lastUpdate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last update timestamp"
+    },
+    "userId": {
+      "type": "number",
+      "description": "User ID who owns this configuration"
+    },
+    "marketplaceClientId": {
+      "type": "number",
+      "description": "Marketplace client ID"
+    },
+    "package": {
+      "type": "string",
+      "enum": ["PLATINUM", "GOLD", "SILVER", "BETA"],
+      "description": "Primary package tier"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata"
+    },
+    "packageDetails": {
+      "type": "object",
+      "properties": {
+        "PLATINUM": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" },
+          "description": "PLATINUM tier feature flags"
+        },
+        "GOLD": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" },
+          "description": "GOLD tier feature flags"
+        },
+        "SILVER": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" },
+          "description": "SILVER tier feature flags"
+        },
+        "BETA": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" },
+          "description": "BETA tier feature flags"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Feature flags organized by package tier"
+    }
+  },
+  "required": ["clientId", "packageDetails", "userId", "creationDate", "lastUpdate"],
+  "additionalProperties": false
+}

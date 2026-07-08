@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Marketing V2 Campaign Response",
+  "description": "Loose schema for SDA V2 create/get campaign response (result already unwrapped by the API client)",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id"],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "description": "Campaign ID"
+    },
+    "name": {
+      "type": "string",
+      "description": "Campaign name"
+    },
+    "campaign_type": {
+      "type": "string",
+      "description": "Campaign type"
+    },
+    "campaign_start_date": {
+      "type": "string",
+      "description": "Campaign start date"
+    },
+    "budget_setting": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Budget configuration"
+    },
+    "status": {
+      "type": "string",
+      "description": "Campaign status"
+    }
+  }
+}

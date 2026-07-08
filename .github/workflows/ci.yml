@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: npx tsc --noEmit
+      - run: npx eslint src --ext .ts --max-warnings 0
+
+  test-smoke:
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - env:
+          ENV: qa
+          BASE_URL: ${{ secrets.BASE_URL }}
+          MARKETING_TOKEN: ${{ secrets.MARKETING_TOKEN }}
+          BEARER_TOKEN: ${{ secrets.BEARER_TOKEN }}
+        run: npx playwright test --grep @smoke --reporter=list

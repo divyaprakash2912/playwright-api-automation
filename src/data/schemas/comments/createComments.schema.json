@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Create Comments Response",
+  "type": "object",
+  "properties": {
+    "clientId": {
+      "type": ["number", "string"]
+    },
+    "entityId": {
+      "type": ["number", "string"]
+    },
+    "entityType": {
+      "type": "string"
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "number"
+          },
+          "commentDetails": {
+            "type": "object",
+            "properties": {
+              "commentedFrom": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "attachments": {
+                "type": "array"
+              }
+            },
+            "required": ["message"]
+          },
+          "clientId": {
+            "type": ["number", "string"]
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "timestampUtc": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "timestampUtc"]
+      }
+    }
+  },
+  "required": ["entityId", "entityType", "comments"]
+}

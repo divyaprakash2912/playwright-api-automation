@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Defect Report — Engage Service API</title>
+<style>
+  @page { size: A4; margin: 22mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 22px; margin-bottom: 2px; }
+  .subtitle { color: #555; font-size: 12px; margin-bottom: 18px; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 11px; }
+  .meta-table td { padding: 3px 8px 3px 0; color: #333; }
+  .meta-table td.label { font-weight: 600; width: 140px; color: #555; }
+
+  h2.section-title {
+    font-size: 15px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  .defect {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+  .defect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f4f4f5;
+    border-bottom: 1px solid #ddd;
+  }
+  .defect-id { font-weight: 700; font-size: 13px; }
+  .defect-title { font-weight: 600; font-size: 13px; margin-left: 6px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .sev-critical { background: #b91c1c; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #6b7280; }
+  .status-open { background: #b91c1c; }
+  .status-fixed { background: #16a34a; }
+  .status-env { background: #7c3aed; }
+
+  .defect-body { padding: 10px 12px; }
+  .field { margin-bottom: 8px; }
+  .field-label { font-weight: 700; font-size: 10.5px; text-transform: uppercase; color: #555; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .field-value { font-size: 11.5px; }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 4px 0 0 0;
+  }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; font-size: 10.5px; }
+  ol, ul { margin: 2px 0 2px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+
+  table.affected {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  table.affected th, table.affected td {
+    border: 1px solid #ddd;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  table.affected th { background: #fafafa; }
+
+  .badges { display: flex; gap: 6px; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 8px; }
+  .summary-table th, .summary-table td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+  .summary-table th { background: #f4f4f5; }
+
+  .footer-note { font-size: 10px; color: #777; margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Defect Report — Engage Service API</h1>
+<div class="subtitle">playwright-api-framework · QA Environment · Compiled from automated API test runs</div>
+
+<table class="meta-table">
+  <tr><td class="label">Environment</td><td>QA (<code>ENV=qa</code>, <code>BASE_URL=http://test.onlinesales.ai</code>)</td></tr>
+  <tr><td class="label">Test Suite</td><td><code>src/tests/Internal/engage-service/**</code> — audience, campaign, utility (ping/invalid-endpoint/method/security-header), and E2E flow specs tagged <code>@engage</code></td></tr>
+  <tr><td class="label">Result</td><td>30 passed / 37 failed / 76 did not run (17.1 min)</td></tr>
+  <tr><td class="label">Report Date</td><td>2026-07-08</td></tr>
+  <tr><td class="label">Prepared By</td><td>QA Automation (Playwright API Framework)</td></tr>
+</table>
+
+<p style="font-size:11px; color:#444;">
+  As with the earlier billing suite run, every failure in this run traces to a single root cause. All captured
+  failures returned <code>HTTP 503</code> with body <code>no healthy upstream</code>, and a direct
+  <code>curl http://test.onlinesales.ai</code> and <code>curl http://test.onlinesales.ai/engageService/ping</code>
+  (independent of the test suite) both returned <code>503 no healthy upstream</code> at the time of this run —
+  confirming the QA environment itself was down, not a defect in engage-service business logic or in the test code.
+  The 76 "did not run" tests are a mechanical consequence of dependent <code>beforeAll</code> setup calls (creating
+  audiences/campaigns) receiving 503 and Playwright correctly skipping tests that depend on that fixture state.
+</p>
+
+<h2 class="section-title">Summary</h2>
+<table class="summary-table">
+  <tr><th>ID</th><th>Title</th><th>Component</th><th>Severity</th><th>Status</th></tr>
+  <tr><td>DEF-001</td><td>QA environment returning 503 "no healthy upstream" across all engage-service endpoints</td><td>Engage Service — all endpoints</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-env">Environment</span></td></tr>
+  <tr><td>DEF-002</td><td>Cascading "did not run" tests caused by beforeAll setup failures</td><td>Test suite — engage-service specs</td><td><span class="badge sev-low">Low</span></td><td><span class="badge status-fixed">By-design</span></td></tr>
+</table>
+
+<h2 class="section-title">Open Defects</h2>
+
+<!-- DEF-001 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-001</span><span class="defect-title">QA environment (test.onlinesales.ai) returns 503 "no healthy upstream" across all Engage Service endpoints</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-env">Environment</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Engage Service — all endpoints under <code>/engageService/audience</code>, <code>/engageService/campaign</code>, <code>/engageService/campaign/audience</code>, <code>/engageService/ping</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Every request made by the engage-service suite during this run — create/fetch audience, create campaign,
+      attach/detach audience, ping health check, invalid-endpoint checks, HTTP method validation, content-type and
+      security-header checks, and the full E2E workflow specs — received <code>HTTP 503</code> with body
+      <code>no healthy upstream</code>. This affected positive-path, negative-path, and boundary tests identically,
+      ruling out a request-validation or business-logic bug and pointing to the environment/load-balancer itself
+      having no healthy backend instance to route to. Confirmed independently with plain <code>curl</code> calls
+      against the base host and the ping endpoint (outside the test framework), both of which also returned 503.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Endpoints</div>
+      <table class="affected">
+        <tr><th>Endpoint / Spec</th><th>Failed Cases</th></tr>
+        <tr><td><code>POST /engageService/audience</code> (Create Audience)</td><td>9</td></tr>
+        <tr><td>Engage Service E2E Flows (<code>engage-e2e-flows.spec.ts</code>)</td><td>8</td></tr>
+        <tr><td>Utility endpoints — ping/invalid-endpoint/method/content-type/security-headers (<code>engage-utility.spec.ts</code>)</td><td>12</td></tr>
+        <tr><td><code>GET /engageService/audience</code> (Fetch Audiences)</td><td>6</td></tr>
+        <tr><td><code>POST /engageService/campaign</code> (Create Campaign)</td><td>1</td></tr>
+        <tr><td><code>POST /engageService/campaign/audience</code> (Attach/Detach Audience — SLA)</td><td>1</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Representative Failures</div><div class="field-value">
+      <code>Expected: 200, Received: 503</code> — <code>GET /engageService/ping</code> (health status check)<br/>
+      <code>Expected: 404, Received: 503</code> — <code>GET /engageService/campaignT</code> (non-existent endpoint check)<br/>
+      <code>Expected value: 503, Received array: [405, 404, 400]</code> — <code>PATCH /engageService/campaign</code> (method-not-allowed check)
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li><code>curl -i http://test.onlinesales.ai</code> → <code>503 no healthy upstream</code>.</li>
+        <li><code>curl -i http://test.onlinesales.ai/engageService/ping</code> → <code>503 no healthy upstream</code>.</li>
+        <li>Run <code>npm run test:engage</code> → every API call across all engage-service specs returns <code>503</code>.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Blocks all engage-service smoke/regression/contract/performance/E2E coverage until the environment recovers.
+      Also masks whether any genuine application-level defects exist in audience/campaign endpoints — none of the
+      37 failures can be attributed to test-code or API business-logic issues while the environment itself is
+      returning 503s with no healthy backend.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Escalate to infra/on-call to restore healthy backend instances behind the QA <code>test.onlinesales.ai</code>
+      load balancer/gateway. Re-run <code>npm run test:engage</code> once a direct <code>curl</code> to
+      <code>/engageService/ping</code> returns a non-503 status, to get a clean read on actual engage-service
+      pass/fail results.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-002 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-002</span><span class="defect-title">76 tests reported "did not run" — cascading skip from failed beforeAll setup, not independent failures</span></div>
+    <div class="badges"><span class="badge sev-low">Low</span><span class="badge status-fixed">By-design</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Test suite — <code>src/tests/Internal/engage-service/**</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Several <code>describe</code> blocks build shared fixtures (created audience/campaign IDs) in
+      <code>test.beforeAll</code> via <code>testCache.call(...)</code>. When those setup calls returned 503 (see
+      DEF-001), Playwright correctly marked the dependent tests in the same block as "did not run" rather than
+      executing them against undefined fixture state. This is expected Playwright behavior, not a suite bug — it
+      will resolve automatically once DEF-001 is fixed and the suite is re-run.
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      No action needed beyond re-running after the environment recovers. Listed here only so the 76 count in the
+      run summary isn't mistaken for 76 additional distinct defects.
+    </div></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Generated from an automated Playwright API test run against the QA environment (engage-service suite tagged
+  <code>@engage</code>, 17.1 minutes). 30 passed, 37 failed, 76 did not run. All captured failures point to a single
+  environmental root cause (503 "no healthy upstream" from the QA host itself) rather than distinct application
+  defects — re-run once the environment is confirmed healthy (<code>curl http://test.onlinesales.ai/engageService/ping</code>
+  returns non-503) to get a clean signal.
+</div>
+
+</body>
+</html>

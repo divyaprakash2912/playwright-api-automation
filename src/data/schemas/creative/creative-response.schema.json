@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Creative Upload - Upload Response Schema",
+  "type": "object",
+  "properties": {
+    "creatives": {
+      "type": "array",
+      "description": "List of uploaded creatives",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["IMAGE", "VIDEO", "HTML5", "BANNER"],
+            "description": "Creative type"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "System tags"
+          },
+          "userTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "User-defined tags"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["READY", "PENDING", "PROCESSING", "FAILED", "DELETED"],
+            "description": "Creative status"
+          },
+          "isDeleted": {
+            "type": "boolean",
+            "description": "Is creative deleted"
+          },
+          "_id": {
+            "type": "string",
+            "description": "MongoDB object ID"
+          },
+          "id": {
+            "type": "string",
+            "description": "Creative identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Creative name"
+          },
+          "publicId": {
+            "type": "string",
+            "description": "Public identifier (e.g., gumlet)"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "CDN URL to creative"
+          },
+          "width": {
+            "type": "number",
+            "description": "Creative width in pixels"
+          },
+          "height": {
+            "type": "number",
+            "description": "Creative height in pixels"
+          },
+          "sizeInBytes": {
+            "type": "number",
+            "description": "File size in bytes"
+          },
+          "clientId": {
+            "type": "number",
+            "description": "Client identifier"
+          },
+          "uploadType": {
+            "type": "string",
+            "enum": ["GUMLET_CLOUDINARY", "INTERNAL"],
+            "description": "Upload service type"
+          },
+          "lastUpdate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last update timestamp"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp"
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Thumbnail CDN URL"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Custom metadata",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "type",
+          "status",
+          "_id",
+          "id",
+          "name",
+          "url",
+          "clientId",
+          "uploadType",
+          "createdAt",
+          "lastUpdate"
+        ],
+        "additionalProperties": true
+      },
+      "minItems": 1,
+      "description": "Must have at least one creative"
+    }
+  },
+  "required": ["creatives"],
+  "additionalProperties": true
+}

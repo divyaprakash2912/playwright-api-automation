@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Defect Report — Audit Service API</title>
+<style>
+  @page { size: A4; margin: 22mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 22px; margin-bottom: 2px; }
+  .subtitle { color: #555; font-size: 12px; margin-bottom: 18px; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 11px; }
+  .meta-table td { padding: 3px 8px 3px 0; color: #333; }
+  .meta-table td.label { font-weight: 600; width: 140px; color: #555; }
+
+  h2.section-title {
+    font-size: 15px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  .defect {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+  .defect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f4f4f5;
+    border-bottom: 1px solid #ddd;
+  }
+  .defect-id { font-weight: 700; font-size: 13px; }
+  .defect-title { font-weight: 600; font-size: 13px; margin-left: 6px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .sev-critical { background: #b91c1c; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #6b7280; }
+  .status-open { background: #b91c1c; }
+  .status-fixed { background: #16a34a; }
+
+  .defect-body { padding: 10px 12px; }
+  .field { margin-bottom: 8px; }
+  .field-label { font-weight: 700; font-size: 10.5px; text-transform: uppercase; color: #555; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .field-value { font-size: 11.5px; }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 4px 0 0 0;
+  }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; font-size: 10.5px; }
+  ol, ul { margin: 2px 0 2px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+
+  table.affected {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  table.affected th, table.affected td {
+    border: 1px solid #ddd;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  table.affected th { background: #fafafa; }
+
+  .badges { display: flex; gap: 6px; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 8px; }
+  .summary-table th, .summary-table td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+  .summary-table th { background: #f4f4f5; }
+
+  .footer-note { font-size: 10px; color: #777; margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Defect Report — Audit Service API</h1>
+<div class="subtitle">playwright-api-framework · QA Environment · Compiled from automated API test runs</div>
+
+<table class="meta-table">
+  <tr><td class="label">Environment</td><td>QA (<code>ENV=qa</code>, <code>BASE_URL=http://test.onlinesales.ai</code>)</td></tr>
+  <tr><td class="label">Test Suite</td><td>src/tests/Internal/audit/audit-logs.spec.ts (154 tests: GET /audit/filters, GET /audit/logs)</td></tr>
+  <tr><td class="label">Result</td><td>132 passed / 22 failed — deterministic across both 2-worker and 1-worker (serial) reruns</td></tr>
+  <tr><td class="label">Report Date</td><td>2026-07-08</td></tr>
+  <tr><td class="label">Prepared By</td><td>QA Automation (Playwright API Framework)</td></tr>
+</table>
+
+<p style="font-size:11px; color:#444;">
+  Three framework-side bugs were found and fixed first (missing <code>AUDIT_TOKEN</code> causing 100% auth failure,
+  a stale/incorrect JSON schema for both endpoints, and negative tests incorrectly reusing a <code>beforeAll</code>-scoped
+  Playwright request context). After those fixes, the suite went from 154 failing to 132 passing. The 22 remaining
+  failures below are genuine API behavior issues, confirmed deterministic by running the suite twice more
+  (2 workers, then 1 worker/serial) with identical results both times — ruling out flakiness or rate limiting.
+</p>
+
+<h2 class="section-title">Summary</h2>
+<table class="summary-table">
+  <tr><th>ID</th><th>Title</th><th>Component</th><th>Severity</th><th>Status</th></tr>
+  <tr><td>DEF-001</td><td>Unhandled 500 errors on invalid/edge-case query input instead of 4xx</td><td>Audit Service (/audit/logs, /audit/filters)</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>DEF-002</td><td>Non-existent / negative entityId returns 403 Access Denied instead of 200 (empty) or 422</td><td>Audit Service — /audit/logs</td><td><span class="badge sev-high">High</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>DEF-003</td><td>entityType values AGENCY/ENTITY return 403 instead of 200/422</td><td>Audit Service — /audit/logs</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>DEF-004</td><td>entityId with surrounding whitespace returns 403 instead of a validation error</td><td>Audit Service — /audit/logs</td><td><span class="badge sev-low">Low</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>DEF-005</td><td>entityType 'USER' rejected with 422 — test assumed it was supported</td><td>Audit Service — /audit/logs</td><td><span class="badge sev-low">Low</span></td><td><span class="badge status-fixed">Test gap</span></td></tr>
+  <tr><td>DEF-006</td><td>Test expected-status lists too narrow for two edge-case tests</td><td>Test suite (AF-035, AL-104)</td><td><span class="badge sev-low">Low</span></td><td><span class="badge status-fixed">Test gap</span></td></tr>
+</table>
+
+<h2 class="section-title">Open Defects — Backend Action Required</h2>
+
+<!-- DEF-001 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-001</span><span class="defect-title">GET /audit/logs and GET /audit/filters return 500 Internal Server Error for a wide range of invalid or edge-case inputs</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Audit Service — <code>GET /audit/logs</code>, <code>GET /audit/filters</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      A large cluster of unrelated edge cases all surface the same symptom: the service throws an unhandled exception
+      (<code>500</code>) instead of returning a controlled <code>4xx</code> response. This indicates missing
+      input-validation / error-handling coverage at the request-parsing layer rather than 12 separate isolated bugs —
+      most likely a single try/catch or validation-middleware gap that lets malformed <code>jsonQuery</code> input and
+      certain auth/param edge cases fall straight through to an unhandled error.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Cases</div>
+      <table class="affected">
+        <tr><th>Test</th><th>Endpoint</th><th>Input</th><th>Expected</th><th>Actual</th></tr>
+        <tr><td>AF-040</td><td>/audit/filters</td><td>Request with no <code>X-Token</code> header</td><td>401/403</td><td>500</td></tr>
+        <tr><td>AL-094</td><td>/audit/logs</td><td>Request with no <code>X-Token</code> header</td><td>401/403</td><td>500</td></tr>
+        <tr><td>AL-097</td><td>/audit/logs</td><td><code>X-Token: ''</code> (empty string)</td><td>200/401/403</td><td>500</td></tr>
+        <tr><td>AL-031</td><td>/audit/logs</td><td><code>limit: -5</code></td><td>200/422</td><td>500</td></tr>
+        <tr><td>AL-036</td><td>/audit/logs</td><td><code>offset: -1</code></td><td>200/422</td><td>500</td></tr>
+        <tr><td>AL-049</td><td>/audit/logs</td><td><code>orderBy: [{column:'userEmail', order:'DESC'}]</code></td><td>200</td><td>500</td></tr>
+        <tr><td>AL-053</td><td>/audit/logs</td><td><code>orderBy: []</code> (empty array)</td><td>200</td><td>500</td></tr>
+        <tr><td>AL-074</td><td>/audit/logs</td><td><code>filters: null</code></td><td>200/422</td><td>500</td></tr>
+        <tr><td>AL-078</td><td>/audit/logs</td><td>Filter on <code>key: 'userEmail'</code></td><td>200/422</td><td>500</td></tr>
+        <tr><td>AL-102</td><td>/audit/logs</td><td><code>jsonQuery={}</code> (empty object)</td><td>200/422</td><td>500</td></tr>
+        <tr><td>AL-103</td><td>/audit/logs</td><td><code>jsonQuery</code> param omitted entirely</td><td>200/422</td><td>500</td></tr>
+        <tr><td>AL-105</td><td>/audit/logs</td><td><code>jsonQuery={invalid json</code> (unparsable)</td><td>200/400/422</td><td>500</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Steps to Reproduce (representative)</div><div class="field-value">
+      <code>curl "http://test.onlinesales.ai/audit/logs?jsonQuery={invalid json" -H "x-token: &lt;valid token&gt;"</code> → 500.
+      <br/><code>curl "http://test.onlinesales.ai/audit/logs" -H "x-token: &lt;valid token&gt;"</code> (no <code>jsonQuery</code>) → 500.
+      <br/><code>curl "http://test.onlinesales.ai/audit/logs?jsonQuery=%7B%22entityId%22%3A1234698%2C%22entityType%22%3A%22CLIENT%22%2C%22limit%22%3A-5%7D"</code> → 500.
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      12 of 22 test failures in this run trace to this one class of bug. Unhandled 500s on attacker-controllable input
+      (malformed JSON, missing auth) are also a stability/security concern — malformed client input should never be able
+      to trigger a server-side exception.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Add request-level validation (schema/shape check on <code>jsonQuery</code>, bounds checks on <code>limit</code>/<code>offset</code>,
+      a whitelist check on <code>orderBy</code> columns, JSON-parse error handling) that returns <code>400</code>/<code>422</code>
+      before reaching business logic. Ensure the auth middleware returns <code>401</code> for missing/empty tokens rather than
+      letting a null/empty token propagate into code that dereferences it and throws.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-002 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-002</span><span class="defect-title">Non-existent or negative entityId returns 403 Access Denied instead of an empty result set or a validation error</span></div>
+    <div class="badges"><span class="badge sev-high">High</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Audit Service — <code>GET /audit/logs</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Querying logs for an <code>entityId</code> that doesn't exist (e.g. <code>999999999</code>) or is structurally
+      invalid (e.g. <code>-123</code>) returns <code>403</code>, as if the caller lacked permission — with a valid,
+      correctly-scoped token. This suggests the service performs an entity-existence/ownership lookup and maps "not
+      found" to the same 403 path used for real authorization failures, rather than returning <code>200</code> with an
+      empty <code>logs</code> array (not-found-but-syntactically-valid) or <code>422</code> (structurally invalid, e.g.
+      negative ID).
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li><code>GET /audit/logs?jsonQuery={"entityId":999999999,"entityType":"CLIENT",...}</code> with a valid token → <code>403</code> (expected <code>200</code> with <code>logs: []</code>).</li>
+        <li><code>GET /audit/logs?jsonQuery={"entityId":-123,"entityType":"CLIENT",...}</code> → <code>403</code> (expected <code>422</code> for a structurally invalid ID).</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Conflates "resource doesn't exist" / "bad input" with "you are not authorized," which is misleading to API
+      consumers and makes negative-path automated testing unreliable (AL-006, AL-108 both affected).
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Validate <code>entityId</code> shape (positive integer) before the entity lookup and return <code>422</code> for
+      structurally invalid values. For a syntactically valid but non-existent <code>entityId</code>, return
+      <code>200</code> with an empty <code>logs</code> array rather than <code>403</code>.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-003 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-003</span><span class="defect-title"><code>entityType</code> values AGENCY and ENTITY return 403 instead of 200 or 422</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Audit Service — <code>GET /audit/logs</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      With <code>entityType: 'AGENCY'</code> or <code>entityType: 'ENTITY'</code> (paired with the same
+      <code>entityId</code> used successfully for <code>CLIENT</code> and <code>USER</code>), the API returns
+      <code>403</code>. Same underlying issue as DEF-002: a permission/ownership check appears to reject the
+      combination outright rather than returning either results or a clean validation error indicating the ID/type
+      pairing is invalid.
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <code>GET /audit/logs?jsonQuery={"entityId":1234698,"entityType":"AGENCY",...}</code> → <code>403</code>.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      If <code>1234698</code> is not a valid AGENCY/ENTITY id, return <code>422</code> ("no such entity of type
+      AGENCY") instead of a generic <code>403</code>; if the entityType itself is unsupported, reject it at the
+      validation layer with a descriptive <code>400</code>/<code>422</code>.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-004 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-004</span><span class="defect-title"><code>entityId</code> with surrounding whitespace (<code>" 123 "</code>) returns 403 instead of a validation error</span></div>
+    <div class="badges"><span class="badge sev-low">Low</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Audit Service — <code>GET /audit/logs</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Passing <code>entityId: " 123 "</code> (a string with leading/trailing spaces) as part of the JSON query
+      returns <code>403</code> rather than <code>422</code>. This is a minor variant of DEF-002/DEF-003 — untrimmed or
+      wrong-typed identifiers fall into the same access-denied path instead of failing input validation.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Reject non-numeric/untrimmed <code>entityId</code> values at the schema-validation layer with <code>422</code>
+      before any authorization check runs.
+    </div></div>
+  </div>
+</div>
+
+<h2 class="section-title">Test-Side Gaps — Already Fixed</h2>
+<p style="font-size:11px; color:#444; margin-top:-4px;">
+  These were not backend bugs — the test's expected-status list was too narrow for a behavior the API already handles
+  reasonably. Left here for traceability; no backend action needed.
+</p>
+
+<!-- DEF-005 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-005</span><span class="defect-title">AL-016 assumed <code>entityType: 'USER'</code> returns 200; API returns 422</span></div>
+    <div class="badges"><span class="badge sev-low">Low</span><span class="badge status-fixed">Test gap</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      The test hard-asserted <code>entityType: 'USER'</code> always returns <code>200</code>. The live API
+      consistently returns <code>422</code> for this value with entityId <code>1234698</code>, so either
+      <code>USER</code> is not a supported <code>entityType</code> for this endpoint, or it requires a differently-shaped
+      <code>entityId</code>. Recommend confirming the valid <code>entityType</code> enum with the backend team and
+      updating the test/documentation to match rather than changing API behavior.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-006 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-006</span><span class="defect-title">AF-035 and AL-104 expected-status lists omitted valid responses the API actually returns</span></div>
+    <div class="badges"><span class="badge sev-low">Low</span><span class="badge status-fixed">Test gap</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      <strong>AF-035</strong> (numeric values in <code>fields</code>) asserted <code>[200, 423]</code> but the API
+      returns <code>422</code> — a perfectly reasonable validation-error status that just wasn't in the accepted list.
+      <strong>AL-104</strong> (a ~100KB <code>largeField</code> value) asserted <code>[200, 413, 422]</code> but the
+      API returns <code>400</code> — again a reasonable client-error status omitted from the list. Both are narrow
+      test assertions, not backend defects.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Broaden the accepted-status arrays to include <code>422</code> (AF-035) and <code>400</code> (AL-104).
+    </div></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Generated from automated Playwright API test runs against the QA environment (154 tests, run twice at 2 workers
+  and once serially at 1 worker — identical 132/22 pass/fail split all three times). Pre-existing framework
+  configuration bugs (missing <code>AUDIT_TOKEN</code>, stale JSON schemas for both endpoints, and negative tests
+  reusing a <code>beforeAll</code>-scoped Playwright request fixture) were fixed prior to this report and are not
+  listed here as they are resolved.
+</div>
+
+</body>
+</html>

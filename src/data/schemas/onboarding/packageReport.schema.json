@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Package Report Assignment Response",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "assignmentId": {
+          "type": "string"
+        },
+        "sellerId": {
+          "type": "string"
+        },
+        "packageId": {
+          "type": "string"
+        },
+        "reportType": {
+          "type": "string",
+          "enum": ["SALES", "INVENTORY", "PERFORMANCE", "COMPLIANCE"]
+        },
+        "assignedTo": {
+          "type": "string"
+        },
+        "frequency": {
+          "type": "string",
+          "enum": ["DAILY", "WEEKLY", "MONTHLY"]
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "INACTIVE", "COMPLETED", "PAUSED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["assignmentId", "sellerId", "packageId", "reportType", "assignedTo"]
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "required": ["success", "data"]
+}

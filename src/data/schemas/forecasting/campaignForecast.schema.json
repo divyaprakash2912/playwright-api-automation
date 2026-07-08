@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Campaign Forecast Response",
+  "type": "object",
+  "properties": {
+    "campaign_id": {
+      "type": "number",
+      "description": "Campaign ID"
+    },
+    "campaign_name": {
+      "type": "string",
+      "description": "Campaign name"
+    },
+    "spend_forecast": {
+      "type": "object",
+      "properties": {
+        "estimated_spend": {
+          "type": "number",
+          "description": "Estimated total spend"
+        },
+        "daily_budget_impact": {
+          "type": "number",
+          "description": "Estimated daily budget impact"
+        },
+        "confidence_interval": {
+          "type": "object",
+          "properties": {
+            "lower_bound": {
+              "type": "number"
+            },
+            "upper_bound": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "impression_forecast": {
+      "type": "object",
+      "properties": {
+        "estimated_impressions": {
+          "type": "number",
+          "description": "Estimated total impressions"
+        },
+        "daily_impressions": {
+          "type": "number",
+          "description": "Average daily impressions"
+        },
+        "confidence_interval": {
+          "type": "object",
+          "properties": {
+            "lower_bound": {
+              "type": "number"
+            },
+            "upper_bound": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "roas_forecast": {
+      "type": "number",
+      "description": "Estimated Return on Ad Spend"
+    },
+    "request_id": {
+      "type": "string",
+      "description": "Unique request identifier"
+    }
+  },
+  "required": ["campaign_id"]
+}

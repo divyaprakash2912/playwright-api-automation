@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Retailer Admin Ad Format Response",
+  "description": "Loose schema for create/get ad format response",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["ad_format_id"],
+  "properties": {
+    "ad_format_id": {
+      "type": "number",
+      "description": "Ad format identifier"
+    },
+    "success": {
+      "type": "boolean",
+      "description": "Whether the operation succeeded"
+    },
+    "id": {
+      "type": "number",
+      "description": "Ad format id (alternate field name)"
+    }
+  }
+}

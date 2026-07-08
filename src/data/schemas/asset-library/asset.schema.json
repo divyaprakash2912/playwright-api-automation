@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "assetId": {
+      "type": "string",
+      "description": "Unique identifier for the asset"
+    },
+    "fileName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "fileType": {
+      "type": "string",
+      "pattern": "^[a-z]+/[a-z0-9+.-]+$"
+    },
+    "fileSize": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "assetType": {
+      "type": "string",
+      "enum": ["image", "video", "document"]
+    },
+    "campaignId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "processing", "completed", "failed"]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    }
+  },
+  "required": ["assetId", "fileName", "fileType", "fileSize", "assetType", "createdAt", "updatedAt"]
+}

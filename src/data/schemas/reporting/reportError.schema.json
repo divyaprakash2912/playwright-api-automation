@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Report Error Response",
+  "description": "V2 error envelope for report API",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["error", "requestId"],
+  "properties": {
+    "requestId": {
+      "type": "string"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "details": {
+          "type": "array",
+          "items": {}
+        }
+      }
+    }
+  }
+}

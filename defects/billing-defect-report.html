@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Defect Report — Billing Service API</title>
+<style>
+  @page { size: A4; margin: 22mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 22px; margin-bottom: 2px; }
+  .subtitle { color: #555; font-size: 12px; margin-bottom: 18px; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 11px; }
+  .meta-table td { padding: 3px 8px 3px 0; color: #333; }
+  .meta-table td.label { font-weight: 600; width: 140px; color: #555; }
+
+  h2.section-title {
+    font-size: 15px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  .defect {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+  .defect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f4f4f5;
+    border-bottom: 1px solid #ddd;
+  }
+  .defect-id { font-weight: 700; font-size: 13px; }
+  .defect-title { font-weight: 600; font-size: 13px; margin-left: 6px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .sev-critical { background: #b91c1c; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #6b7280; }
+  .status-open { background: #b91c1c; }
+  .status-fixed { background: #16a34a; }
+  .status-env { background: #7c3aed; }
+
+  .defect-body { padding: 10px 12px; }
+  .field { margin-bottom: 8px; }
+  .field-label { font-weight: 700; font-size: 10.5px; text-transform: uppercase; color: #555; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .field-value { font-size: 11.5px; }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 4px 0 0 0;
+  }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; font-size: 10.5px; }
+  ol, ul { margin: 2px 0 2px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+
+  table.affected {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  table.affected th, table.affected td {
+    border: 1px solid #ddd;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  table.affected th { background: #fafafa; }
+
+  .badges { display: flex; gap: 6px; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 8px; }
+  .summary-table th, .summary-table td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+  .summary-table th { background: #f4f4f5; }
+
+  .footer-note { font-size: 10px; color: #777; margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Defect Report — Billing Service API</h1>
+<div class="subtitle">playwright-api-framework · QA Environment · Compiled from automated API test runs</div>
+
+<table class="meta-table">
+  <tr><td class="label">Environment</td><td>QA (<code>ENV=qa</code>, <code>BASE_URL=http://test.onlinesales.ai</code>)</td></tr>
+  <tr><td class="label">Test Suite</td><td><code>src/tests/Internal/billing/**</code> — 195 tests tagged <code>@billing</code> (transactions create/get/list, wallet create/transfer/logs/settings/balance)</td></tr>
+  <tr><td class="label">Result</td><td>29 passed / 110 failed / 56 did not run</td></tr>
+  <tr><td class="label">Report Date</td><td>2026-07-08</td></tr>
+  <tr><td class="label">Prepared By</td><td>QA Automation (Playwright API Framework)</td></tr>
+</table>
+
+<p style="font-size:11px; color:#444;">
+  Unlike a typical mixed-cause failure run, every failure in this run traces to a single root cause. All 32 failures
+  sampled with captured response bodies returned <code>503 Service Unavailable</code>, and a direct
+  <code>curl http://test.onlinesales.ai</code> against the QA host (independent of the test suite) also returned
+  <code>503</code> at the time of this run — confirming the QA environment itself was down/overloaded, not a defect
+  in the billing API's business logic or in the test code. The 56 "did not run" tests are a mechanical consequence:
+  when a <code>test.beforeAll</code> setup call (e.g. create wallet/transaction) received a 503, Playwright skips
+  the remaining tests in that <code>describe</code> block rather than running them against unset fixture state.
+</p>
+
+<h2 class="section-title">Summary</h2>
+<table class="summary-table">
+  <tr><th>ID</th><th>Title</th><th>Component</th><th>Severity</th><th>Status</th></tr>
+  <tr><td>DEF-001</td><td>QA environment returning 503 Service Unavailable across all billing endpoints</td><td>Billing Service — all endpoints</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-env">Environment</span></td></tr>
+  <tr><td>DEF-002</td><td>Cascading "did not run" tests caused by beforeAll setup failures</td><td>Test suite — billing specs</td><td><span class="badge sev-low">Low</span></td><td><span class="badge status-fixed">By-design</span></td></tr>
+  <tr><td>DEF-003</td><td>Two full @billing suites executed concurrently against shared QA wallet/advertiser IDs</td><td>Test execution process</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+</table>
+
+<h2 class="section-title">Open Defects</h2>
+
+<!-- DEF-001 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-001</span><span class="defect-title">QA environment (test.onlinesales.ai) returns 503 Service Unavailable across all Billing endpoints</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-env">Environment</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Billing Service — all endpoints under <code>/billing/v2/advertiser/{id}/*</code> and <code>/kuberService/billing/*</code>, <code>/kuberService/balance/*</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Every request made by the billing suite during this run — creates, gets, lists, wallet operations, transfers,
+      logs, settings — received <code>HTTP 503</code> instead of its expected status. This is not scoped to one
+      endpoint or one input shape; it affected positive-path, negative-path, and boundary tests identically, which
+      rules out a request-validation or business-logic bug and points to the environment/service itself being
+      unavailable or overloaded. Confirmed independently with a plain <code>curl</code> against the base host
+      (outside the test framework), which also returned <code>503</code>.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Endpoints</div>
+      <table class="affected">
+        <tr><th>Endpoint</th><th>Failed Cases</th></tr>
+        <tr><td><code>POST /billing/v2/advertiser/{id}/transactions</code></td><td>47</td></tr>
+        <tr><td><code>POST /kuberService/billing/wallet</code></td><td>14</td></tr>
+        <tr><td><code>GET /kuberService/billing/wallet/logs</code></td><td>12</td></tr>
+        <tr><td><code>GET /kuberService/balance/wallets</code></td><td>10</td></tr>
+        <tr><td><code>GET /kuberService/billing/settings</code></td><td>10</td></tr>
+        <tr><td><code>POST /kuberService/billing/wallet/transfer</code></td><td>6</td></tr>
+        <tr><td><code>GET /billing/v2/advertiser/{id}/transactions/{txn_id}</code></td><td>3</td></tr>
+        <tr><td><code>GET /billing/v2/advertiser/{id}/transactions</code></td><td>2</td></tr>
+        <tr><td>Billing E2E flows (<code>manage-wallet.spec.ts</code>)</td><td>4</td></tr>
+        <tr><td>Legacy combined transaction-via-wallet test</td><td>2</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Representative Failures</div><div class="field-value">
+      <code>Expected HTTP 201 but got 503. Body: null</code> — <code>POST /billing/v2/advertiser/{id}/transactions</code> (create TOPUP transaction)<br/>
+      <code>expect(received).toBe(expected) // Expected: 201, Received: 503</code> — <code>wallet-operations.spec.ts:617</code> (create transaction returns 201)<br/>
+      <code>expect(received).toBe(expected) // Expected: 200, Received: 503</code> — <code>wallet-operations.spec.ts:618</code> (list transactions returns 200)
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li><code>curl -i http://test.onlinesales.ai</code> → <code>503</code>.</li>
+        <li>Run <code>ENV=qa npx playwright test --grep @billing</code> → every API call across all billing specs returns <code>503</code>.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Blocks all billing regression/smoke/contract coverage until the environment recovers. Also masks whether any
+      genuine application-level defects exist in the billing endpoints — none of the 110 failures can be attributed
+      to test-code or API business-logic issues while the environment itself is returning 503s.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Escalate to infra/on-call to restore the QA <code>test.onlinesales.ai</code> host/service. Re-run the
+      <code>@billing</code> suite once a direct <code>curl</code> to the base URL returns a non-503 status, to get a
+      clean read on actual pass/fail results.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-002 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-002</span><span class="defect-title">56 tests reported "did not run" — cascading skip from failed beforeAll setup, not independent failures</span></div>
+    <div class="badges"><span class="badge sev-low">Low</span><span class="badge status-fixed">By-design</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Test suite — <code>src/tests/Internal/billing/**</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Several <code>describe</code> blocks build shared fixtures (created wallet/transaction IDs) in
+      <code>test.beforeAll</code> via <code>testCache.call(...)</code>. When those setup calls returned 503 (see
+      DEF-001), Playwright correctly marked the dependent tests in the same block as "did not run" rather than
+      executing them against undefined fixture state. This is expected Playwright behavior, not a suite bug — it
+      will resolve automatically once DEF-001 is fixed and the suite is re-run.
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      No action needed beyond re-running after the environment recovers. Listed here only so the 56 count in the
+      run summary isn't mistaken for 56 additional distinct defects.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-003 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-003</span><span class="defect-title">Two full @billing suites were run concurrently against the same QA advertiser/wallet test data</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Test execution process</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      A second terminal session (<code>npm run test:billing</code>) was observed running the same suite against the
+      same QA environment for the full duration of this run. Running two full billing suites concurrently against
+      shared advertiser/wallet IDs risks idempotency-key collisions (duplicate <code>partner_transaction_id</code>)
+      and amplifies load on an already-degraded environment (DEF-001).
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Avoid running the full <code>@billing</code> suite from more than one session at a time against QA, or
+      namespace test data per run (e.g. per-run prefix already used via <code>uid()</code>, but shared
+      <code>DEFAULT_ADVERTISER_ID</code>/<code>DEFAULT_WALLET_ID</code> env values are still shared across sessions).
+    </div></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Generated from an automated Playwright API test run against the QA environment (195 tests tagged <code>@billing</code>,
+  41.1 minutes, 4 workers). 29 passed, 110 failed, 56 did not run. All captured failures point to a single
+  environmental root cause (503 from the QA host itself) rather than distinct application defects — re-run once the
+  environment is confirmed healthy (<code>curl http://test.onlinesales.ai</code> returns non-503) to get a clean signal.
+</div>
+
+</body>
+</html>

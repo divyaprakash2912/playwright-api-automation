@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sync Report Response",
+  "description": "Loose schema for sync report V2 success response",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["result", "requestId"],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "description": "Unique request identifier"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["data"],
+      "properties": {
+        "data": {
+          "type": "array",
+          "description": "Report rows"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Requested limit"
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Requested offset"
+        },
+        "total_count": {
+          "type": "integer",
+          "description": "Total available rows"
+        }
+      }
+    }
+  }
+}

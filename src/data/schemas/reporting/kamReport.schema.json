@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Report Response Schema",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "minItems": 0
+    },
+    "groupedData": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["object", "array", "string", "number", "boolean", "null"]
+      }
+    },
+    "totalCount": { "type": "integer" },
+    "limit": { "type": "integer" },
+    "offset": { "type": "integer" },
+    "count": { "type": "integer" },
+    "fetchGroupedData": { "type": "boolean" },
+    "requestId": { "type": "string" },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "type": "string" }
+      }
+    },
+    "message": { "type": "string" },
+    "success": { "type": "boolean" }
+  },
+  "required": ["data"]
+}

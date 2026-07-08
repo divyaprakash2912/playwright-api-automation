@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WalletLogsResponse",
+  "type": "object",
+  "properties": {
+    "result": {
+      "type": "object",
+      "properties": {
+        "logs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "logId": { "type": "string" },
+              "billingProfileId": { "type": "string" },
+              "logType": { "type": "string" },
+              "transactionType": { "type": "string" },
+              "description": { "type": "string" },
+              "changesBefore": { "type": "object" },
+              "changesAfter": { "type": "object" },
+              "createdBy": { "type": "string" },
+              "createdAt": { "type": "string", "format": "date-time" },
+              "metadata": { "type": "object" }
+            },
+            "required": ["logId", "billingProfileId", "logType", "description", "createdBy", "createdAt"]
+          }
+        },
+        "totalCount": { "type": "number", "minimum": 0 },
+        "limit": { "type": "number", "minimum": 1 },
+        "offset": { "type": "number", "minimum": 0 }
+      },
+      "required": ["logs", "totalCount", "limit", "offset"]
+    },
+    "requestId": { "type": "string" }
+  },
+  "required": ["result", "requestId"]
+}

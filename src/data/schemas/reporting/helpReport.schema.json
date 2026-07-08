@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Help Endpoint Response",
+  "description": "Response from POST /reports/v2/advertiser/{id}/help",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["result", "requestId"],
+  "properties": {
+    "requestId": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["attributes", "metrics"],
+      "properties": {
+        "attributes": {
+          "type": "array",
+          "items": {}
+        },
+        "metrics": {
+          "type": "array",
+          "items": {}
+        }
+      }
+    }
+  }
+}

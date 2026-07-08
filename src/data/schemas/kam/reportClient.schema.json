@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KAM Report Client Response",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "totalCount": { "type": "integer" },
+    "limit": { "type": "integer" },
+    "offset": { "type": "integer" },
+    "success": { "type": "boolean" }
+  }
+}

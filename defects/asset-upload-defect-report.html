@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Defect Report — Creative Upload Service (Asset Upload)</title>
+<style>
+  @page { size: A4; margin: 22mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 22px; margin-bottom: 2px; }
+  .subtitle { color: #555; font-size: 12px; margin-bottom: 18px; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 11px; }
+  .meta-table td { padding: 3px 8px 3px 0; color: #333; }
+  .meta-table td.label { font-weight: 600; width: 140px; color: #555; }
+
+  h2.section-title {
+    font-size: 15px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  .defect {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+  .defect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f4f4f5;
+    border-bottom: 1px solid #ddd;
+  }
+  .defect-id { font-weight: 700; font-size: 13px; }
+  .defect-title { font-weight: 600; font-size: 13px; margin-left: 6px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .sev-critical { background: #b91c1c; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #6b7280; }
+  .status-open { background: #b91c1c; }
+  .status-fixed { background: #16a34a; }
+  .status-env { background: #7c3aed; }
+
+  .defect-body { padding: 10px 12px; }
+  .field { margin-bottom: 8px; }
+  .field-label { font-weight: 700; font-size: 10.5px; text-transform: uppercase; color: #555; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .field-value { font-size: 11.5px; }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 4px 0 0 0;
+  }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; font-size: 10.5px; }
+  ol, ul { margin: 2px 0 2px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+
+  table.affected {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  table.affected th, table.affected td {
+    border: 1px solid #ddd;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  table.affected th { background: #fafafa; }
+
+  .badges { display: flex; gap: 6px; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 8px; }
+  .summary-table th, .summary-table td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+  .summary-table th { background: #f4f4f5; }
+
+  .footer-note { font-size: 10px; color: #777; margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Defect Report — Creative Upload Service (Asset Upload)</h1>
+<div class="subtitle">playwright-api-framework · QA Environment · Compiled from automated API test runs</div>
+
+<table class="meta-table">
+  <tr><td class="label">Environment</td><td>QA (<code>ENV=qa</code>, <code>BASE_URL=http://test.onlinesales.ai</code>)</td></tr>
+  <tr><td class="label">Test Suite</td><td><code>src/tests/Internal/creative-upload/asset-upload.spec.ts</code> — <code>POST /creativeUploadService/upload</code></td></tr>
+  <tr><td class="label">Result</td><td>18 failed / passing count from remainder of full run: 117 passed across both creative-upload specs combined</td></tr>
+  <tr><td class="label">Report Date</td><td>2026-07-08</td></tr>
+  <tr><td class="label">Prepared By</td><td>QA Automation (Playwright API Framework)</td></tr>
+</table>
+
+<p style="font-size:11px; color:#444;">
+  Every failure in this spec traces to a single root cause. All 18 failed cases received <code>HTTP 404</code> with
+  body <code>{"error":"given endpoint is not setup yet.","code":"NOT_FOUND","success":false}</code>. A direct
+  <code>curl -X POST http://test.onlinesales.ai/creativeUploadService/upload</code> (independent of the test suite)
+  reproduces the identical 404 payload — confirming the QA gateway itself has no route configured for
+  <code>creativeUploadService</code>, not a defect in test code or upload business logic.
+</p>
+
+<h2 class="section-title">Summary</h2>
+<table class="summary-table">
+  <tr><th>ID</th><th>Title</th><th>Component</th><th>Severity</th><th>Status</th></tr>
+  <tr><td>DEF-001</td><td>QA gateway returns 404 "given endpoint is not setup yet." for creativeUploadService upload route</td><td>Creative Upload Service — POST /creativeUploadService/upload</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-env">Environment</span></td></tr>
+</table>
+
+<h2 class="section-title">Open Defects</h2>
+
+<!-- DEF-001 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-001</span><span class="defect-title">QA gateway (test.onlinesales.ai) has no route configured for POST /creativeUploadService/upload</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-env">Environment</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>POST /creativeUploadService/upload</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Every request to the asset-upload endpoint — regardless of payload shape (all fields, required-only, PNG, MP4,
+      tags, userTags, metadata, omitted optional fields) — receives <code>HTTP 404</code> with
+      <code>{"error":"given endpoint is not setup yet.","code":"NOT_FOUND","success":false}</code>. This response
+      shape is a gateway-level "route not registered" message, not an application 404 for a missing resource. It
+      affects every input variation identically, ruling out a request-validation or business-logic bug.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Test ID</th><th>Description</th></tr>
+        <tr><td>CU_001</td><td>All valid fields in the request</td></tr>
+        <tr><td>CU_002</td><td>Required fields only</td></tr>
+        <tr><td>CU_003</td><td>Valid clientId 1234698</td></tr>
+        <tr><td>CU_007</td><td>Valid PNG image upload</td></tr>
+        <tr><td>CU_008</td><td>Valid MP4 video upload</td></tr>
+        <tr><td>CU_010</td><td>Valid tags</td></tr>
+        <tr><td>CU_011</td><td>Empty tags array []</td></tr>
+        <tr><td>CU_013</td><td>Valid userTags</td></tr>
+        <tr><td>CU_014</td><td>Empty userTags []</td></tr>
+        <tr><td>CU_016</td><td>Valid name</td></tr>
+        <tr><td>CU_018</td><td>Type IMAGE</td></tr>
+        <tr><td>CU_029</td><td>Valid metadata</td></tr>
+        <tr><td>CU_031</td><td>Omitting metadata field</td></tr>
+        <tr><td>CU_033</td><td>Multiple valid userTags</td></tr>
+        <tr><td>CU_041</td><td>Omitting tags</td></tr>
+        <tr><td>CU_042</td><td>Omitting userTags</td></tr>
+        <tr><td>CU_045</td><td>Omitting width</td></tr>
+        <tr><td>CU_046</td><td>Omitting height</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Representative Failure</div><div class="field-value">
+      <pre>Error: Expected HTTP 200 but got 404.
+Body: {
+  "error": "given endpoint is not setup yet.",
+  "code": "NOT_FOUND",
+  "success": false
+}
+  at ../fixtures/apiFixture.ts:47</pre>
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li><code>curl -X POST http://test.onlinesales.ai/creativeUploadService/upload -H "x-ua-token: &lt;token&gt;" -H "x-ubid: &lt;ubid&gt;"</code> → 404 with the same NOT_FOUND payload, independent of the test framework.</li>
+        <li>Run <code>npm run test:creative-upload</code> → every positive-path case in <code>asset-upload.spec.ts</code> fails identically.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Blocks all creative-upload smoke/regression/contract coverage for the upload endpoint. Also masks whether any
+      genuine application-level defects exist in upload validation logic — none of these 18 failures can be
+      attributed to test-code or business-logic issues while the route itself is unregistered.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Escalate to infra/backend team to register/deploy the <code>creativeUploadService</code> route on the QA
+      gateway (<code>test.onlinesales.ai</code>). Re-run <code>npm run test:creative-upload</code> once a direct
+      <code>curl</code> to the upload endpoint returns something other than the "given endpoint is not setup yet."
+      404, to get a clean read on actual upload behavior.
+    </div></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Generated from an automated Playwright API test run against the QA environment
+  (<code>src/tests/Internal/creative-upload/asset-upload.spec.ts</code>). All 18 failures point to a single
+  environmental root cause (creativeUploadService route unregistered on the QA gateway) rather than distinct
+  application defects — re-run once the route is confirmed live.
+</div>
+
+</body>
+</html>

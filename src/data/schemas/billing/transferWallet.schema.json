@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TransferWalletResponse",
+  "type": "object",
+  "properties": {
+    "result": {
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string", "minLength": 1 },
+        "sourceBillingProfileId": { "type": "string", "minLength": 1 },
+        "destinationBillingProfileId": { "type": "string", "minLength": 1 },
+        "amount": { "type": "number", "minimum": 0 },
+        "status": { "type": "string", "enum": ["INITIATED", "COMPLETED", "FAILED", "PENDING"] },
+        "transferDate": { "type": "string", "format": "date-time" }
+      },
+      "required": ["transactionId", "sourceBillingProfileId", "destinationBillingProfileId", "amount", "status", "transferDate"]
+    },
+    "requestId": { "type": "string" }
+  },
+  "required": ["result", "requestId"]
+}

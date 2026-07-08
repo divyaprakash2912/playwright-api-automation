@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Engage Service Audience Response",
+  "type": "object",
+  "properties": {
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "agencyId": {
+              "type": "integer"
+            },
+            "entityId": {
+              "type": "integer"
+            },
+            "entityType": {
+              "type": "string"
+            },
+            "campaignId": {
+              "type": ["integer", "null"]
+            },
+            "clientId": {
+              "type": "integer"
+            },
+            "audienceId": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": ["DRAFT", "PROCESSING", "READY", "ACTIVE", "PAUSED", "FAILED"]
+            },
+            "info": {
+              "type": "object"
+            },
+            "estimates": {
+              "type": "object"
+            },
+            "outputData": {
+              "type": "object"
+            },
+            "isUpdatable": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "object"
+            },
+            "lastUpdatedBy": {
+              "type": ["object", "null"]
+            }
+          },
+          "required": ["audienceId", "name", "status"]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "agencyId": {
+                "type": "integer"
+              },
+              "entityId": {
+                "type": "integer"
+              },
+              "entityType": {
+                "type": "string"
+              },
+              "campaignId": {
+                "type": ["integer", "null"]
+              },
+              "clientId": {
+                "type": "integer"
+              },
+              "audienceId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["DRAFT", "PROCESSING", "READY", "ACTIVE", "PAUSED"]
+              },
+              "info": {
+                "type": "object"
+              },
+              "estimates": {
+                "type": "object"
+              },
+              "outputData": {
+                "type": "object"
+              },
+              "isUpdatable": {
+                "type": "boolean"
+              },
+              "createdBy": {
+                "type": "object"
+              },
+              "lastUpdatedBy": {
+                "type": ["object", "null"]
+              }
+            },
+            "required": ["audienceId", "name"]
+          }
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string"
+    }
+  },
+  "required": ["result", "requestId"]
+}

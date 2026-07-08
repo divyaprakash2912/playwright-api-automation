@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Async Job Response",
+  "description": "Response from async job creation or job status",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["result"],
+  "properties": {
+    "requestId": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["job_id", "status"],
+      "properties": {
+        "job_id": { "type": "string" },
+        "status": { "type": "string" },
+        "created_at": { "type": "string" },
+        "download_url": { "type": "string" },
+        "expires_at": { "type": "string" },
+        "completed_at": { "type": "string" },
+        "failed_at": { "type": "string" },
+        "error_code": { "type": "string" },
+        "error_message": { "type": "string" },
+        "row_count": { "type": "integer" },
+        "file_size_bytes": { "type": "integer" },
+        "format": { "type": "string" },
+        "estimated_completion_seconds": { "type": "integer" }
+      }
+    },
+    "estimated_completion_seconds": { "type": "integer" }
+  }
+}

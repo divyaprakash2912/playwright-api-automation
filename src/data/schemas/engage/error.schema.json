@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Engage Service Error Response",
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "Error message"
+        },
+        "code": {
+          "type": "string",
+          "description": "Error code"
+        },
+        "details": {
+          "type": "array",
+          "description": "Error details",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": ["message", "code"]
+    },
+    "requestId": {
+      "type": "string"
+    }
+  },
+  "required": ["error", "requestId"]
+}

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Defect Report — OnBoarding Service API</title>
+<style>
+  @page { size: A4; margin: 22mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 22px; margin-bottom: 2px; }
+  .subtitle { color: #555; font-size: 12px; margin-bottom: 18px; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 11px; }
+  .meta-table td { padding: 3px 8px 3px 0; color: #333; }
+  .meta-table td.label { font-weight: 600; width: 140px; color: #555; }
+
+  h2.section-title {
+    font-size: 15px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  .defect {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+  .defect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f4f4f5;
+    border-bottom: 1px solid #ddd;
+  }
+  .defect-id { font-weight: 700; font-size: 13px; }
+  .defect-title { font-weight: 600; font-size: 13px; margin-left: 6px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .sev-critical { background: #b91c1c; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #6b7280; }
+  .status-open { background: #b91c1c; }
+  .status-fixed { background: #16a34a; }
+  .status-env { background: #7c3aed; }
+
+  .defect-body { padding: 10px 12px; }
+  .field { margin-bottom: 8px; }
+  .field-label { font-weight: 700; font-size: 10.5px; text-transform: uppercase; color: #555; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .field-value { font-size: 11.5px; }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 4px 0 0 0;
+  }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; font-size: 10.5px; }
+  ol, ul { margin: 2px 0 2px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+
+  table.affected {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  table.affected th, table.affected td {
+    border: 1px solid #ddd;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  table.affected th { background: #fafafa; }
+
+  .badges { display: flex; gap: 6px; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 8px; }
+  .summary-table th, .summary-table td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+  .summary-table th { background: #f4f4f5; }
+
+  .footer-note { font-size: 10px; color: #777; margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Defect Report — OnBoarding Service API</h1>
+<div class="subtitle">playwright-api-framework · QA Environment · Compiled from automated API test runs</div>
+
+<table class="meta-table">
+  <tr><td class="label">Environment</td><td>QA (<code>ENV=qa</code>, <code>BASE_URL=http://test.onlinesales.ai</code>)</td></tr>
+  <tr><td class="label">Test Suite</td><td><code>src/tests/Internal/onboarding/onboarding-config.spec.ts</code> — tagged <code>@onboarding</code> (seller config create/get, status management, auth)</td></tr>
+  <tr><td class="label">Result</td><td>25 passed / 39 failed</td></tr>
+  <tr><td class="label">Report Date</td><td>2026-07-08</td></tr>
+  <tr><td class="label">Prepared By</td><td>QA Automation (Playwright API Framework)</td></tr>
+</table>
+
+<p style="font-size:11px; color:#444;">
+  All 39 failures were triaged against the test framework first. The <code>ApiClient</code> HTTP layer, retry logic,
+  and auth-header construction were verified correct, and one genuine test-code defect was found and fixed in the
+  suite itself (cross-<code>describe</code> shared state — see note at the bottom). Every remaining failure was then
+  independently reproduced with a plain <code>curl</code> against <code>test.onlinesales.ai</code>, outside the test
+  framework entirely, using the same headers the suite sends. All reproduced with identical status codes/bodies,
+  confirming these are real backend defects in the OnBoarding Service, not artifacts of the test framework. They are
+  grouped below into 5 distinct root causes.
+</p>
+
+<h2 class="section-title">Summary</h2>
+<table class="summary-table">
+  <tr><th>ID</th><th>Title</th><th>Component</th><th>Severity</th><th>Status</th><th>Failed Cases</th></tr>
+  <tr><td>DEF-001</td><td>Malformed/invalid POST payloads return 500 instead of 400/422</td><td>POST /onBoardingSvcV2/sellerConfig</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-open">Open</span></td><td>11</td></tr>
+  <tr><td>DEF-002</td><td>No input validation — invalid payload shapes silently accepted with 200</td><td>POST /onBoardingSvcV2/sellerConfig</td><td><span class="badge sev-high">High</span></td><td><span class="badge status-open">Open</span></td><td>13</td></tr>
+  <tr><td>DEF-003</td><td>GET /sellerConfig response wraps payload in <code>{data, success}</code>, breaking the documented/shared response contract</td><td>GET /onBoardingSvcV2/sellerConfig</td><td><span class="badge sev-high">High</span></td><td><span class="badge status-open">Open</span></td><td>3</td></tr>
+  <tr><td>DEF-004</td><td>Invalid query params / missing or bad auth all return 500 instead of proper 4xx</td><td>GET /onBoardingSvcV2/sellerConfig, auth layer</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-open">Open</span></td><td>11</td></tr>
+  <tr><td>DEF-005</td><td>POST &amp; GET /status always return 500 "UNAUTHORIZED" regardless of payload</td><td>POST/GET /onBoardingSvcV2/status</td><td><span class="badge sev-high">High</span></td><td><span class="badge status-open">Open</span></td><td>4</td></tr>
+</table>
+
+<h2 class="section-title">Open Defects</h2>
+
+<!-- DEF-001 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-001</span><span class="defect-title">Malformed/invalid POST /sellerConfig payloads return HTTP 500 instead of 400/422</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>POST /onBoardingSvcV2/sellerConfig</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Requests with a missing/null <code>clientId</code>, a negative or zero <code>clientId</code>, or other
+      malformed identifier values crash the service and return <code>HTTP 500 Internal Error</code> — in most cases
+      with <code>"code":"UNAUTHORIZED"</code>, which is also the wrong error classification. A validation failure
+      should surface as <code>400</code> or <code>422</code>, never <code>500</code>. This strongly suggests an
+      unhandled exception (e.g. a null-pointer / cast failure) in the request-parsing layer that a generic
+      exception handler is mapping to a 500 and mislabeling as an auth error.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Test ID</th><th>Scenario</th></tr>
+        <tr><td>FC_011</td><td>Missing <code>clientId</code></td></tr>
+        <tr><td>FC_012</td><td>Null <code>clientId</code></td></tr>
+        <tr><td>FC_027</td><td>Negative <code>clientId</code></td></tr>
+        <tr><td>FC_028</td><td>Zero <code>clientId</code></td></tr>
+        <tr><td>FC_037</td><td>Very large <code>clientId</code> (999999999)</td></tr>
+        <tr><td>FC_048</td><td>GET — missing <code>clientId</code> query param</td></tr>
+        <tr><td>FC_049</td><td>GET — string <code>clientId</code></td></tr>
+        <tr><td>FC_050</td><td>GET — non-existent <code>clientId</code></td></tr>
+        <tr><td>FC_051</td><td>GET — negative <code>clientId</code></td></tr>
+        <tr><td>FC_052</td><td>GET — zero <code>clientId</code></td></tr>
+        <tr><td>FC_053</td><td>GET — very large <code>clientId</code></td></tr>
+      </table>
+      <div style="font-size:10px;color:#777;margin-top:4px;">Note: GET-path cases (FC_048–FC_053) are the same root cause as DEF-004 and are listed once there to avoid double counting; see DEF-004 for GET-specific reproduction.</div>
+    </div>
+    <div class="field"><div class="field-label">Reproduction (outside the test framework)</div><div class="field-value">
+      <pre>$ curl -X POST http://test.onlinesales.ai/onBoardingSvcV2/sellerConfig \
+    -H "Content-Type: application/json" -H "x-ua-token: &lt;valid&gt;" -H "x-ubid: unique12345" \
+    -d '{"packageDetails":{"PLATINUM":{"creatingMultipleCampaigns":true}}}'   # clientId omitted
+
+HTTP 500
+{"error":"Internal Error","success":false,"code":"UNAUTHORIZED"}
+
+$ curl -X POST http://test.onlinesales.ai/onBoardingSvcV2/sellerConfig \
+    -H "Content-Type: application/json" -H "x-ua-token: &lt;valid&gt;" -H "x-ubid: unique12345" \
+    -d '{"clientId":-1,"packageDetails":{"PLATINUM":{"creatingMultipleCampaigns":true}}}'
+
+HTTP 500
+{"error":"Internal Error","success":false,"code":"AD0000"}</pre>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Clients cannot distinguish "your request was invalid" from "the server is broken" — both return 500. Any
+      caller / retry logic that treats 5xx as transient and retries will hammer the service pointlessly on
+      inherently-invalid input. Also breaks contract tests and monitoring that alert on 5xx rates.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Add explicit request validation (required fields, type/range checks on <code>clientId</code>) before the
+      business-logic layer, returning <code>400</code>/<code>422</code> with a descriptive error body. Ensure the
+      global exception handler does not default unhandled exceptions to <code>code:"UNAUTHORIZED"</code>.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-002 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-002</span><span class="defect-title">No input validation — invalid payload shapes are silently accepted and return 200</span></div>
+    <div class="badges"><span class="badge sev-high">High</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>POST /onBoardingSvcV2/sellerConfig</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      A wide range of structurally invalid payloads — missing/empty/null <code>packageDetails</code>, unknown or
+      malformed package tier names (invalid, lowercase, partial, whitespace-padded), and wrong-typed or
+      wrong-shaped feature-flag values (string/number/null/object/array instead of boolean) — are all accepted with
+      <code>HTTP 200</code>. The service performs effectively no schema validation on the request body; it appears
+      to silently ignore fields it cannot process and returns the previously-stored config unchanged, which can
+      mask client bugs (e.g. a caller sending flags in the wrong shape will get a "successful" 200 with none of
+      their intended changes applied).
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Test ID</th><th>Scenario</th></tr>
+        <tr><td>FC_013</td><td>Missing <code>packageDetails</code></td></tr>
+        <tr><td>FC_014</td><td>Empty <code>packageDetails</code> (<code>{}</code>)</td></tr>
+        <tr><td>FC_015</td><td>Null <code>packageDetails</code></td></tr>
+        <tr><td>FC_016</td><td>Invalid tier name (<code>DIAMOND</code>)</td></tr>
+        <tr><td>FC_017</td><td><code>packageDetails</code> as array</td></tr>
+        <tr><td>FC_018</td><td><code>packageDetails</code> as string</td></tr>
+        <tr><td>FC_020</td><td>String flag value (<code>"true"</code>)</td></tr>
+        <tr><td>FC_021</td><td>Number flag value (<code>1</code>)</td></tr>
+        <tr><td>FC_022</td><td>Null flag value</td></tr>
+        <tr><td>FC_023</td><td>Object flag value</td></tr>
+        <tr><td>FC_024</td><td>Array flag value</td></tr>
+        <tr><td>FC_025</td><td><code>clientId</code> as string</td></tr>
+        <tr><td>FC_033</td><td>Lowercase tier name (<code>platinum</code>)</td></tr>
+        <tr><td>FC_034</td><td>Partial tier name (<code>PLAT</code>)</td></tr>
+        <tr><td>FC_035</td><td>Whitespace-padded tier name (<code>" PLATINUM "</code>)</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Reproduction (outside the test framework)</div><div class="field-value">
+      <pre>$ curl -X POST http://test.onlinesales.ai/onBoardingSvcV2/sellerConfig \
+    -H "Content-Type: application/json" -H "x-ua-token: &lt;valid&gt;" -H "x-ubid: unique12345" \
+    -d '{"clientId":1234698}'   # packageDetails omitted entirely
+
+HTTP 200
+{"clientId":1234698,"creationDate":"2024-04-18T06:11:01.036Z","lastUpdate":"...","packageDetails":{"PLATINUM":{...}},"userId":5137547,...}</pre>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Silent no-op writes give callers false confidence that a config change succeeded. Also indicates the
+      documented contract (only <code>PLATINUM</code>/<code>GOLD</code>/<code>SILVER</code>/<code>BETA</code> as
+      valid tiers, boolean-only flag values) is not enforced server-side at all.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Enforce a strict request schema server-side: reject unknown tier keys, reject non-boolean flag values, and
+      reject an absent/empty <code>packageDetails</code> with <code>400</code>/<code>422</code> rather than
+      silently returning the unchanged stored config.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-003 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-003</span><span class="defect-title">GET /sellerConfig wraps the response in {data, success}, inconsistent with POST's flat response shape</span></div>
+    <div class="badges"><span class="badge sev-high">High</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>GET /onBoardingSvcV2/sellerConfig</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      <code>POST /sellerConfig</code> returns the seller config object directly at the root of the response body
+      (<code>{"clientId":...,"packageDetails":...,"userId":...}</code>). <code>GET /sellerConfig</code>, on the same
+      resource, wraps the identical object inside an envelope: <code>{"data": {...}, "success": true}</code>. This
+      is a real API inconsistency, not a test/schema authoring mistake — the shared <code>sellerConfig</code> schema
+      validates correctly against every POST response in this run (25 passed) and only fails against GET responses.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Test ID</th><th>Scenario</th></tr>
+        <tr><td>FC_041</td><td>Get config returns 200 (schema validation)</td></tr>
+        <tr><td>FC_043</td><td>Response has required fields (<code>packageDetails</code>, <code>userId</code> read off wrong object level)</td></tr>
+        <tr><td>FC_044</td><td>GET preserves boolean flag values (schema validation)</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Reproduction (outside the test framework)</div><div class="field-value">
+      <pre>$ curl -X POST .../sellerConfig -d '{"clientId":1234698,"packageDetails":{...}}'
+HTTP 200
+{"clientId":1234698,"creationDate":"...","packageDetails":{...},"userId":5137547,...}
+
+$ curl -X GET ".../sellerConfig?clientId=1234698&includeDetails=true"
+HTTP 200
+{"data":{"clientId":1234698,"creationDate":"...","packageDetails":{...},"userId":5137547,...},"success":true}</pre>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Any consumer that reads the GET response using the same shape as POST (a reasonable assumption for the same
+      resource) will get <code>undefined</code> for every field. Breaks contract testing and any shared
+      client-side deserialization model between create and read paths.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Standardize on one response shape for this resource across POST and GET — either both flat, or both wrapped
+      in <code>{data, success}</code> — and update API documentation accordingly.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-004 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-004</span><span class="defect-title">Invalid query params and auth failures return HTTP 500 instead of 400/401/403</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>GET /onBoardingSvcV2/sellerConfig</code>, request-level auth middleware</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Two related problems, both mapping to <code>HTTP 500</code>:
+      <ul>
+        <li>GET requests with an invalid <code>clientId</code> query param (missing, non-numeric, negative, zero, or a
+        non-existent ID) return <code>500</code> instead of <code>400</code>/<code>422</code>/<code>404</code>.</li>
+        <li>Any request lacking valid authentication — no auth header at all, an invalid/expired bearer token, an
+        empty <code>Authorization</code> header, or a malformed <code>Authorization</code> header — returns
+        <code>HTTP 500</code> with body <code>{"error":"Invalid Parameters to authenticate request","success":false,"code":"UNAUTHORIZED"}</code>.
+        The body correctly identifies this as an auth failure, but the HTTP status code is wrong; it should be
+        <code>401</code> (or <code>403</code>).</li>
+      </ul>
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Test ID</th><th>Scenario</th></tr>
+        <tr><td>FC_048</td><td>GET — missing <code>clientId</code> query param</td></tr>
+        <tr><td>FC_049</td><td>GET — non-numeric <code>clientId</code></td></tr>
+        <tr><td>FC_050</td><td>GET — non-existent <code>clientId</code></td></tr>
+        <tr><td>FC_051</td><td>GET — negative <code>clientId</code></td></tr>
+        <tr><td>FC_052</td><td>GET — zero <code>clientId</code></td></tr>
+        <tr><td>FC_053</td><td>GET — very large <code>clientId</code></td></tr>
+        <tr><td>FC_054</td><td>No auth header</td></tr>
+        <tr><td>FC_055</td><td>Invalid bearer token</td></tr>
+        <tr><td>FC_056</td><td>Empty <code>Authorization</code> header</td></tr>
+        <tr><td>FC_057</td><td>Malformed <code>Authorization</code> header</td></tr>
+        <tr><td>FC_059</td><td>Expired token</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Reproduction (outside the test framework)</div><div class="field-value">
+      <pre>$ curl -X GET "http://test.onlinesales.ai/onBoardingSvcV2/sellerConfig?clientId=999888777" \
+    -H "x-ua-token: &lt;valid&gt;" -H "x-ubid: unique12345"
+HTTP 500
+{"error":"Internal Error","success":false,"code":"AD0000"}
+
+$ curl -X GET "http://test.onlinesales.ai/onBoardingSvcV2/sellerConfig?clientId=123"   # no auth headers at all
+HTTP 500
+{"error":"Invalid Parameters to authenticate request","success":false,"code":"UNAUTHORIZED"}
+
+$ curl -X GET "http://test.onlinesales.ai/onBoardingSvcV2/sellerConfig?clientId=123" \
+    -H "Authorization: Bearer invalid-token-xyz"
+HTTP 500
+{"error":"Invalid Parameters to authenticate request","success":false,"code":"UNAUTHORIZED"}</pre>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Security/monitoring tooling that expects auth failures to surface as <code>401</code>/<code>403</code> will
+      misclassify these as server errors, potentially triggering incident/on-call alerts for what are actually
+      routine unauthenticated-access attempts. Also prevents API consumers from reliably distinguishing "you're not
+      authorized" from "the service is broken."
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Map authentication failures in the auth middleware to <code>401</code> (or <code>403</code> if the identity is
+      known but disallowed), and validate/parse the <code>clientId</code> query param before it reaches
+      business logic, returning <code>400</code>/<code>422</code>/<code>404</code> as appropriate.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-005 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-005</span><span class="defect-title">POST &amp; GET /status always return 500 "UNAUTHORIZED" regardless of request payload</span></div>
+    <div class="badges"><span class="badge sev-high">High</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>POST /onBoardingSvcV2/status</code>, <code>GET /onBoardingSvcV2/status</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Every call to the status-management endpoints — updating a seller's onboarding status, fetching status,
+      fetching status without history — returns <code>HTTP 500</code> with
+      <code>{"error":"Internal Error","success":false,"code":"UNAUTHORIZED"}</code>, using the same valid
+      <code>x-ua-token</code>/<code>x-ubid</code> headers that succeed against <code>/sellerConfig</code>. The
+      response is identical whether the request uses a real existing <code>clientId</code> as <code>sellerId</code>
+      or an arbitrary generated string, and identical across different status values — this endpoint appears to be
+      unconditionally rejecting all callers, which points to either a broken auth-scope check specific to
+      <code>/status</code>, or the endpoint not being correctly wired/enabled in the QA environment.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div>
+      <table class="affected">
+        <tr><th>Test ID</th><th>Scenario</th></tr>
+        <tr><td>ST_001</td><td>Update status returns 200</td></tr>
+        <tr><td>ST_002</td><td>Get status returns 200</td></tr>
+        <tr><td>ST_003</td><td>Update with different status values (VERIFICATION/ACTIVE/SUSPENDED)</td></tr>
+        <tr><td>ST_007</td><td>Get status without history</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Reproduction (outside the test framework)</div><div class="field-value">
+      <pre>$ curl -X POST http://test.onlinesales.ai/onBoardingSvcV2/status \
+    -H "Content-Type: application/json" -H "x-ua-token: &lt;valid&gt;" -H "x-ubid: unique12345" \
+    -d '{"sellerId":1234698,"status":"VERIFICATION"}'
+HTTP 500
+{"error":"Internal Error","success":false,"code":"UNAUTHORIZED"}</pre>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Status-management functionality is completely unusable in QA — 0% success rate across all inputs. Blocks any
+      regression coverage of the onboarding status workflow.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Verify the <code>/status</code> endpoints are deployed/enabled and correctly scoped for the QA
+      <code>x-ua-token</code> used by automation; check whether this endpoint requires an additional
+      permission/scope not granted to the test service account. If it is an environment/config gap rather than a
+      code defect, downgrade this to an environment ticket once confirmed by the service owner.
+    </div></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Generated from an automated Playwright API test run against the QA environment
+  (<code>src/tests/Internal/onboarding/onboarding-config.spec.ts</code>, 25 passed / 39 failed). One test-code
+  defect unrelated to the backend (FC_058 reading a module-level variable populated in a different
+  <code>describe</code> block's <code>beforeAll</code>, which is fragile depending on Playwright execution order)
+  was found and fixed directly in the suite — it required no defect report. The 5 defects above were each
+  independently reproduced with <code>curl</code> outside the Playwright framework using the same request headers,
+  confirming they are backend/API defects rather than test-framework issues.
+</div>
+
+</body>
+</html>

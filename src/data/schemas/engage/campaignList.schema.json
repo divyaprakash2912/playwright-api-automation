@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Engage Service Campaign List Response",
+  "type": "object",
+  "properties": {
+    "result": {
+      "type": "array",
+      "description": "List of campaigns",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Campaign ID"
+          },
+          "entityId": {
+            "type": ["integer", "string"],
+            "description": "Entity ID"
+          },
+          "entityType": {
+            "type": "string",
+            "description": "Entity type (AGENCY, CLIENT)"
+          },
+          "clientId": {
+            "type": "integer",
+            "description": "Client ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "Campaign name"
+          },
+          "audiences": {
+            "type": "array",
+            "description": "Campaign audiences (simplified list view)",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["DRAFT", "PROCESSING", "READY", "ACTIVE", "PAUSED"]
+                },
+                "entityId": {
+                  "type": ["integer", "string"]
+                },
+                "entityType": {
+                  "type": "string"
+                },
+                "campaignId": {
+                  "type": "integer"
+                },
+                "clientId": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "required": ["id", "name"]
+      }
+    },
+    "requestId": {
+      "type": "string"
+    }
+  },
+  "required": ["result", "requestId"]
+}

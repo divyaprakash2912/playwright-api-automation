@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BalanceQueryResponse",
+  "type": "object",
+  "properties": {
+    "result": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entityId": { "type": "number" },
+              "entityType": { "type": "string" },
+              "entityName": { "type": "string" },
+              "totalBalance": { "type": "number", "minimum": 0 },
+              "availableBalance": { "type": "number", "minimum": 0 },
+              "reservedBalance": { "type": "number", "minimum": 0 },
+              "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+              "lastUpdated": { "type": "string", "format": "date-time" }
+            },
+            "required": ["entityId", "entityType", "totalBalance", "currency", "lastUpdated"]
+          }
+        },
+        "totalCount": { "type": "number", "minimum": 0 },
+        "limit": { "type": "number", "minimum": 1 },
+        "offset": { "type": "number", "minimum": 0 }
+      },
+      "required": ["data", "totalCount", "limit", "offset"]
+    },
+    "requestId": { "type": "string" }
+  },
+  "required": ["result", "requestId"]
+}

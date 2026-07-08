@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Defect Report — Creative Upload Service (Creative Search)</title>
+<style>
+  @page { size: A4; margin: 22mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 22px; margin-bottom: 2px; }
+  .subtitle { color: #555; font-size: 12px; margin-bottom: 18px; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 11px; }
+  .meta-table td { padding: 3px 8px 3px 0; color: #333; }
+  .meta-table td.label { font-weight: 600; width: 140px; color: #555; }
+
+  h2.section-title {
+    font-size: 15px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  .defect {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+  .defect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f4f4f5;
+    border-bottom: 1px solid #ddd;
+  }
+  .defect-id { font-weight: 700; font-size: 13px; }
+  .defect-title { font-weight: 600; font-size: 13px; margin-left: 6px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .sev-critical { background: #b91c1c; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #6b7280; }
+  .status-open { background: #b91c1c; }
+  .status-fixed { background: #16a34a; }
+  .status-env { background: #7c3aed; }
+
+  .defect-body { padding: 10px 12px; }
+  .field { margin-bottom: 8px; }
+  .field-label { font-weight: 700; font-size: 10.5px; text-transform: uppercase; color: #555; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .field-value { font-size: 11.5px; }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 4px 0 0 0;
+  }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; font-size: 10.5px; }
+  ol, ul { margin: 2px 0 2px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+
+  table.affected {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  table.affected th, table.affected td {
+    border: 1px solid #ddd;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  table.affected th { background: #fafafa; }
+
+  .badges { display: flex; gap: 6px; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 8px; }
+  .summary-table th, .summary-table td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+  .summary-table th { background: #f4f4f5; }
+
+  .footer-note { font-size: 10px; color: #777; margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Defect Report — Creative Upload Service (Creative Search)</h1>
+<div class="subtitle">playwright-api-framework · QA Environment · Compiled from automated API test runs</div>
+
+<table class="meta-table">
+  <tr><td class="label">Environment</td><td>QA (<code>ENV=qa</code>, <code>BASE_URL=http://test.onlinesales.ai</code>)</td></tr>
+  <tr><td class="label">Test Suite</td><td><code>src/tests/Internal/creative-upload/creative-search.spec.ts</code> — <code>GET /creativeUploadService/search</code></td></tr>
+  <tr><td class="label">Result</td><td>78 failed (combined run total across both creative-upload specs: 96 failed / 117 passed)</td></tr>
+  <tr><td class="label">Report Date</td><td>2026-07-08</td></tr>
+  <tr><td class="label">Prepared By</td><td>QA Automation (Playwright API Framework)</td></tr>
+</table>
+
+<p style="font-size:11px; color:#444;">
+  Every failure in this spec traces to the same root cause as <code>DEF-001</code> in the companion asset-upload
+  report: the QA gateway returns <code>HTTP 404</code> with <code>{"error":"given endpoint is not setup yet.",
+  "code":"NOT_FOUND","success":false}</code> for <code>GET /creativeUploadService/search</code> regardless of query
+  parameters. A direct <code>curl</code> against the search endpoint (independent of the test suite) reproduces the
+  identical payload. One additional failure (CS_089) is a mechanical cascade of DEF-001, not a separate root cause.
+</p>
+
+<h2 class="section-title">Summary</h2>
+<table class="summary-table">
+  <tr><th>ID</th><th>Title</th><th>Component</th><th>Severity</th><th>Status</th></tr>
+  <tr><td>DEF-001</td><td>QA gateway returns 404 "given endpoint is not setup yet." for creativeUploadService search route</td><td>Creative Upload Service — GET /creativeUploadService/search</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-env">Environment</span></td></tr>
+  <tr><td>DEF-002</td><td>CS_089 throws TypeError instead of a clean assertion failure when the cached beforeAll response is undefined</td><td>Test suite — creative-search.spec.ts</td><td><span class="badge sev-low">Low</span></td><td><span class="badge status-open">Open</span></td></tr>
+</table>
+
+<h2 class="section-title">Open Defects</h2>
+
+<!-- DEF-001 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-001</span><span class="defect-title">QA gateway (test.onlinesales.ai) has no route configured for GET /creativeUploadService/search</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-env">Environment</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>GET /creativeUploadService/search</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Every search request — across clientId, tags, userTags, type, width, height, status, and sizeInBytes
+      variations, including valid inputs that should return 200 and invalid inputs that should return 400 — receives
+      <code>HTTP 404</code> with <code>{"error":"given endpoint is not setup yet.","code":"NOT_FOUND","success":false}</code>.
+      This is a gateway-level "route not registered" response, not application validation behavior, since it is
+      identical across every input shape including well-formed requests.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Test Cases</div><div class="field-value">
+      78 test cases across all validation groups in <code>creative-search.spec.ts</code>: Positive Cases (CS_001,
+      CS_002), ClientId (CS_003), Tags (CS_015–CS_023), UserTags (CS_024–CS_034), Type (CS_035–CS_046), Width &amp;
+      Height (CS_047–CS_068), Status (CS_069–CS_079), and SizeInBytes (CS_080–CS_088).
+    </div></div>
+    <div class="field"><div class="field-label">Representative Failures</div><div class="field-value">
+      <pre>Error: expect(received).toContain(expected)
+Expected value: 404
+Received array: [200, 400]
+  at creative-search.spec.ts:556 (CS_087: sizeInBytes with special chars)</pre>
+      Every other CS_* failure in this run shows the equivalent pattern — the assertion's allowed-status array never
+      contains 404, and the actual response status was 404 in every case.
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li><code>curl "http://test.onlinesales.ai/creativeUploadService/search?clientId=1234698" -H "x-ua-token: &lt;token&gt;" -H "x-ubid: &lt;ubid&gt;"</code> → 404 with the same NOT_FOUND payload, independent of the test framework.</li>
+        <li>Run <code>npm run test:creative-upload</code> → every case in <code>creative-search.spec.ts</code> fails identically.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Blocks all creative-search smoke/regression/contract/security coverage. Masks whether genuine
+      validation-logic defects exist (e.g. correct 400 vs 200 behavior for malformed width/height/type/status
+      values) — none of these 78 failures can be attributed to test-code or business-logic issues while the route
+      itself is unregistered.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Escalate to infra/backend team to register/deploy the <code>creativeUploadService</code> search route on the
+      QA gateway (<code>test.onlinesales.ai</code>) — same fix as DEF-001 in the asset-upload report, likely a
+      single gateway/service-deployment config change covering all <code>creativeUploadService</code> routes.
+      Re-run <code>npm run test:creative-upload</code> once confirmed live.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-002 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-002</span><span class="defect-title">CS_089 throws an unhandled TypeError instead of a readable assertion failure</span></div>
+    <div class="badges"><span class="badge sev-low">Low</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>creative-search.spec.ts:566</code> — CS_089: Omitting sizeInBytes</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      This test reads <code>cache['required'].status</code> without checking whether the <code>beforeAll</code>
+      search call populated the cache. Because DEF-001 caused that call to never resolve into a normal response
+      object, <code>cache['required']</code> is <code>undefined</code>, and the test fails with
+      <code>TypeError: Cannot read properties of undefined (reading 'status')</code> rather than a normal assertion
+      mismatch. This is a secondary, cosmetic issue that only surfaces once DEF-001 is present — it is listed
+      separately because the fix is independent (test robustness) rather than an environment fix.
+    </div></div>
+    <div class="field"><div class="field-label">Representative Failure</div><div class="field-value">
+      <pre>TypeError: Cannot read properties of undefined (reading 'status')
+  at creative-search.spec.ts:566
+     565 |   test('CS_089: Omitting sizeInBytes @regression', () => {
+   > 566 |     expect(cache['required'].status).toBe(200);</pre>
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Optional-chain the read (e.g. <code>expect(cache['required']?.status).toBe(200)</code>) so a missing cache
+      entry produces a normal assertion-failure diff instead of an unhandled TypeError, improving report readability
+      when upstream setup calls fail.
+    </div></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Generated from an automated Playwright API test run against the QA environment
+  (<code>src/tests/Internal/creative-upload/creative-search.spec.ts</code>). 77 of 78 failures point to the same
+  environmental root cause as the companion asset-upload report (creativeUploadService route unregistered on the QA
+  gateway); one (CS_089) is a minor test-robustness issue that surfaces only as a side effect of that outage.
+</div>
+
+</body>
+</html>

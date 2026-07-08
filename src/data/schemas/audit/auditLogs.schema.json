@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Audit Logs Response",
+  "type": "object",
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "description": "Unique request identifier"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "logs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entityId": { "type": "string" },
+              "entityType": { "type": "string" },
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "type": { "type": "string" },
+                  "metadata": { "type": "object" }
+                },
+                "required": ["id", "type"]
+              },
+              "actionType": {
+                "type": "object",
+                "properties": {
+                  "level": { "type": "string" },
+                  "type": { "type": "string" },
+                  "impact": { "type": "string" },
+                  "metadata": { "type": "object" }
+                }
+              },
+              "timestamp": { "type": "string" },
+              "user": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "number" },
+                  "name": { "type": "string" },
+                  "type": { "type": "string" },
+                  "userType": { "type": "string" }
+                }
+              }
+            },
+            "required": ["entityId", "entityType", "scope", "actionType", "timestamp", "user"]
+          }
+        }
+      },
+      "required": ["logs"]
+    }
+  },
+  "required": ["requestId", "result"]
+}

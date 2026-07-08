@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "creativeSearch",
+  "description": "Schema for creative search GET /search response",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "creatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "_id": { "type": "string" },
+          "name": { "type": "string" }
+        },
+        "required": ["_id", "name"]
+      }
+    }
+  },
+  "required": ["creatives"]
+}

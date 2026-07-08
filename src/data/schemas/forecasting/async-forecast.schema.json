@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Async Forecast Response",
+  "type": "object",
+  "properties": {
+    "forecast_id": {
+      "type": "string",
+      "description": "Unique forecast ID for polling"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["PENDING", "PROCESSING", "COMPLETED", "FAILED"],
+      "description": "Current status of forecast job"
+    },
+    "status_code": {
+      "type": "string",
+      "enum": ["PENDING", "PROCESSING", "COMPLETED", "FAILED"],
+      "description": "Status code for polling"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When forecast job was created"
+    },
+    "estimated_completion_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Estimated completion time"
+    },
+    "progress": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Progress percentage"
+    },
+    "error_message": {
+      "type": "string",
+      "description": "Error message if status is FAILED"
+    },
+    "request_id": {
+      "type": "string",
+      "description": "Unique request identifier"
+    }
+  },
+  "required": ["forecast_id"]
+}

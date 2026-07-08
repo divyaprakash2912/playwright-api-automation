@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Defect Report — Ticket Management Service API</title>
+<style>
+  @page { size: A4; margin: 22mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 22px; margin-bottom: 2px; }
+  .subtitle { color: #555; font-size: 12px; margin-bottom: 18px; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 11px; }
+  .meta-table td { padding: 3px 8px 3px 0; color: #333; }
+  .meta-table td.label { font-weight: 600; width: 140px; color: #555; }
+
+  h2.section-title {
+    font-size: 15px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  .defect {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+  .defect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f4f4f5;
+    border-bottom: 1px solid #ddd;
+  }
+  .defect-id { font-weight: 700; font-size: 13px; }
+  .defect-title { font-weight: 600; font-size: 13px; margin-left: 6px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .sev-critical { background: #b91c1c; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #6b7280; }
+  .status-open { background: #b91c1c; }
+  .status-fixed { background: #16a34a; }
+  .status-env { background: #7c3aed; }
+
+  .defect-body { padding: 10px 12px; }
+  .field { margin-bottom: 8px; }
+  .field-label { font-weight: 700; font-size: 10.5px; text-transform: uppercase; color: #555; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .field-value { font-size: 11.5px; }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 4px 0 0 0;
+  }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; font-size: 10.5px; }
+  ol, ul { margin: 2px 0 2px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+
+  table.affected {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  table.affected th, table.affected td {
+    border: 1px solid #ddd;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  table.affected th { background: #fafafa; }
+
+  .badges { display: flex; gap: 6px; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 8px; }
+  .summary-table th, .summary-table td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+  .summary-table th { background: #f4f4f5; }
+
+  .footer-note { font-size: 10px; color: #777; margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Defect Report — Ticket Management Service API</h1>
+<div class="subtitle">playwright-api-framework · QA Environment · Compiled from automated API test runs</div>
+
+<table class="meta-table">
+  <tr><td class="label">Environment</td><td>QA (<code>ENV=qa</code>)</td></tr>
+  <tr><td class="label">Test Suite</td><td><code>src/tests/Internal/ticket-management/ticket-crud.spec.ts</code> — Contact CRUD (create, list, update, delete) and cross-tenant authorization specs tagged <code>@ticket-management</code></td></tr>
+  <tr><td class="label">Result</td><td>38 passed / 31 failed (57.4s)</td></tr>
+  <tr><td class="label">Report Date</td><td>2026-07-08</td></tr>
+  <tr><td class="label">Prepared By</td><td>QA Automation (Playwright API Framework)</td></tr>
+</table>
+
+<p style="font-size:11px; color:#444;">
+  Nearly all failures in this run trace back to a single backend defect: <code>POST /ticketManagementService/contact/create</code>
+  returns <code>HTTP 500</code> with error code <code>DB_INSERT_ERROR</code> and message
+  <code>"TRIGGER command denied to user 'rms_masater_admin'@'35.195.72.130' for table 'contacts'"</code> — the QA
+  database user backing this service lacks the <code>TRIGGER</code> privilege on the <code>contacts</code> table.
+  Every test that calls create — directly, or indirectly via shared <code>beforeAll</code> fixture setup used by
+  list/update/delete/authorization specs per this framework's architecture rules — fails as a direct or cascading
+  result. One additional, independent defect was found in the create-contact request validation (DEF-002 below),
+  unrelated to the DB privilege issue. No framework or test-assertion defects were found; the spec file correctly
+  follows the mandated <code>beforeAll</code> + <code>testCache</code> + <code>assertApiResponse</code> pattern.
+</p>
+
+<h2 class="section-title">Summary</h2>
+<table class="summary-table">
+  <tr><th>ID</th><th>Title</th><th>Component</th><th>Severity</th><th>Status</th></tr>
+  <tr><td>DEF-001</td><td>Contact creation fails with 500 DB_INSERT_ERROR — DB user missing TRIGGER privilege on `contacts` table</td><td>Ticket Management Service — POST /contact/create</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-env">Environment</span></td></tr>
+  <tr><td>DEF-002</td><td>Create Contact accepts an empty `contactList` and returns 200 instead of a 4xx validation error</td><td>Ticket Management Service — POST /contact/create (validation)</td><td><span class="badge sev-medium">Medium</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>DEF-003</td><td>Cascading assertion failures caused by undefined `createResponse.body` after DEF-001</td><td>Test suite — ticket-crud.spec.ts</td><td><span class="badge sev-low">Low</span></td><td><span class="badge status-fixed">By-design</span></td></tr>
+</table>
+
+<h2 class="section-title">Open Defects</h2>
+
+<!-- DEF-001 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-001</span><span class="defect-title">Contact creation fails with HTTP 500 DB_INSERT_ERROR — QA DB user lacks TRIGGER privilege on `contacts` table</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-env">Environment</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>POST /ticketManagementService/contact/create</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Every call to create a contact — happy-path, minimal-fields, multiple-contacts, security-payload (SQLi/XSS),
+      max-contacts, and validation-boundary variants alike — returns <code>HTTP 500</code> with body
+      <code>{"error":{"message":"TRIGGER command denied to user 'rms_masater_admin'@'35.195.72.130' for table
+      'contacts'","code":"DB_INSERT_ERROR","details":[]}}</code>. The identical error across every payload shape
+      rules out a request-validation or business-logic bug in the create-contact handler itself — the underlying
+      INSERT statement fires a DB trigger (e.g. an audit/history trigger on <code>contacts</code>) that the
+      connected DB user is not authorized to execute. This is a database-user grants issue in the QA environment,
+      not an application code defect.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Cases</div>
+      <table class="affected">
+        <tr><th>Test</th><th>Result</th></tr>
+        <tr><td>TC_001, TC_005, TC_006, TC_007, TC_008, TC_009, TC_010, TC_011, TC_012, TC_013, TC_023, TC_049, TC_050, TC_055</td><td>500 DB_INSERT_ERROR (expected 200)</td></tr>
+        <tr><td>isFetchContactDetails=true / false, "Create with full contact fields", "Create with email variations"</td><td>500 DB_INSERT_ERROR (expected 200/400)</td></tr>
+        <tr><td>TC_053 (SQL injection payload), TC_054 (XSS payload) — security tests</td><td>500 DB_INSERT_ERROR (expected 200/400)</td></tr>
+        <tr><td>TC_029, TC_030 (non-integer agencyId/entityId), TC_057 (max contacts)</td><td>500 DB_INSERT_ERROR (expected 200/400/422)</td></tr>
+        <tr><td>Update Contact, Delete Contact, Cross-tenant Authorization specs</td><td>500 in shared `beforeAll` setup call</td></tr>
+      </table>
+    </div>
+    <div class="field"><div class="field-label">Representative Failure</div><div class="field-value">
+<pre>Expected HTTP 200 but got 500.
+Body: {
+  "error": {
+    "message": "TRIGGER command denied to user 'rms_masater_admin'@'35.195.72.130' for table 'contacts'",
+    "code": "DB_INSERT_ERROR",
+    "details": []
+  },
+  "requestId": "01KX13FW9SMHDJ3R5M1QP3YQPQ"
+}</pre>
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li>Run <code>ENV=qa npx playwright test src/tests/Internal/ticket-management/ticket-crud.spec.ts --grep @smoke</code>.</li>
+        <li>Observe <code>POST /ticketManagementService/contact/create</code> returns 500 with <code>DB_INSERT_ERROR</code> on every call, regardless of payload.</li>
+        <li>Confirm via DB admin: <code>SHOW GRANTS FOR 'rms_masater_admin'@'35.195.72.130';</code> — <code>TRIGGER</code> privilege absent on the <code>contacts</code> table (or the schema it belongs to).</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Blocks all contact-create coverage (smoke, contract, regression, security) and cascades into list/update/delete/
+      authorization specs that depend on a successfully created contact fixture. Masks whether any genuine
+      business-logic defects exist in the create handler — none of the 500s here can be attributed to bad request
+      handling while the DB layer itself is rejecting the insert.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Escalate to DB/infra owners to grant the <code>TRIGGER</code> privilege on the <code>contacts</code> table (or
+      its schema) to the <code>rms_masater_admin</code> DB user in the QA environment:
+      <code>GRANT TRIGGER ON &lt;schema&gt;.contacts TO 'rms_masater_admin'@'35.195.72.130';</code> (or the
+      appropriate host/role). Re-run the suite once a single manual create call returns 200 to confirm resolution
+      and get a clean read on the remaining suite.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-002 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-002</span><span class="defect-title">Create Contact accepts an empty `contactList` array and returns 200 instead of a validation error</span></div>
+    <div class="badges"><span class="badge sev-medium">Medium</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value"><code>POST /ticketManagementService/contact/create</code> (request validation)</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Sending a create-contact payload with <code>contactList: []</code> returns <code>HTTP 200</code> rather than a
+      <code>4xx</code> validation error. This is independent of DEF-001 — the call did not 500, it succeeded with an
+      empty list, indicating the handler does not enforce a minimum of one contact per request.
+    </div></div>
+    <div class="field"><div class="field-label">Representative Failure</div><div class="field-value">
+<pre>Expected: >= 400
+Received:    200</pre>
+      Test: <code>Create Contact — Validation @regression › Empty contact list returns 4xx</code>
+      (<code>ticket-crud.spec.ts:287</code>)
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li>Call <code>POST /ticketManagementService/contact/create</code> with a valid <code>agencyId</code>/<code>entityId</code>/<code>entityType</code> and <code>contactList: []</code>.</li>
+        <li>Observe response is <code>200</code> instead of a <code>400</code>/<code>422</code> validation error.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      Allows no-op/empty create requests to succeed silently, which can mask client-side bugs that construct an
+      empty contact list, and is inconsistent with the "Missing metadata returns 4xx" and "Missing entityType
+      returns 4xx" validation already enforced elsewhere in this same endpoint.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Add a request-validation rule requiring <code>contactList</code> to contain at least one entry, returning
+      <code>400</code> otherwise, consistent with the other field-level validations already implemented for this
+      endpoint.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-003 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-003</span><span class="defect-title">Cascading assertion failures on `createResponse.body.*` — expected consequence of DEF-001, not an independent defect</span></div>
+    <div class="badges"><span class="badge sev-low">Low</span><span class="badge status-fixed">By-design</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Test suite — <code>src/tests/Internal/ticket-management/ticket-crud.spec.ts</code></div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Per this framework's architecture rules, happy-path API calls run once in <code>test.beforeAll</code> via
+      <code>testCache.call(...)</code> and are asserted across multiple <code>test()</code> bodies. Because the
+      shared create call in <code>beforeAll</code> received a 500 (DEF-001), <code>createResponse.body</code> was
+      never populated with a real contact payload, so downstream assertions such as
+      <code>createResponse.body.agencyId</code>, <code>createResponse.body.contactList[0]</code>, the list-by-email
+      lookup, the update-persists check, and the cross-tenant authorization check all failed with
+      <code>undefined</code>/<code>TypeError</code>. This is the correct, expected behavior of the shared-fixture
+      pattern when the upstream call fails — it is not a bug in the test code or framework, and requires no fix.
+    </div></div>
+    <div class="field"><div class="field-label">Affected Cases</div><div class="field-value">
+      TC_002, TC_003, TC_004, TC_009, "List filtered by email returns the created contact", "Update persists the
+      changed field", "Deleted contact no longer appears in list", "Update with mismatched agencyId does not modify
+      another agency's contact".
+    </div></div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      No action needed beyond re-running after DEF-001 is fixed. Listed here only so these failures are not
+      mistaken for distinct application or framework defects when triaging the run.
+    </div></div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Generated from an automated Playwright API test run against the QA environment (ticket-management suite,
+  <code>ticket-crud.spec.ts</code>, 57.4s). 38 passed, 31 failed. The majority of failures trace to a single
+  environmental root cause (DB user <code>rms_masater_admin</code> missing <code>TRIGGER</code> privilege on the
+  <code>contacts</code> table — DEF-001) plus one independent request-validation gap (DEF-002). No defects were
+  found in the test framework or spec assertions themselves. Re-run once the DB grant is applied to get a clean
+  signal on remaining coverage.
+</div>
+
+</body>
+</html>

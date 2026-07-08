@@ -1,0 +1,243 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Ticket Management - Contact Creation Response Schema",
+  "type": "object",
+  "properties": {
+    "agencyId": {
+      "type": "number",
+      "description": "Agency identifier"
+    },
+    "entityId": {
+      "type": "number",
+      "description": "Entity/Organization identifier"
+    },
+    "entityType": {
+      "type": "string",
+      "enum": ["AGENCY", "CUSTOMER", "VENDOR", "PARTNER"],
+      "description": "Type of entity"
+    },
+    "contactList": {
+      "type": "array",
+      "description": "List of created/updated contacts",
+      "items": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Contact email address"
+          },
+          "contactId": {
+            "type": "string",
+            "description": "Unique contact identifier"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Contact ID in CRM"
+              },
+              "layoutId": {
+                "type": "string",
+                "description": "Layout identifier"
+              },
+              "firstName": {
+                "type": "string",
+                "description": "Contact first name"
+              },
+              "lastName": {
+                "type": "string",
+                "description": "Contact last name"
+              },
+              "facebook": {
+                "type": ["string", "null"],
+                "description": "Facebook handle"
+              },
+              "twitter": {
+                "type": ["string", "null"],
+                "description": "Twitter handle"
+              },
+              "linkedin": {
+                "type": ["string", "null"],
+                "description": "LinkedIn profile"
+              },
+              "email": {
+                "type": "string",
+                "format": "email",
+                "description": "Primary email"
+              },
+              "secondaryEmail": {
+                "type": ["string", "null"],
+                "description": "Secondary email address"
+              },
+              "phone": {
+                "type": ["string", "null"],
+                "description": "Phone number"
+              },
+              "mobile": {
+                "type": ["string", "null"],
+                "description": "Mobile number"
+              },
+              "city": {
+                "type": ["string", "null"],
+                "description": "City"
+              },
+              "state": {
+                "type": ["string", "null"],
+                "description": "State/Province"
+              },
+              "country": {
+                "type": ["string", "null"],
+                "description": "Country"
+              },
+              "street": {
+                "type": ["string", "null"],
+                "description": "Street address"
+              },
+              "zip": {
+                "type": ["string", "null"],
+                "description": "Zip/Postal code"
+              },
+              "description": {
+                "type": ["string", "null"],
+                "description": "Contact description"
+              },
+              "type": {
+                "type": ["string", "null"],
+                "description": "Contact type (Primary, Secondary, etc.)"
+              },
+              "title": {
+                "type": ["string", "null"],
+                "description": "Job title"
+              },
+              "createdTime": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Contact creation timestamp"
+              },
+              "modifiedTime": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Last modification timestamp"
+              },
+              "ownerId": {
+                "type": ["string", "null"],
+                "description": "Owner user ID"
+              },
+              "accountId": {
+                "type": ["string", "null"],
+                "description": "Associated account ID"
+              },
+              "accountCount": {
+                "type": ["string", "null"],
+                "description": "Number of associated accounts"
+              },
+              "customFields": {
+                "type": "object",
+                "description": "Custom field values",
+                "additionalProperties": true
+              },
+              "cf": {
+                "type": "object",
+                "description": "Compact custom fields",
+                "additionalProperties": true
+              },
+              "layoutDetails": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Layout ID"
+                  },
+                  "layoutName": {
+                    "type": "string",
+                    "description": "Layout name"
+                  }
+                },
+                "required": ["id", "layoutName"],
+                "description": "Layout metadata"
+              },
+              "isSpam": {
+                "type": "boolean",
+                "description": "Is contact marked as spam"
+              },
+              "isFollowing": {
+                "type": "boolean",
+                "description": "Is user following this contact"
+              },
+              "isTrashed": {
+                "type": "boolean",
+                "description": "Is contact in trash"
+              },
+              "zohoCRMContact": {
+                "type": ["string", "null"],
+                "description": "Zoho CRM contact reference"
+              },
+              "isAnonymous": {
+                "type": "boolean",
+                "description": "Is contact anonymous"
+              },
+              "isEndUser": {
+                "type": "boolean",
+                "description": "Is end user"
+              },
+              "isDeleted": {
+                "type": "boolean",
+                "description": "Is contact deleted"
+              },
+              "photoURL": {
+                "type": ["string", "null"],
+                "description": "Contact photo URL"
+              },
+              "customerHappiness": {
+                "type": "object",
+                "properties": {
+                  "badPercentage": {
+                    "type": "string",
+                    "description": "Bad rating percentage"
+                  },
+                  "okPercentage": {
+                    "type": "string",
+                    "description": "Ok rating percentage"
+                  },
+                  "goodPercentage": {
+                    "type": "string",
+                    "description": "Good rating percentage"
+                  }
+                },
+                "required": ["badPercentage", "okPercentage", "goodPercentage"],
+                "description": "Customer satisfaction metrics"
+              },
+              "webUrl": {
+                "type": "string",
+                "format": "uri",
+                "description": "Web URL to contact in CRM"
+              }
+            },
+            "required": [
+              "id",
+              "layoutId",
+              "email",
+              "createdTime",
+              "modifiedTime",
+              "ownerId",
+              "customFields",
+              "layoutDetails",
+              "customerHappiness",
+              "webUrl"
+            ],
+            "additionalProperties": true,
+            "description": "Contact metadata"
+          }
+        },
+        "required": ["email", "contactId", "metadata"],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "description": "Must have at least one contact"
+    }
+  },
+  "required": ["agencyId", "entityId", "entityType", "contactList"],
+  "additionalProperties": false
+}

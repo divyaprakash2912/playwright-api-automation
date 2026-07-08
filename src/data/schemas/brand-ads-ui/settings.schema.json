@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BrandAds Settings Response",
+  "type": "object",
+  "properties": {
+    "settings": { "type": "array", "items": { "type": "object" } },
+    "setting_id": { "type": "string" },
+    "name": { "type": "string" },
+    "value": { "type": "string" },
+    "category": { "type": "string" },
+    "success": { "type": "boolean" },
+    "error": { "type": "object" }
+  }
+}

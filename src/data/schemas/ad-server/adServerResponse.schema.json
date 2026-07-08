@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "adServerResponse",
+  "description": "Schema for ad server SDA API responses (home, search, category, product, checkout pages)",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "score": { "type": "number" },
+          "name": { "type": "string" },
+          "mrp": { "type": "number" },
+          "salePrice": { "type": "number" },
+          "sellerId": { "type": "string" },
+          "skuId": { "type": "string" },
+          "rank": { "type": "number" },
+          "uclid": { "type": "string" }
+        }
+      }
+    }
+  },
+  "required": ["products"]
+}

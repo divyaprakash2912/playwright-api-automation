@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BillingSettingsResponse",
+  "type": "object",
+  "properties": {
+    "result": {
+      "type": "object",
+      "properties": {
+        "billingSettings": {
+          "type": "object",
+          "description": "Billing configuration settings",
+          "minProperties": 1
+        },
+        "agencyBillingSettings": {
+          "type": "object",
+          "description": "Agency-level billing settings",
+          "minProperties": 1
+        },
+        "availablePaymentModes": {
+          "type": "array",
+          "description": "List of available payment modes",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["billingSettings", "agencyBillingSettings", "availablePaymentModes"]
+    },
+    "requestId": {
+      "type": "string",
+      "description": "Unique request identifier"
+    }
+  },
+  "required": ["result", "requestId"]
+}

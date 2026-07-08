@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Defect Report — Asset Library API</title>
+<style>
+  @page { size: A4; margin: 22mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 22px; margin-bottom: 2px; }
+  .subtitle { color: #555; font-size: 12px; margin-bottom: 18px; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 11px; }
+  .meta-table td { padding: 3px 8px 3px 0; color: #333; }
+  .meta-table td.label { font-weight: 600; width: 140px; color: #555; }
+
+  h2.section-title {
+    font-size: 15px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  .defect {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+  .defect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f4f4f5;
+    border-bottom: 1px solid #ddd;
+  }
+  .defect-id { font-weight: 700; font-size: 13px; }
+  .defect-title { font-weight: 600; font-size: 13px; margin-left: 6px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .sev-critical { background: #b91c1c; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #6b7280; }
+  .status-open { background: #b91c1c; }
+  .status-fixed { background: #16a34a; }
+
+  .defect-body { padding: 10px 12px; }
+  .field { margin-bottom: 8px; }
+  .field-label { font-weight: 700; font-size: 10.5px; text-transform: uppercase; color: #555; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .field-value { font-size: 11.5px; }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 4px 0 0 0;
+  }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; font-size: 10.5px; }
+  ol, ul { margin: 2px 0 2px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+
+  table.affected {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  table.affected th, table.affected td {
+    border: 1px solid #ddd;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  table.affected th { background: #fafafa; }
+
+  .badges { display: flex; gap: 6px; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 8px; }
+  .summary-table th, .summary-table td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+  .summary-table th { background: #f4f4f5; }
+
+  table.testcases { width: 100%; border-collapse: collapse; font-size: 9.5px; margin-top: 6px; }
+  table.testcases th, table.testcases td { border: 1px solid #ddd; padding: 3px 6px; text-align: left; }
+  table.testcases th { background: #fafafa; }
+  table.testcases td.file { font-family: "SFMono-Regular", Consolas, monospace; font-size: 9px; }
+
+  .footer-note { font-size: 10px; color: #777; margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Defect Report — Asset Library API</h1>
+<div class="subtitle">playwright-api-framework · QA Environment · Compiled from automated API test run</div>
+
+<table class="meta-table">
+  <tr><td class="label">Environment</td><td>QA (<code>BASE_URL=http://test.onlinesales.ai</code>)</td></tr>
+  <tr><td class="label">Test Suite</td><td>src/tests/Internal/asset-library</td></tr>
+  <tr><td class="label">Run Result</td><td>118 passed, 26 failed, 43 skipped (187 total) — 7.8 min</td></tr>
+  <tr><td class="label">Report Date</td><td>2026-07-08</td></tr>
+  <tr><td class="label">Prepared By</td><td>QA Automation (Playwright API Framework)</td></tr>
+</table>
+
+<h2 class="section-title">Summary</h2>
+<table class="summary-table">
+  <tr><th>ID</th><th>Title</th><th>Component</th><th>Failed Tests</th><th>Severity</th><th>Status</th></tr>
+  <tr><td>DEF-AL-001</td><td>POST /asset-library/assets returns 503 Service Unavailable</td><td>Asset Library / Upload</td><td>12</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-open">Open</span></td></tr>
+  <tr><td>DEF-AL-002</td><td>GET /asset-library/assets returns 503 Service Unavailable</td><td>Asset Library / List</td><td>14</td><td><span class="badge sev-critical">Critical</span></td><td><span class="badge status-open">Open</span></td></tr>
+</table>
+<p style="font-size:11px; color:#444;">
+  Both defects share the same underlying symptom (503 from the asset-library service) and were reproducible on every retry
+  attempt (up to 4 attempts per call, with exponential backoff), ruling out simple transient blips. All 26 test failures in
+  this run trace back to these 2 root causes — see the Appendix for the full test-to-defect mapping.
+</p>
+
+<h2 class="section-title">Open Defects — Backend Action Required</h2>
+
+<!-- DEF-AL-001 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-AL-001</span><span class="defect-title">POST /asset-library/assets consistently returns 503 Service Unavailable</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Asset Library service — <code>POST /asset-library/assets</code> (upload)</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Every upload request in this run — image, video, document, metadata variants, campaign-linked, and large-file uploads —
+      returned <code>503</code> with an empty/null body. The client automatically retries 503 responses up to 4 attempts with
+      exponential backoff (1s → 2s → 4s+ jitter), and every attempt still returned 503, indicating the service was down or
+      overloaded for the full duration of the test run rather than experiencing a brief blip.
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li>Send <code>POST /asset-library/assets</code> with a valid image/video/document upload payload against QA.</li>
+        <li>Observe <code>503</code> returned on first attempt and on every subsequent retry.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Actual Result</div><div class="field-value"><code>503</code>, <code>Body: null</code></div></div>
+    <div class="field"><div class="field-label">Expected Result</div><div class="field-value"><code>201 Created</code> with the created asset (<code>assetId</code>, <code>createdAt</code>, <code>updatedAt</code>, download URL, etc.).</div></div>
+    <div class="field"><div class="field-label">Evidence (sample)</div>
+      <pre>[POST] http://test.onlinesales.ai/asset-library/assets — 503 (272ms, attempt 4/4)
+Error: Expected HTTP 201 but got 503.
+Body: null</pre>
+    </div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      12 tests failed directly or via cascading contract assertions on the (null) upload response body — see Appendix,
+      rows 1–3 and 18–26. All upload-dependent flows (e.g. delete/get/webhook tests that first upload a fixture asset) are
+      also at risk of failing in any subsequent run while this persists.
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Check the asset-library upload service's health/logs in QA for the affected time window (2026-07-08, run duration
+      ~7.8 min). Likely candidates: service instance down/restarting, upstream storage (S3/GCS) dependency unavailable,
+      or the service being overwhelmed by concurrent load from parallel test workers.
+    </div></div>
+  </div>
+</div>
+
+<!-- DEF-AL-002 -->
+<div class="defect">
+  <div class="defect-header">
+    <div><span class="defect-id">DEF-AL-002</span><span class="defect-title">GET /asset-library/assets consistently returns 503 Service Unavailable</span></div>
+    <div class="badges"><span class="badge sev-critical">Critical</span><span class="badge status-open">Open</span></div>
+  </div>
+  <div class="defect-body">
+    <div class="field"><div class="field-label">Component</div><div class="field-value">Asset Library service — <code>GET /asset-library/assets</code> (list)</div></div>
+    <div class="field"><div class="field-label">Description</div><div class="field-value">
+      Every list request returned <code>503</code> regardless of query parameters (default pagination, custom
+      limit/offset, asset-type filters, sort order, campaign filter). This rules out a parameter-specific bug — the
+      endpoint itself is unavailable across all call shapes.
+    </div></div>
+    <div class="field"><div class="field-label">Steps to Reproduce</div><div class="field-value">
+      <ol>
+        <li>Send <code>GET /asset-library/assets</code> (with or without query params) against QA.</li>
+        <li>Observe <code>503</code> on first attempt and on every subsequent retry.</li>
+      </ol>
+    </div></div>
+    <div class="field"><div class="field-label">Actual Result</div><div class="field-value"><code>503</code>, <code>Body: null</code></div></div>
+    <div class="field"><div class="field-label">Expected Result</div><div class="field-value"><code>200 OK</code> with an <code>assets[]</code> array and pagination metadata.</div></div>
+    <div class="field"><div class="field-label">Evidence (sample)</div>
+      <pre>[GET] http://test.onlinesales.ai/asset-library/assets — 503 (270ms, attempt 4/4)
+Error: Expected HTTP 200 but got 503.
+Body: null</pre>
+    </div>
+    <div class="field"><div class="field-label">Impact</div><div class="field-value">
+      14 tests failed directly or via cascading contract assertions on the (null) list response body — see Appendix,
+      rows 4–17. This also blocks any downstream verification that depends on listing assets (e.g. confirming an
+      uploaded/deleted asset's presence or absence).
+    </div></div>
+    <div class="field"><div class="field-label">Suggested Fix</div><div class="field-value">
+      Same root-cause investigation as DEF-AL-001 — check whether list and upload share a dependency (e.g. the same
+      backing datastore or the same service instance/pod) that is down. Given both endpoints fail identically and
+      simultaneously, this is likely one outage affecting the whole asset-library service rather than two independent bugs.
+    </div></div>
+  </div>
+</div>
+
+<h2 class="section-title">Appendix — Failed Test Cases (26)</h2>
+<table class="testcases">
+  <tr><th>#</th><th>Test ID</th><th>File</th><th>Description</th><th>Root Cause</th></tr>
+  <tr><td>1</td><td>UA-P01</td><td class="file">asset-library.spec.ts:139</td><td>Upload image returns 201</td><td>DEF-AL-001</td></tr>
+  <tr><td>2</td><td>UA-P02</td><td class="file">asset-library.spec.ts:143</td><td>Response has assetId and timestamps</td><td>DEF-AL-001 (cascading)</td></tr>
+  <tr><td>3</td><td>UA-P07</td><td class="file">asset-library.spec.ts:182</td><td>Download URL is present</td><td>DEF-AL-001 (cascading)</td></tr>
+  <tr><td>4</td><td>LA-P01</td><td class="file">asset-library.spec.ts:286</td><td>List returns 200 with pagination</td><td>DEF-AL-002</td></tr>
+  <tr><td>5</td><td>LA-P02</td><td class="file">asset-library.spec.ts:290</td><td>Response has assets array and pagination metadata</td><td>DEF-AL-002 (cascading)</td></tr>
+  <tr><td>6</td><td>LA-P03</td><td class="file">asset-library.spec.ts:301</td><td>Assets length respects limit param</td><td>DEF-AL-002 (cascading)</td></tr>
+  <tr><td>7</td><td>LA-P04</td><td class="file">asset-library.spec.ts:307</td><td>Filter by image type returns only images</td><td>DEF-AL-002 (cascading)</td></tr>
+  <tr><td>8</td><td>LA-P01</td><td class="file">list-assets.spec.ts:48</td><td>List all assets returns 200 with asset array</td><td>DEF-AL-002</td></tr>
+  <tr><td>9</td><td>LA-P02</td><td class="file">list-assets.spec.ts:53</td><td>Response includes pagination metadata</td><td>DEF-AL-002</td></tr>
+  <tr><td>10</td><td>LA-P04</td><td class="file">list-assets.spec.ts:63</td><td>Default pagination limit</td><td>DEF-AL-002</td></tr>
+  <tr><td>11</td><td>LA-P05</td><td class="file">list-assets.spec.ts:68</td><td>Custom limit parameter respected</td><td>DEF-AL-002</td></tr>
+  <tr><td>12</td><td>LA-P06</td><td class="file">list-assets.spec.ts:74</td><td>Offset parameter respected</td><td>DEF-AL-002</td></tr>
+  <tr><td>13</td><td>LA-P07</td><td class="file">list-assets.spec.ts:79</td><td>Filter by asset type image</td><td>DEF-AL-002</td></tr>
+  <tr><td>14</td><td>LA-P08</td><td class="file">list-assets.spec.ts:88</td><td>Filter by asset type video</td><td>DEF-AL-002</td></tr>
+  <tr><td>15</td><td>LA-P11</td><td class="file">list-assets.spec.ts:121</td><td>Sort by created date ascending</td><td>DEF-AL-002</td></tr>
+  <tr><td>16</td><td>LA-P12</td><td class="file">list-assets.spec.ts:134</td><td>Sort by created date descending</td><td>DEF-AL-002</td></tr>
+  <tr><td>17</td><td>LA-P14</td><td class="file">list-assets.spec.ts:147</td><td>Each asset in list has valid structure</td><td>DEF-AL-002</td></tr>
+  <tr><td>18</td><td>UA-P01</td><td class="file">upload-asset.spec.ts:85</td><td>Upload image asset returns 201</td><td>DEF-AL-001</td></tr>
+  <tr><td>19</td><td>UA-P02</td><td class="file">upload-asset.spec.ts:89</td><td>Upload video asset returns 201</td><td>DEF-AL-001</td></tr>
+  <tr><td>20</td><td>UA-P03</td><td class="file">upload-asset.spec.ts:94</td><td>Upload document asset returns 201</td><td>DEF-AL-001</td></tr>
+  <tr><td>21</td><td>UA-P04</td><td class="file">upload-asset.spec.ts:99</td><td>Upload with metadata returns 201</td><td>DEF-AL-001</td></tr>
+  <tr><td>22</td><td>UA-P05</td><td class="file">upload-asset.spec.ts:104</td><td>Upload with campaignId returns 201</td><td>DEF-AL-001</td></tr>
+  <tr><td>23</td><td>UA-P06</td><td class="file">upload-asset.spec.ts:109</td><td>Response has asset creation timestamp</td><td>DEF-AL-001</td></tr>
+  <tr><td>24</td><td>UA-P07</td><td class="file">upload-asset.spec.ts:114</td><td>Uploaded asset has accessible download URL</td><td>DEF-AL-001</td></tr>
+  <tr><td>25</td><td>UA-P08</td><td class="file">upload-asset.spec.ts:121</td><td>Large image upload within limits</td><td>DEF-AL-001</td></tr>
+  <tr><td>26</td><td>UA-P09</td><td class="file">upload-asset.spec.ts:125</td><td>Large video upload within limits</td><td>DEF-AL-001</td></tr>
+</table>
+
+<p style="font-size:11px; color:#444; margin-top:12px;">
+  Note: the 43 skipped tests in this run (guarded by <code>test.skip()</code> when a prerequisite upload/list call did not
+  return a usable asset) are downstream of DEF-AL-001/DEF-AL-002 and are not listed as separate defects — they are expected
+  to pass once the upload/list endpoints are restored.
+</p>
+
+<div class="footer-note">
+  Generated from an automated Playwright API test run (<code>npx playwright test src/tests/Internal/asset-library</code>)
+  against the QA environment. No test-framework/assertion bugs were found in this run — all remaining failures are
+  attributable to the backend asset-library service returning 503.
+</div>
+
+</body>
+</html>

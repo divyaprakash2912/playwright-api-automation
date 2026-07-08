@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Get User Tags Response",
+  "type": "object",
+  "properties": {
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tag_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tag_type": {
+            "type": "string"
+          },
+          "is_registered": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "total_count": {
+      "type": "integer"
+    }
+  }
+}
