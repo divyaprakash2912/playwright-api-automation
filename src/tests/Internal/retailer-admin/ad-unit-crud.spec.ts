@@ -5,7 +5,7 @@ import { RetailerAdminApi } from '@/api/retailer-admin/RetailerAdminApi';
 import { buildCreateAdUnitPayload, buildUpdateAdUnitPayload } from '@/factories/RetailerAdminFactory';
 import { createRetailerAdminHeaders } from '@/constants/headers';
 
-test.describe('Ad Unit — Full CRUD @smoke @regression @retailer-admin', () => {
+test.describe('Ad Unit — Full CRUD @regression @retailer-admin', () => {
   let api: RetailerAdminApi;
 
   // CREATE happy path
@@ -244,7 +244,7 @@ test.describe('Ad Unit — Full CRUD @smoke @regression @retailer-admin', () => 
   // CREATE — Happy Path (INV-CAU-001 to 013)
   // ===========================================================================
   test.describe('Create — Happy Path', () => {
-    test('INV-CAU-001: AUCTION_ONLY CPC+CPM @smoke @contract', () => {
+    test('INV-CAU-001: AUCTION_ONLY CPC+CPM @smoke @sanity @contract', () => {
       assertApiResponse(resAuctionCpcCpm, resAuctionCpcCpm.status);
       expect([200, 201]).toContain(resAuctionCpcCpm.status);
     });
@@ -289,9 +289,9 @@ test.describe('Ad Unit — Full CRUD @smoke @regression @retailer-admin', () => 
   // CREATE — Authorization (INV-CAU-029 to 031)
   // ===========================================================================
   test.describe('Create — Authorization', () => {
-    test('INV-CAU-029: Missing x-token', () => { expect([400, 401]).toContain(errMissingXToken.status); });
-    test('INV-CAU-030: Invalid x-token', () => { expect([400, 401]).toContain(errInvalidXToken.status); });
-    test('INV-CAU-031: Missing x-retailer-id', () => { expect([400, 401]).toContain(errMissingXRetailerId.status); });
+    test('INV-CAU-029: Missing x-token @security', () => { expect([400, 401]).toContain(errMissingXToken.status); });
+    test('INV-CAU-030: Invalid x-token @security', () => { expect([400, 401]).toContain(errInvalidXToken.status); });
+    test('INV-CAU-031: Missing x-retailer-id @security', () => { expect([400, 401]).toContain(errMissingXRetailerId.status); });
   });
 
   // ===========================================================================
@@ -369,17 +369,17 @@ test.describe('Ad Unit — Full CRUD @smoke @regression @retailer-admin', () => 
   // FETCH — Authorization (INV-FAU-008 to 010)
   // ===========================================================================
   test.describe('Fetch — Authorization', () => {
-    test('INV-FAU-008: Missing x-token returns 401', async ({ request }) => {
+    test('INV-FAU-008: Missing x-token returns 401 @security', async ({ request }) => {
       const h = createRetailerAdminHeaders();
       delete h['x-token'];
       const { status } = await new RetailerAdminApi(request, h).fetchAdUnits();
       expect([400, 401]).toContain(status);
     });
-    test('INV-FAU-009: Invalid x-token returns 401', async ({ request }) => {
+    test('INV-FAU-009: Invalid x-token returns 401 @security', async ({ request }) => {
       const { status } = await new RetailerAdminApi(request, createRetailerAdminHeaders('bad_token')).fetchAdUnits();
       expect([400, 401]).toContain(status);
     });
-    test('INV-FAU-010: Missing x-retailer-id returns error', async ({ request }) => {
+    test('INV-FAU-010: Missing x-retailer-id returns error @security', async ({ request }) => {
       const h = createRetailerAdminHeaders();
       delete h['x-retailer-id'];
       const { status } = await new RetailerAdminApi(request, h).fetchAdUnits();
@@ -499,17 +499,17 @@ test.describe('Ad Unit — Full CRUD @smoke @regression @retailer-admin', () => 
   // UPDATE — Authorization (INV-UAU-013 to 015)
   // ===========================================================================
   test.describe('Update — Authorization', () => {
-    test('INV-UAU-013: Missing x-token', async ({ request }) => {
+    test('INV-UAU-013: Missing x-token @security', async ({ request }) => {
       const h = createRetailerAdminHeaders();
       delete h['x-token'];
       const { status } = await new RetailerAdminApi(request, h).updateAdUnit(1, buildUpdateAdUnitPayload());
       expect([400, 401]).toContain(status);
     });
-    test('INV-UAU-014: Invalid x-token', async ({ request }) => {
+    test('INV-UAU-014: Invalid x-token @security', async ({ request }) => {
       const { status } = await new RetailerAdminApi(request, createRetailerAdminHeaders('invalid')).updateAdUnit(1, buildUpdateAdUnitPayload());
       expect([400, 401]).toContain(status);
     });
-    test('INV-UAU-015: Missing x-retailer-id', async ({ request }) => {
+    test('INV-UAU-015: Missing x-retailer-id @security', async ({ request }) => {
       const h = createRetailerAdminHeaders();
       delete h['x-retailer-id'];
       const { status } = await new RetailerAdminApi(request, h).updateAdUnit(1, buildUpdateAdUnitPayload());

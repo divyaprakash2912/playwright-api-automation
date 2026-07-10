@@ -6,7 +6,7 @@ test.describe('Audience Segment Optimized @regression @audience', () => {
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('List operations', () => {
-    test('basic list, pagination limits (1,10,25,50), offsets, status filter', async ({ request }) => {
+    test('basic list, pagination limits (1,10,25,50), offsets, status filter', { tag: ['@contract'] }, async ({ request }) => {
       const api = new AudienceSegmentApi(request);
       const results = await Promise.all([
         api.list(),
@@ -67,7 +67,7 @@ test.describe('Audience Segment Optimized @regression @audience', () => {
       segmentId = (createRes.body as any)?.['segment_id'] ?? (createRes.body as any)?.['data']?.['segment_id'];
     });
 
-    test('get by ID, get non-existent, upload CSV, upload JSON, upload invalid format', async ({ request }) => {
+    test('get by ID, get non-existent, upload CSV, upload JSON, upload invalid format', { tag: ['@integration'] }, async ({ request }) => {
       if (!segmentId) return;
       const api = new AudienceSegmentApi(request);
       const getRes = await api.get(segmentId);
@@ -84,7 +84,7 @@ test.describe('Audience Segment Optimized @regression @audience', () => {
   });
 
   test.describe('Error handling & security', () => {
-    test('invalid limit (-1), excessive limit (10000), negative offset, special chars, long name, null fields, invalid ID formats', async ({ request }) => {
+    test('invalid limit (-1), excessive limit (10000), negative offset, special chars, long name, null fields, invalid ID formats', { tag: ['@contract'] }, async ({ request }) => {
       const api = new AudienceSegmentApi(request);
       const listRes = await api.list({ limit: -1 });
       expect([200, 400]).toContain(listRes.status);

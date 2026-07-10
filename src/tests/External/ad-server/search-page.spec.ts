@@ -72,37 +72,37 @@ test.beforeAll(async ({ request }) => {
 
 test.afterAll(() => { testCache.clear(); });
 
-test.describe('Happy Path @ad-server @smoke @regression', () => {
-  test('returns 200 with products array for SEARCH page type @smoke', () => {
+test.describe('Happy Path @ad-server @regression', () => {
+  test('returns 200 with products array for SEARCH page type', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
     assertApiResponse(standard, 200, 'adServerResponse');
     expect(standard.body).toHaveProperty('products');
     expect(Array.isArray(standard.body.products)).toBe(true);
   });
 
-  test('products count does not exceed pcnt limit @regression', () => {
+  test('products count does not exceed pcnt limit', { tag: ['@regression', '@contract'] }, () => {
     expect(pcnt5.body.products.length).toBeLessThanOrEqual(5);
   });
 
-  test('salePrice is less than or equal to mrp for every product @regression', () => {
+  test('salePrice is less than or equal to mrp for every product', { tag: ['@regression'] }, () => {
     for (const p of standard.body.products as any[]) {
       expect(p.salePrice).toBeLessThanOrEqual(p.mrp);
     }
   });
 
-  test('imageUrl is a valid URL for every product that has one @regression', () => {
+  test('imageUrl is a valid URL for every product that has one', { tag: ['@regression'] }, () => {
     for (const p of standard.body.products as any[]) {
       if (p.imageUrl) expect(p.imageUrl).toMatch(/^https?:\/\/.+/);
     }
   });
 
-  test('EXACT keyword filter returns products matching keyword @regression', () => {
+  test('EXACT keyword filter returns products matching keyword', { tag: ['@regression'] }, () => {
     test.skip(!TEST_KW, 'AD_SERVER_TEST_KEYWORD not set');
     for (const p of keywordExact.body.products as any[]) {
       expect((p.name as string).toLowerCase()).toBe(TEST_KW.toLowerCase());
     }
   });
 
-  test('BROAD keyword filter returns products containing keyword words @regression', () => {
+  test('BROAD keyword filter returns products containing keyword words', { tag: ['@regression'] }, () => {
     test.skip(!TEST_KW, 'AD_SERVER_TEST_KEYWORD not set');
     const words = TEST_KW.toLowerCase().split(' ');
     for (const p of keywordBroad.body.products as any[]) {
@@ -111,21 +111,21 @@ test.describe('Happy Path @ad-server @smoke @regression', () => {
     }
   });
 
-  test('PHRASE keyword filter returns products containing keyword phrase @regression', () => {
+  test('PHRASE keyword filter returns products containing keyword phrase', { tag: ['@regression'] }, () => {
     test.skip(!TEST_KW, 'AD_SERVER_TEST_KEYWORD not set');
     for (const p of keywordPhrase.body.products as any[]) {
       expect((p.name as string).toLowerCase()).toContain(TEST_KW.toLowerCase());
     }
   });
 
-  test('SKU filter returns only requested SKUs in response @regression', () => {
+  test('SKU filter returns only requested SKUs in response', { tag: ['@regression'] }, () => {
     const skuId = process.env['AD_SERVER_TEST_SKU_ID'];
     test.skip(!skuId, 'AD_SERVER_TEST_SKU_ID not set');
     const ids = (skuFilter.body.products as any[]).map((p: any) => p.skuId);
     expect(ids).toContain(skuId);
   });
 
-  test('price range filter returns products within min/max salePrice @regression', () => {
+  test('price range filter returns products within min/max salePrice', { tag: ['@regression'] }, () => {
     for (const p of priceRange.body.products as any[]) {
       expect(p.salePrice).toBeGreaterThanOrEqual(100);
       expect(p.salePrice).toBeLessThanOrEqual(5000);
@@ -133,8 +133,8 @@ test.describe('Happy Path @ad-server @smoke @regression', () => {
   });
 });
 
-test.describe('Contract @ad-server @contract', () => {
-  test('each product has all required fields with correct types', () => {
+test.describe('Contract @ad-server', () => {
+  test('each product has all required fields with correct types', { tag: ['@contract'] }, () => {
     for (const [i, p] of (standard.body.products as any[]).entries()) {
       expect(typeof p.score,     `products[${i}].score`).toBe('number');
       expect(typeof p.name,      `products[${i}].name`).toBe('string');
@@ -168,8 +168,8 @@ test.describe('Negative @ad-server @regression', () => {
   });
 });
 
-test.describe('Authorization @ad-server @regression', () => {
-  test('missing x-token returns non-200 or empty products', () => {
+test.describe('Authorization @ad-server @regression @security', () => {
+  test('missing x-token returns non-200 or empty products', { tag: ['@security'] }, () => {
     const isUnauthorized = [401, 403].includes(missingToken.status);
     const isEmpty        = Array.isArray(missingToken.body?.products) && missingToken.body.products.length === 0;
     expect(isUnauthorized || isEmpty).toBe(true);

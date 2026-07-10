@@ -25,7 +25,7 @@ const cache: {
 
 const DEFAULT_ADVERTISER_ID = process.env['DEFAULT_ADVERTISER_ID'] ?? '';
 
-test.describe('Marketing V2 AdGroup Extended Lifecycle @smoke @regression @marketing', () => {
+test.describe('Marketing V2 AdGroup Extended Lifecycle @regression @marketing', () => {
   test.beforeAll(async ({ request }) => {
     const campaignApi = new CampaignApi(request);
     const adGroupApi = new AdGroupApi(request);
@@ -98,38 +98,38 @@ test.describe('Marketing V2 AdGroup Extended Lifecycle @smoke @regression @marke
   });
 
   test.describe('Create AdGroups', () => {
-    test('create adgroup 1 returns 200', () => { expect(cache.createRes1?.status).toBe(200); });
+    test('create adgroup 1 returns 200', { tag: ['@smoke', '@sanity'] }, () => { expect(cache.createRes1?.status).toBe(200); });
     test('create adgroup 2 returns 200', () => { expect(cache.createRes2?.status).toBe(200); });
     test('create adgroup 3 returns 200', () => { expect(cache.createRes3?.status).toBe(200); });
   });
 
   test.describe('Get AdGroups', () => {
-    test('get adgroup 1 returns 200', () => { expect(cache.getRes1?.status).toBe(200); });
+    test('get adgroup 1 returns 200', { tag: ['@smoke'] }, () => { expect(cache.getRes1?.status).toBe(200); });
     test('get adgroup 2 returns 200', () => { expect(cache.getRes2?.status).toBe(200); });
     test('get adgroup 3 returns 200', () => { expect(cache.getRes3?.status).toBe(200); });
   });
 
   test.describe('Update AdGroup', () => {
-    test('returns 200', () => { expect(cache.updateRes?.status).toBe(200); });
+    test('returns 200', { tag: ['@smoke'] }, () => { expect(cache.updateRes?.status).toBe(200); });
   });
 
   test.describe('Publish AdGroup', () => {
-    test('returns 200 or 202', () => { expect([200, 202]).toContain(cache.publishRes?.status); });
+    test('returns 200 or 202', { tag: ['@smoke'] }, () => { expect([200, 202]).toContain(cache.publishRes?.status); });
   });
 
   test.describe('AdGroup Report', () => {
-    test('returns 200', () => { expect(cache.listReportRes?.status).toBe(200); });
+    test('returns 200', { tag: ['@smoke'] }, () => { expect(cache.listReportRes?.status).toBe(200); });
   });
 
   test.describe('Delete AdGroup', () => {
-    test('returns 200 or 204', async ({ request }) => {
+    test('returns 200 or 204', { tag: ['@smoke'] }, async ({ request }) => {
       const res = await new AdGroupApi(request).delete(DEFAULT_ADVERTISER_ID, cache.campaignId!, cache.adGroupId1!);
       expect([200, 204]).toContain(res.status);
     });
   });
 
   test.describe('Unpublish AdGroup', () => {
-    test('returns 200 or 202', async ({ request }) => {
+    test('returns 200 or 202', { tag: ['@smoke'] }, async ({ request }) => {
       if (!cache.adGroupId3) test.fail();
       const res = await new AdGroupApi(request).unpublish(DEFAULT_ADVERTISER_ID, cache.campaignId!, cache.adGroupId3!);
       expect([200, 202]).toContain(res.status);

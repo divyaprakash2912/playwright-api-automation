@@ -9,7 +9,7 @@ let createdId: string | number | undefined;
 const DID = process.env['MARKETING_V1_ADVERTISER_ID'] ?? process.env['DEFAULT_ADVERTISER_ID'] ?? '';
 const RID = process.env['DEFAULT_RETAILER_ID'] ?? '';
 
-test.describe('Marketing V1 Campaign Extended Operations @smoke @regression @marketing', () => {
+test.describe('Marketing V1 Campaign Extended Operations @regression @marketing', () => {
   test.beforeAll(async ({ request }) => {
     test.setTimeout(90000); // V1 create-campaign on QA can take ~55s to respond
     const api = new CampaignApiV1(request);
@@ -30,29 +30,29 @@ test.describe('Marketing V1 Campaign Extended Operations @smoke @regression @mar
       list = await testCache.call('v1ext:list', () => new CampaignApiV1(request).list(DID));
     });
 
-    test('returns 200 and validates schema @contract', () => assertApiResponse(list, 200, 'marketingCampaignV1List'));
+    test('returns 200 and validates schema', { tag: ['@smoke', '@sanity', '@contract'] }, () => assertApiResponse(list, 200, 'marketingCampaignV1List'));
 
-    test('supports limit parameter @functional', async ({ request }) => {
+    test('supports limit parameter', { tag: ['@regression'] }, async ({ request }) => {
       const res = await new CampaignApiV1(request).list(DID, { limit: 5 });
       assertApiResponse(res, 200, 'marketingCampaignV1List');
     });
 
-    test('supports offset parameter @functional', async ({ request }) => {
+    test('supports offset parameter', { tag: ['@regression'] }, async ({ request }) => {
       const res = await new CampaignApiV1(request).list(DID, { offset: 0 });
       assertApiResponse(res, 200, 'marketingCampaignV1List');
     });
 
-    test('supports status filter @functional', async ({ request }) => {
+    test('supports status filter', { tag: ['@regression'] }, async ({ request }) => {
       const res = await new CampaignApiV1(request).list(DID, { status: ['DRAFT'] });
       assertApiResponse(res, 200, 'marketingCampaignV1List');
     });
 
-    test('sort parameter is not supported by the backend @regression', async ({ request }) => {
+    test('sort parameter is not supported by the backend', { tag: ['@regression', '@contract'] }, async ({ request }) => {
       const res = await new CampaignApiV1(request).list(DID, { sort: 'name' });
       expect([400, 422]).toContain(res.status);
     });
 
-    test('returns paginated items with total count @contract', () => {
+    test('returns paginated items with total count', { tag: ['@contract'] }, () => {
       const body = list.body as any;
       const items = body?.items ?? body?.campaigns ?? body?.data ?? body;
       expect(Array.isArray(items)).toBe(true);
@@ -63,12 +63,12 @@ test.describe('Marketing V1 Campaign Extended Operations @smoke @regression @mar
   const REPORT_DATE_RANGE = { start_date: '2026-06-01', end_date: '2026-07-01', type: 'CUSTOM' };
 
   test.describe('Campaign Report', () => {
-    test('returns 200 with default date range @functional', async ({ request }) => {
+    test('returns 200 with default date range', { tag: ['@smoke', '@sanity'] }, async ({ request }) => {
       const res = await new CampaignApiV1(request).report(DID, { date_ranges: [REPORT_DATE_RANGE], attributes: ['id', 'name'], metrics: ['impressions'] });
       assertApiResponse(res, 200);
     });
 
-    test('supports custom date ranges @functional', async ({ request }) => {
+    test('supports custom date ranges', { tag: ['@regression'] }, async ({ request }) => {
       const res = await new CampaignApiV1(request).report(DID, {
         date_ranges: [{ start_date: '2026-01-01', end_date: '2026-06-30', type: 'CUSTOM' }],
         attributes: ['id', 'name'],
@@ -77,7 +77,7 @@ test.describe('Marketing V1 Campaign Extended Operations @smoke @regression @mar
       assertApiResponse(res, 200);
     });
 
-    test('supports filters in report @functional', async ({ request }) => {
+    test('supports filters in report', { tag: ['@regression'] }, async ({ request }) => {
       const res = await new CampaignApiV1(request).report(DID, {
         date_ranges: [REPORT_DATE_RANGE],
         attributes: ['id', 'name'],
@@ -87,7 +87,7 @@ test.describe('Marketing V1 Campaign Extended Operations @smoke @regression @mar
       assertApiResponse(res, 200);
     });
 
-    test('supports metrics and attributes @functional', async ({ request }) => {
+    test('supports metrics and attributes', { tag: ['@regression', '@contract'] }, async ({ request }) => {
       const res = await new CampaignApiV1(request).report(DID, {
         date_ranges: [REPORT_DATE_RANGE],
         metrics: ['impressions', 'clicks', 'spend'],
@@ -97,7 +97,7 @@ test.describe('Marketing V1 Campaign Extended Operations @smoke @regression @mar
       expect([400, 422]).toContain(res.status);
     });
 
-    test('supports sorting in report @functional', async ({ request }) => {
+    test('supports sorting in report', { tag: ['@regression'] }, async ({ request }) => {
       const res = await new CampaignApiV1(request).report(DID, {
         date_ranges: [REPORT_DATE_RANGE],
         attributes: ['id', 'name'],
@@ -109,7 +109,7 @@ test.describe('Marketing V1 Campaign Extended Operations @smoke @regression @mar
   });
 
   test.describe('Campaign Report Validation @regression', () => {
-    test('invalid date type returns 400', async ({ request }) => {
+    test('invalid date type returns 400', { tag: ['@contract'] }, async ({ request }) => {
       const res = await new CampaignApiV1(request).report(DID, {
         date_ranges: [{ start_date: 'invalid', end_date: 'invalid', type: 'INVALID' }],
         attributes: ['id'],
@@ -118,7 +118,7 @@ test.describe('Marketing V1 Campaign Extended Operations @smoke @regression @mar
       expect([400, 422]).toContain(res.status);
     });
 
-    test('invalid limit returns 400', async ({ request }) => {
+    test('invalid limit returns 400', { tag: ['@contract'] }, async ({ request }) => {
       const res = await new CampaignApiV1(request).report(DID, {
         date_ranges: [REPORT_DATE_RANGE],
         attributes: ['id'],
@@ -129,8 +129,8 @@ test.describe('Marketing V1 Campaign Extended Operations @smoke @regression @mar
     });
   });
 
-  test.describe('Campaign Report Auth @security', () => {
-    test('missing token on report returns 401/403', async ({ request }) => {
+  test.describe('Campaign Report Auth', () => {
+    test('missing token on report returns 401/403', { tag: ['@security'] }, async ({ request }) => {
       const raw = `${process.env['BASE_URL'] ?? ''}/marketing/v1/advertiser/${DID}/sponsored_display/campaigns/report`;
       const res = await request.post(raw, {
         data: { date_ranges: [REPORT_DATE_RANGE], attributes: ['id'], metrics: ['impressions'] },
@@ -139,7 +139,7 @@ test.describe('Marketing V1 Campaign Extended Operations @smoke @regression @mar
       expect([401, 403]).toContain(res.status());
     });
 
-    test('invalid token on report returns 401/403', async ({ request }) => {
+    test('invalid token on report returns 401/403', { tag: ['@security'] }, async ({ request }) => {
       const raw = `${process.env['BASE_URL'] ?? ''}/marketing/v1/advertiser/${DID}/sponsored_display/campaigns/report`;
       const res = await request.post(raw, {
         data: { date_ranges: [REPORT_DATE_RANGE], attributes: ['id'], metrics: ['impressions'] },

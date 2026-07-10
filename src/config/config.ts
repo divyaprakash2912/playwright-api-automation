@@ -14,23 +14,10 @@ export const Config = {
   rateLimitMs: env === 'production' ? 7000 : 500,
 } as const;
 
-const SERVICE_TOKEN_MAP: Record<string, string> = {
-  marketing: 'MARKETING_TOKEN',
-  audience: 'AUDIENCE_TOKEN',
-  billing: 'BILLING_TOKEN',
-  forecasting: 'FORECASTING_TOKEN',
-  kam: 'KAM_TOKEN',
-  engage: 'ENGAGE_TOKEN',
-  events: 'EVENTS_TOKEN',
-  retailer_admin: 'RETAILER_ADMIN_TOKEN',
-  default: 'BEARER_TOKEN',
-};
-
-export function getToken(service: string): string {
-  const envVar = SERVICE_TOKEN_MAP[service.toLowerCase()] ?? SERVICE_TOKEN_MAP['default'];
-  const token = process.env[envVar];
+export function getToken(_service?: string): string {
+  const token = process.env['X_TOKEN'];
   if (!token) {
-    throw new Error(`Token not found for service "${service}". Set ${envVar} in your .env file.`);
+    throw new Error('Token not found. Set X_TOKEN in your .env file.');
   }
   return token;
 }

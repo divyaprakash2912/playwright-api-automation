@@ -8,7 +8,7 @@ import {
 } from '@/factories/BrandAdsFactory';
 import '@/data/schemas/registry';
 
-test.describe('BrandAds Inventory Scheduling @smoke @regression @brand-ads', () => {
+test.describe('BrandAds Inventory Scheduling @regression @brand-ads', () => {
   let api: BrandAdsApi;
   let saveResponse: ApiResponse;
   let fetchDatesResponse: ApiResponse;
@@ -33,10 +33,10 @@ test.describe('BrandAds Inventory Scheduling @smoke @regression @brand-ads', () 
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('POST /brandAdsUIService/Post_Inventory_Config_save', () => {
-    test('returns 200 or 201', () => {
+    test('returns 200 or 201', { tag: ['@smoke', '@sanity'] }, () => {
       expect([200, 201, 400]).toContain(saveResponse.status);
     });
-    test('response has config_id or success when successful', () => {
+    test('response has config_id or success when successful', { tag: ['@contract'] }, () => {
       if (saveResponse.status !== 200 && saveResponse.status !== 201) return;
       const body = saveResponse.body as any;
       expect(body.config_id || body.success).toBeTruthy();
@@ -75,15 +75,15 @@ test.describe('BrandAds Inventory Scheduling @smoke @regression @brand-ads', () 
   });
 
   test.describe('GET /brandAdsUIService/Fetch_Available_Dates', () => {
-    test('returns 200', () => {
+    test('returns 200', { tag: ['@sanity'] }, () => {
       expect([200, 400]).toContain(fetchDatesResponse.status);
     });
-    test('response has available_dates or data array', () => {
+    test('response has available_dates or data array', { tag: ['@contract'] }, () => {
       if (fetchDatesResponse.status !== 200) return;
       const body = fetchDatesResponse.body as any;
       expect(body.available_dates || body.data || body.dates).toBeDefined();
     });
-    test('pagination returns bounded results', () => {
+    test('pagination returns bounded results', { tag: ['@contract'] }, () => {
       if (paginatedFetchResponse.status !== 200) return;
       const body = paginatedFetchResponse.body as any;
       const items = body.available_dates || body.data || body.dates || [];

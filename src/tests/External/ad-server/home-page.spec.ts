@@ -38,8 +38,8 @@ test.beforeAll(async ({ request }) => {
 
 test.afterAll(() => { testCache.clear(); });
 
-test.describe('Happy Path @ad-server @smoke @regression', () => {
-  test('returns 200 with products array for HOME page type @smoke', () => {
+test.describe('Happy Path @ad-server @regression', () => {
+  test('returns 200 with products array for HOME page type @smoke @sanity', () => {
     assertApiResponse(defaultResponse, 200, 'adServerResponse');
     expect(defaultResponse.body).toHaveProperty('products');
     expect(Array.isArray(defaultResponse.body.products)).toBe(true);
@@ -92,7 +92,7 @@ test.describe('Negative — invalid params @ad-server @regression', () => {
   });
 });
 
-test.describe('Authorization @ad-server @regression', () => {
+test.describe('Authorization @ad-server @regression @security', () => {
   test('missing x-token returns non-200 or empty products', () => {
     const isUnauthorized = [401, 403].includes(missingTokenResponse.status);
     const isEmpty        = Array.isArray(missingTokenResponse.body?.products) && missingTokenResponse.body.products.length === 0;

@@ -5,7 +5,7 @@ import { CreativeUploadApi } from '@/api/creative/CreativeUploadApi';
 
 const cache: Record<string, ApiResponse> = {};
 
-test.describe('GET /creativeUploadService/search — Creative Search @smoke @regression @internal @creative-upload', () => {
+test.describe('GET /creativeUploadService/search — Creative Search @regression @internal @creative-upload', () => {
   test.describe('Positive Cases — Valid Search', () => {
     test.beforeAll(async ({ request }) => {
       const api = new CreativeUploadApi(request);
@@ -30,7 +30,7 @@ test.describe('GET /creativeUploadService/search — Creative Search @smoke @reg
       testCache.clear();
     });
 
-    test('CS_001: All valid search fields @smoke @contract', () => {
+    test('CS_001: All valid search fields @smoke @sanity @contract', () => {
       assertApiResponse(cache['all-fields'], 200, 'creativeSearch');
       expect(Array.isArray(cache['all-fields'].body.creatives)).toBe(true);
     });

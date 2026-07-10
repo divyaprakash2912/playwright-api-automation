@@ -5,7 +5,7 @@ import { buildImpressionParams } from '@/factories/EventsFactory';
 
 let basicResponse: any;
 
-test.describe('POST /events?event_name=funnel_impression @smoke @regression @events @impression', () => {
+test.describe('POST /events?event_name=funnel_impression @regression @events @impression', () => {
   test.beforeAll(async ({ request }) => {
     const api = new EventsApi(request);
     basicResponse = await testCache.call('evt:imp-basic', () =>
@@ -16,15 +16,15 @@ test.describe('POST /events?event_name=funnel_impression @smoke @regression @eve
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('Contract Validation', () => {
-    test('returns 204 No Content @contract @smoke', () => {
+    test('returns 204 No Content', { tag: ['@contract', '@smoke', '@sanity'] }, () => {
       expect(basicResponse.status).toBe(204);
     });
 
-    test('response body is empty on success @contract', () => {
+    test('response body is empty on success', { tag: ['@contract'] }, () => {
       expect(basicResponse.body === null || JSON.stringify(basicResponse.body) === '{}').toBeTruthy();
     });
 
-    test('no authentication required @auth @contract', () => {
+    test('no authentication required', { tag: ['@contract', '@security'] }, () => {
       expect(basicResponse.status).not.toBe(401);
       expect(basicResponse.status).not.toBe(403);
     });

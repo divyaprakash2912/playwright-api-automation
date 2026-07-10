@@ -26,7 +26,7 @@ const cache: {
 
 const DEFAULT_ENTITY_ID = process.env['DEFAULT_ENTITY_ID'] ?? '303';
 
-test.describe('Engage Campaign API @smoke @regression @internal @engage', () => {
+test.describe('Engage Campaign API @regression @internal @engage', () => {
   let api: EngageCampaignApi;
   let baseUrl: string;
 
@@ -136,7 +136,7 @@ test.describe('Engage Campaign API @smoke @regression @internal @engage', () => 
   });
 
   test.describe('POST /engageService/campaign — Create Campaign', () => {
-    test('should create campaign with valid payload @smoke @contract', () => {
+    test('should create campaign with valid payload', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(cache.createResponse!, 200, 'engageCampaign');
       const body = cache.createResponse!.body as Record<string, unknown>;
       const result = (body?.['result'] as Record<string, unknown>) ?? body;
@@ -144,7 +144,7 @@ test.describe('Engage Campaign API @smoke @regression @internal @engage', () => 
       expect(result).toHaveProperty('name');
     });
 
-    test('should create campaign with custom name @contract', () => {
+    test('should create campaign with custom name', { tag: ['@contract'] }, () => {
       expect(cache.createCustomNameResponse!.status).toBe(200);
       const body = cache.createCustomNameResponse!.body as Record<string, unknown>;
       const result = body?.['result'] as Record<string, unknown> ?? body;
@@ -159,26 +159,26 @@ test.describe('Engage Campaign API @smoke @regression @internal @engage', () => 
     test('categories: Brand Awareness', () => { const p = buildEngageCampaignPayload(); p.campaign.category = 'Brand Awareness'; expect(p.campaign.category).toBe('Brand Awareness'); });
     test('categories: Product Launch', () => { const p = buildEngageCampaignPayload(); p.campaign.category = 'Product Launch'; expect(p.campaign.category).toBe('Product Launch'); });
 
-    test('should create campaign with metadata @contract', () => {
+    test('should create campaign with metadata', { tag: ['@contract'] }, () => {
       expect(cache.createMetadataResponse!.status).toBe(200);
     });
 
-    test('should create campaign with DRAFT status @contract', () => {
+    test('should create campaign with DRAFT status', { tag: ['@contract'] }, () => {
       expect(cache.createDraftResponse!.status).toBe(200);
     });
 
-    test('should include requestId in response', () => {
+    test('should include requestId in response', { tag: ['@contract'] }, () => {
       const body = cache.createResponse!.body as Record<string, unknown>;
       expect(body?.['requestId']).toBeTruthy();
     });
 
-    test('should include clientId in response', () => {
+    test('should include clientId in response', { tag: ['@contract'] }, () => {
       const body = cache.createResponse!.body as Record<string, unknown>;
       const result = (body?.['result'] as Record<string, unknown>) ?? body;
       expect(result).toHaveProperty('clientId');
     });
 
-    test('should reject missing campaign name @regression', async ({ request }) => {
+    test('should reject missing campaign name', { tag: ['@regression'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const p = buildEngageCampaignPayload();
       p.campaign.name = '';
@@ -186,19 +186,19 @@ test.describe('Engage Campaign API @smoke @regression @internal @engage', () => 
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject missing entityId @regression', async ({ request }) => {
+    test('should reject missing entityId', { tag: ['@regression'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const res = await ap.create(buildEngageCampaignPayload({ entityId: '' }));
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject invalid entityType @regression', async ({ request }) => {
+    test('should reject invalid entityType', { tag: ['@regression'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const res = await ap.create(buildEngageCampaignPayload({ entityType: 'INVALID_TYPE' as never }));
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject startDate after endDate @regression', async ({ request }) => {
+    test('should reject startDate after endDate', { tag: ['@regression'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const p = buildEngageCampaignPayload();
       p.campaign.startDate = Date.now() + 86400000;
@@ -207,13 +207,13 @@ test.describe('Engage Campaign API @smoke @regression @internal @engage', () => 
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject null campaign object @regression', async ({ request }) => {
+    test('should reject null campaign object', { tag: ['@regression'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const res = await ap.create({ entityId: DEFAULT_ENTITY_ID, entityType: 'AGENCY', campaign: null as never });
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject non-array audienceIds @regression', async ({ request }) => {
+    test('should reject non-array audienceIds', { tag: ['@regression'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const p = buildEngageCampaignPayload();
       (p.campaign as any).audienceIds = 'not-an-array';
@@ -221,7 +221,7 @@ test.describe('Engage Campaign API @smoke @regression @internal @engage', () => 
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject missing required fields @regression', async ({ request }) => {
+    test('should reject missing required fields', { tag: ['@regression'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const res = await ap.create({ entityId: DEFAULT_ENTITY_ID } as never);
       expect(res.status).toBeGreaterThanOrEqual(400);
@@ -251,25 +251,25 @@ test.describe('Engage Campaign API @smoke @regression @internal @engage', () => 
       expect([200, 400]).toContain(res.status);
     });
 
-    test('should reject missing x-ua-token @security', async ({ request }) => {
+    test('should reject missing x-ua-token', { tag: ['@security'] }, async ({ request }) => {
       const url = `${baseUrl}/engageService/campaign`;
       const res = await request.post(url, { headers: { 'Content-Type': 'application/json', 'x-ubid': 'unique12345' }, data: buildEngageCampaignPayload() });
       expect(res.status()).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject missing x-ubid @security', async ({ request }) => {
+    test('should reject missing x-ubid', { tag: ['@security'] }, async ({ request }) => {
       const url = `${baseUrl}/engageService/campaign`;
       const res = await request.post(url, { headers: { 'Content-Type': 'application/json', 'x-ua-token': 'test-token' }, data: buildEngageCampaignPayload() });
       expect(res.status()).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject invalid auth token @security', async ({ request }) => {
+    test('should reject invalid auth token', { tag: ['@security'] }, async ({ request }) => {
       const url = `${baseUrl}/engageService/campaign`;
       const res = await request.post(url, { headers: { 'Content-Type': 'application/json', 'x-ua-token': 'invalid-token', 'x-ubid': 'unique12345' }, data: buildEngageCampaignPayload() });
       expect([401, 403, 400]).toContain(res.status());
     });
 
-    test('should respond within SLA @performance', async ({ request }) => {
+    test('should respond within SLA', { tag: ['@performance'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const start = Date.now();
       const p = buildEngageCampaignPayload();
@@ -278,7 +278,7 @@ test.describe('Engage Campaign API @smoke @regression @internal @engage', () => 
       expect(Date.now() - start).toBeLessThan(2000);
     });
 
-    test('should handle concurrent creation @performance', async ({ request }) => {
+    test('should handle concurrent creation', { tag: ['@performance'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const results = await Promise.all([
         ap.create(buildEngageCampaignPayload()),
@@ -290,27 +290,27 @@ test.describe('Engage Campaign API @smoke @regression @internal @engage', () => 
   });
 
   test.describe('GET /engageService/campaign — Fetch Campaigns', () => {
-    test('should fetch all campaigns @smoke @contract', () => {
+    test('should fetch all campaigns', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(cache.fetchResponse!, 200, 'engageCampaignList');
     });
 
-    test('should fetch with limit 10 @contract', () => {
+    test('should fetch with limit 10', { tag: ['@contract'] }, () => {
       expect(cache.fetchLimit10Response!.status).toBe(200);
       const list = cache.fetchLimit10Response!.body?.result ?? cache.fetchLimit10Response!.body;
       if (Array.isArray(list)) expect(list.length).toBeLessThanOrEqual(10);
     });
 
-    test('should fetch with offset 0 @contract', async ({ request }) => {
+    test('should fetch with offset 0', { tag: ['@contract'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const res = await ap.fetchAll({ entityId: DEFAULT_ENTITY_ID, entityType: 'AGENCY', offset: 0, limit: 10 });
       expect(res.status).toBe(200);
     });
 
-    test('should fetch with selectors @contract', () => {
+    test('should fetch with selectors', { tag: ['@contract'] }, () => {
       expect(cache.fetchSelectorsResponse!.status).toBe(200);
     });
 
-    test('should fetch with filters @contract', () => {
+    test('should fetch with filters', { tag: ['@contract'] }, () => {
       expect(cache.fetchFilteredResponse!.status).toBe(200);
     });
 
@@ -327,7 +327,7 @@ test.describe('Engage Campaign API @smoke @regression @internal @engage', () => 
       expect(res.status).toBe(200);
     });
 
-    test('should return empty result for non-existent filter', async ({ request }) => {
+    test('should return empty result for non-existent filter', { tag: ['@contract'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const res = await ap.fetchAll({ entityId: DEFAULT_ENTITY_ID, entityType: 'AGENCY', filters: [{ column: 'name', operator: 'EQUAL_TO', value: ['NonExistentCampaign12345'] }] });
       expect(res.status).toBe(200);
@@ -335,44 +335,44 @@ test.describe('Engage Campaign API @smoke @regression @internal @engage', () => 
       if (Array.isArray(list)) expect(list.length).toBe(0);
     });
 
-    test('should reject negative limit @regression', async ({ request }) => {
+    test('should reject negative limit', { tag: ['@regression'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const res = await ap.fetchAll({ entityId: DEFAULT_ENTITY_ID, entityType: 'AGENCY', limit: -1, offset: 0 });
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject negative offset @regression', async ({ request }) => {
+    test('should reject negative offset', { tag: ['@regression'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const res = await ap.fetchAll({ entityId: DEFAULT_ENTITY_ID, entityType: 'AGENCY', offset: -1 });
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject invalid filter operator @regression', async ({ request }) => {
+    test('should reject invalid filter operator', { tag: ['@regression'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const res = await ap.fetchAll({ entityId: DEFAULT_ENTITY_ID, entityType: 'AGENCY', filters: [{ column: 'status', operator: 'INVALID_OP', value: ['DRAFT'] }] });
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject missing x-ua-token @security', async ({ request }) => {
+    test('should reject missing x-ua-token', { tag: ['@security'] }, async ({ request }) => {
       const url = `${baseUrl}/engageService/campaign?jsonQuery=${encodeURIComponent(JSON.stringify({ entityId: 303, entityType: 'AGENCY' }))}`;
       const res = await request.get(url, { headers: { 'x-ubid': 'unique12345' } });
       expect(res.status()).toBeGreaterThanOrEqual(400);
     });
 
-    test('should reject invalid auth token @security', async ({ request }) => {
+    test('should reject invalid auth token', { tag: ['@security'] }, async ({ request }) => {
       const url = `${baseUrl}/engageService/campaign?jsonQuery=${encodeURIComponent(JSON.stringify({ entityId: 303, entityType: 'AGENCY' }))}`;
       const res = await request.get(url, { headers: { 'x-ua-token': 'invalid-token', 'x-ubid': 'unique12345' } });
       expect([401, 403, 400]).toContain(res.status());
     });
 
-    test('should respond within SLA @performance', async ({ request }) => {
+    test('should respond within SLA', { tag: ['@performance'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const start = Date.now();
       await ap.fetchAll({ entityId: DEFAULT_ENTITY_ID, entityType: 'AGENCY', limit: 10, offset: 0 });
       expect(Date.now() - start).toBeLessThan(2000);
     });
 
-    test('should handle large limit @performance', async ({ request }) => {
+    test('should handle large limit', { tag: ['@performance'] }, async ({ request }) => {
       const ap = new EngageCampaignApi(request);
       const start = Date.now();
       const res = await ap.fetchAll({ entityId: DEFAULT_ENTITY_ID, entityType: 'AGENCY', limit: 1000, offset: 0 });

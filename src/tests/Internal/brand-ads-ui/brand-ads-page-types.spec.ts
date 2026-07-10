@@ -9,7 +9,7 @@ import {
 } from '@/factories/BrandAdsFactory';
 import '@/data/schemas/registry';
 
-test.describe('BrandAds Page Types @smoke @regression @brand-ads', () => {
+test.describe('BrandAds Page Types @regression @brand-ads', () => {
   let api: BrandAdsApi;
   let createResponse: ApiResponse;
   let fetchByCatResponse: ApiResponse;
@@ -38,10 +38,10 @@ test.describe('BrandAds Page Types @smoke @regression @brand-ads', () => {
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('POST /brandAdsUIService/post_page_type', () => {
-    test('returns 200 and validates schema', () => {
+    test('returns 200 and validates schema', { tag: ['@smoke', '@sanity'] }, () => {
       expect([200, 201]).toContain(createResponse.status);
     });
-    test('response has page_type_id when successful', () => {
+    test('response has page_type_id when successful', { tag: ['@contract'] }, () => {
       if (createResponse.status !== 200 && createResponse.status !== 201) return;
       expect(createdPageTypeId).toBeDefined();
     });
@@ -64,10 +64,10 @@ test.describe('BrandAds Page Types @smoke @regression @brand-ads', () => {
   });
 
   test.describe('GET /brandAdsUIService/fetch_Page_type_by_categories', () => {
-    test('returns 200', () => {
+    test('returns 200', { tag: ['@sanity'] }, () => {
       expect([200, 400]).toContain(fetchByCatResponse.status);
     });
-    test('response has page_types array when successful', () => {
+    test('response has page_types array when successful', { tag: ['@contract'] }, () => {
       if (fetchByCatResponse.status !== 200) return;
       const body = fetchByCatResponse.body as any;
       expect(body.page_types).toBeDefined();
@@ -87,7 +87,7 @@ test.describe('BrandAds Page Types @smoke @regression @brand-ads', () => {
     test('returns 200', () => {
       expect([200, 400]).toContain(fetchAllResponse.status);
     });
-    test('response has page_types array when successful', () => {
+    test('response has page_types array when successful', { tag: ['@contract'] }, () => {
       if (fetchAllResponse.status !== 200) return;
       const body = fetchAllResponse.body as any;
       expect(body.page_types).toBeDefined();
@@ -110,7 +110,8 @@ test.describe('BrandAds Page Types @smoke @regression @brand-ads', () => {
       const res = await api.fetchPageTypes({});
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
-    test('create without auth', async () => {
+    test('create without auth', { tag: ['@security'] }, async () => {
+      // inline: needs unique auth-omitted request
       const res = await api.createPageType(buildPageTypePayload(), { 'Content-Type': 'application/json' });
       expect([401, 403, 400]).toContain(res.status);
     });

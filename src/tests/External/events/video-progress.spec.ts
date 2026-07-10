@@ -5,7 +5,7 @@ import { buildVideoProgressParams, shopperUid } from '@/factories/EventsFactory'
 
 let basicResponse: any;
 
-test.describe('GET /events?event_name=funnel_video_progress @smoke @regression @events @video-progress', () => {
+test.describe('GET /events?event_name=funnel_video_progress @regression @events @video-progress', () => {
   test.beforeAll(async ({ request }) => {
     const api = new EventsApi(request);
     basicResponse = await testCache.call('evt:vpr-basic', () =>
@@ -16,22 +16,22 @@ test.describe('GET /events?event_name=funnel_video_progress @smoke @regression @
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('Contract Validation', () => {
-    test('returns 204 No Content @contract @smoke', () => {
+    test('returns 204 No Content', { tag: ['@contract', '@smoke'] }, () => {
       expect(basicResponse.status).toBe(204);
     });
 
-    test('response body is empty on success @contract', () => {
+    test('response body is empty on success', { tag: ['@contract'] }, () => {
       expect(basicResponse.body === null || JSON.stringify(basicResponse.body) === '{}').toBeTruthy();
     });
 
-    test('no authentication required @auth @contract', () => {
+    test('no authentication required', { tag: ['@contract', '@security'] }, () => {
       expect(basicResponse.status).not.toBe(401);
       expect(basicResponse.status).not.toBe(403);
     });
   });
 
   test.describe('Happy Path - Progress Milestones', () => {
-    test('required fields only @functional @smoke', async ({ request }) => {
+    test('required fields only @functional', async ({ request }) => {
       const api = new EventsApi(request);
       const res = await api.videoProgress({
         uclid: 'uclid_vp_001', client_id: '303', cli_ubid: shopperUid(),

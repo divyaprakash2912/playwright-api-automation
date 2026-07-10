@@ -7,7 +7,7 @@ import '@/data/schemas/registry';
 let basicResponse: ApiResponse;
 let multiInventoryResponse: ApiResponse;
 
-test.describe('POST /forecast/v1/sponsored_display/inventory @smoke @regression @contract @forecasting', () => {
+test.describe('POST /forecast/v1/sponsored_display/inventory @regression @forecasting', () => {
   test.beforeAll(async ({ request }) => {
     const api = new ForecastingApi(request);
 
@@ -31,11 +31,11 @@ test.describe('POST /forecast/v1/sponsored_display/inventory @smoke @regression 
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('Happy Path', () => {
-    test('returns 200 and matches inventoryForecast schema @smoke', () => {
+    test('returns 200 and matches inventoryForecast schema', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(basicResponse, 200, 'inventoryForecast');
     });
 
-    test('response includes forecasts array with confidence scores', () => {
+    test('response includes forecasts array with confidence scores', { tag: ['@contract'] }, () => {
       const body = basicResponse.body as Record<string, unknown>;
       expect(Array.isArray(body.forecasts)).toBe(true);
       expect((body.forecasts as unknown[]).length).toBeGreaterThan(0);
@@ -46,7 +46,7 @@ test.describe('POST /forecast/v1/sponsored_display/inventory @smoke @regression 
       }
     });
 
-    test('includes estimated impressions and spend per forecast', () => {
+    test('includes estimated impressions and spend per forecast', { tag: ['@contract'] }, () => {
       const body = basicResponse.body as Record<string, unknown>;
       for (const f of body.forecasts as Record<string, unknown>[]) {
         expect(typeof f.estimated_impressions).toBe('number');
@@ -56,13 +56,13 @@ test.describe('POST /forecast/v1/sponsored_display/inventory @smoke @regression 
       }
     });
 
-    test('supports multiple inventories in single request @smoke', () => {
+    test('supports multiple inventories in single request', { tag: ['@contract'] }, () => {
       expect(multiInventoryResponse.status).toBe(200);
       const body = multiInventoryResponse.body as Record<string, unknown>;
       expect((body.forecasts as unknown[]).length).toBe(2);
     });
 
-    test('includes optional daily breakdown per forecast', () => {
+    test('includes optional daily breakdown per forecast', { tag: ['@contract'] }, () => {
       const body = basicResponse.body as Record<string, unknown>;
       for (const f of body.forecasts as Record<string, unknown>[]) {
         if (f.daily_breakdown) {
@@ -75,13 +75,13 @@ test.describe('POST /forecast/v1/sponsored_display/inventory @smoke @regression 
       }
     });
 
-    test('includes request_id for tracking', () => {
+    test('includes request_id for tracking', { tag: ['@contract'] }, () => {
       const body = basicResponse.body as Record<string, unknown>;
       expect(body.request_id).toBeTruthy();
       expect(typeof body.request_id).toBe('string');
     });
 
-    test('content-type header is JSON', () => {
+    test('content-type header is JSON', { tag: ['@contract'] }, () => {
       expect(basicResponse.headers['content-type']).toContain('application/json');
     });
 

@@ -9,7 +9,7 @@ import {
 } from '@/factories/KamFactory';
 import '@/data/schemas/registry';
 
-test.describe('KAM Configuration @smoke @regression @kam', () => {
+test.describe('KAM Configuration @regression @kam', () => {
   let api: KamReportApi;
   let getConfigResponse: ApiResponse;
   let createConfigResponse: ApiResponse;
@@ -50,7 +50,7 @@ test.describe('KAM Configuration @smoke @regression @kam', () => {
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('GET /kamService/merchants/segments/configure', () => {
-    test('returns 200 and matches kamConfiguration schema', () => {
+    test('returns 200 and matches kamConfiguration schema', { tag: ['@smoke', '@contract'] }, () => {
       assertApiResponse(getConfigResponse, 200, 'kamConfiguration');
     });
     test('response has configurations array', () => {
@@ -66,7 +66,7 @@ test.describe('KAM Configuration @smoke @regression @kam', () => {
   });
 
   test.describe('POST /kamService/merchants/segments/configure (create)', () => {
-    test('returns 200', () => {
+    test('returns 200', { tag: ['@smoke', '@sanity'] }, () => {
       expect(createConfigResponse.status).toBe(200);
     });
     test('response contains created config id or success flag', () => {
@@ -76,7 +76,7 @@ test.describe('KAM Configuration @smoke @regression @kam', () => {
   });
 
   test.describe('PUT /kamService/merchants/segments/configure (update)', () => {
-    test('returns 200', () => {
+    test('returns 200', { tag: ['@smoke'] }, () => {
       expect(updateConfigResponse.status).toBe(200);
     });
     test('response contains success flag', () => {
@@ -86,13 +86,13 @@ test.describe('KAM Configuration @smoke @regression @kam', () => {
   });
 
   test.describe('POST /kamService/merchants/segments/estimate', () => {
-    test('returns 200 and matches kamEstimate schema', () => {
+    test('returns 200 and matches kamEstimate schema', { tag: ['@smoke', '@contract'] }, () => {
       assertApiResponse(estimateResponse, 200, 'kamEstimate');
     });
   });
 
   test.describe('POST /kamService/merchants/segments/refresh', () => {
-    test('returns 200 and matches kamRefresh schema', () => {
+    test('returns 200 and matches kamRefresh schema', { tag: ['@smoke', '@contract'] }, () => {
       assertApiResponse(refreshResponse, 200, 'kamRefresh');
     });
   });

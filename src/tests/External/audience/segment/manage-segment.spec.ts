@@ -8,7 +8,7 @@ const cache: {
   estimateById?: ApiResponse; estimateByDef?: ApiResponse; deleteRes?: ApiResponse;
 } = {};
 
-test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @audience', () => {
+test.describe('Audience Segment Upload, Estimate & Delete @regression @audience', () => {
   test.beforeAll(async ({ request }) => {
     const api = new AudienceSegmentApi(request);
 
@@ -47,17 +47,17 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('Create Segment', () => {
-    test('returns 200/201', () => {
+    test('returns 200/201', { tag: ['@smoke', '@sanity'] }, () => {
       if (cache.create!.status !== 200 && cache.create!.status !== 201) throw new Error(`Got ${cache.create!.status}`);
     });
 
-    test('matches audienceSegment schema', () => {
+    test('matches audienceSegment schema', { tag: ['@contract'] }, () => {
       assertApiResponse(cache.create!, 200, 'audienceSegment');
     });
   });
 
   test.describe('Upload Segment Data (PUT)', () => {
-    test('REPLACE mode returns 200', () => {
+    test('REPLACE mode returns 200', { tag: ['@smoke', '@sanity'] }, () => {
       expect(cache.uploadReplace?.status).toBe(200);
     });
 
@@ -73,7 +73,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       expect([200, 202]).toContain(res.status);
     });
 
-    test('upload matches uploadAudienceSegment schema', () => {
+    test('upload matches uploadAudienceSegment schema', { tag: ['@contract'] }, () => {
       assertApiResponse(cache.uploadReplace!, 200, 'uploadAudienceSegment');
     });
 
@@ -87,14 +87,14 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
   });
 
   test.describe('Upload Validation & Negative', () => {
-    test('upload to non-existent segment returns 400/404', async ({ request }) => {
+    test('upload to non-existent segment returns 400/404', { tag: ['@contract'] }, async ({ request }) => {
       const res = await new AudienceSegmentApi(request).upload(
         buildUploadAudiencePayload('nonexistent-seg-xyz', { audience_type: 'USER_INFO' }),
       );
       expect([400, 404, 422]).toContain(res.status);
     });
 
-    test('upload with invalid mode returns 400', async ({ request }) => {
+    test('upload with invalid mode returns 400', { tag: ['@contract'] }, async ({ request }) => {
       if (!cache.segmentId) return;
       const res = await new AudienceSegmentApi(request).upload(
         buildUploadAudiencePayload(cache.segmentId!, { mode: 'INVALID' as any }),
@@ -102,7 +102,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       expect([400, 422]).toContain(res.status);
     });
 
-    test('upload with empty CSV is handled', async ({ request }) => {
+    test('upload with empty CSV is handled', { tag: ['@contract'] }, async ({ request }) => {
       if (!cache.segmentId) return;
       const res = await new AudienceSegmentApi(request).upload(
         buildUploadAudiencePayload(cache.segmentId!, { csvContent: '' }),
@@ -110,7 +110,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       expect([400, 422, 200]).toContain(res.status);
     });
 
-    test('upload without auth returns 401', async ({ request }) => {
+    test('upload without auth returns 401', { tag: ['@security'] }, async ({ request }) => {
       if (!cache.segmentId) return;
       const badApi = new AudienceSegmentApi(request);
       (badApi as any).defaultHeaders = { ...(badApi as any).defaultHeaders, 'x-token': '' };
@@ -126,7 +126,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       expect([200, 202, 400, 422]).toContain(res.status);
     });
 
-    test('upload with missing audience_type handled', async ({ request }) => {
+    test('upload with missing audience_type handled', { tag: ['@contract'] }, async ({ request }) => {
       if (!cache.segmentId) return;
       const res = await new AudienceSegmentApi(request).upload(
         buildUploadAudiencePayload(cache.segmentId!, { audience_type: undefined as any }),
@@ -136,7 +136,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
   });
 
   test.describe('Upload Concurrency', () => {
-    test('parallel REPLACE + APPEND is handled', async ({ request }) => {
+    test('parallel REPLACE + APPEND is handled', { tag: ['@integration'] }, async ({ request }) => {
       if (!cache.segmentId) return;
       const api = new AudienceSegmentApi(request);
       const res = await Promise.all([
@@ -146,7 +146,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       res.forEach(r => expect([200, 202, 409]).toContain(r.status));
     });
 
-    test('same upload twice is handled', async ({ request }) => {
+    test('same upload twice is handled', { tag: ['@integration'] }, async ({ request }) => {
       if (!cache.segmentId) return;
       const api = new AudienceSegmentApi(request);
       const csv = buildCsvContent(2, 'email');
@@ -160,7 +160,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
   });
 
   test.describe('Estimate Reach', () => {
-    test('estimate by segment ID returns 200', () => {
+    test('estimate by segment ID returns 200', { tag: ['@smoke', '@sanity'] }, () => {
       expect(cache.estimateById?.status).toBe(200);
     });
 
@@ -168,7 +168,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       expect(cache.estimateByDef?.status).toBe(200);
     });
 
-    test('estimate matches estimateReach schema', () => {
+    test('estimate matches estimateReach schema', { tag: ['@contract'] }, () => {
       assertApiResponse(cache.estimateById!, 200, 'estimateReach');
     });
 
@@ -179,7 +179,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       expect([200, 202]).toContain(res.status);
     });
 
-    test('estimate with days_window boundary (1) returns 200', async ({ request }) => {
+    test('estimate with days_window boundary (1) returns 200', { tag: ['@contract'] }, async ({ request }) => {
       const res = await new AudienceSegmentApi(request).estimateReach({
         audience_definition: { type: 'activity', match_type: 'ANY', activities: [{ event_name: 'purchase' }] },
         days_window: 1,
@@ -187,7 +187,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       expect([200, 202]).toContain(res.status);
     });
 
-    test('estimate with days_window max (365) returns 200', async ({ request }) => {
+    test('estimate with days_window max (365) returns 200', { tag: ['@contract'] }, async ({ request }) => {
       const res = await new AudienceSegmentApi(request).estimateReach({
         audience_definition: { type: 'activity', match_type: 'ANY', activities: [{ event_name: 'purchase' }] },
         days_window: 365,
@@ -197,26 +197,26 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
   });
 
   test.describe('Estimate Validation', () => {
-    test('estimate with missing definition returns 400', async ({ request }) => {
+    test('estimate with missing definition returns 400', { tag: ['@contract'] }, async ({ request }) => {
       const res = await new AudienceSegmentApi(request).estimateReach({});
       expect([400, 422]).toContain(res.status);
     });
 
-    test('estimate with malformed definition returns 400', async ({ request }) => {
+    test('estimate with malformed definition returns 400', { tag: ['@contract'] }, async ({ request }) => {
       const res = await new AudienceSegmentApi(request).estimateReach({
         audience_definition: { type: 'invalid_type' },
       });
       expect([400, 422]).toContain(res.status);
     });
 
-    test('estimate without auth returns 401', async ({ request }) => {
+    test('estimate without auth returns 401', { tag: ['@security'] }, async ({ request }) => {
       const badApi = new AudienceSegmentApi(request);
       (badApi as any).defaultHeaders = { ...(badApi as any).defaultHeaders, 'x-token': '' };
       const res = await badApi.estimateReach(buildEstimateReachPayload());
       assertAuthError(res);
     });
 
-    test('estimate with zero days_window returns 400', async ({ request }) => {
+    test('estimate with zero days_window returns 400', { tag: ['@contract'] }, async ({ request }) => {
       const res = await new AudienceSegmentApi(request).estimateReach({
         audience_definition: { type: 'activity', match_type: 'ANY', activities: [{ event_name: 'purchase' }] },
         days_window: 0,
@@ -224,7 +224,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       expect([400, 422]).toContain(res.status);
     });
 
-    test('estimate with empty activities returns 400', async ({ request }) => {
+    test('estimate with empty activities returns 400', { tag: ['@contract'] }, async ({ request }) => {
       const res = await new AudienceSegmentApi(request).estimateReach({
         audience_definition: { type: 'activity', match_type: 'ANY', activities: [] as any },
       });
@@ -242,17 +242,17 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
   });
 
   test.describe('Delete Segment', () => {
-    test('returns 200 or 204', () => {
+    test('returns 200 or 204', { tag: ['@smoke', '@sanity'] }, () => {
       expect([200, 204]).toContain(cache.deleteRes?.status);
     });
 
-    test('deleted segment returns 400/404 on get', async ({ request }) => {
+    test('deleted segment returns 400/404 on get', { tag: ['@contract'] }, async ({ request }) => {
       if (!cache.segmentId) return;
       const res = await new AudienceSegmentApi(request).get(cache.segmentId);
       expect([400, 404, 410]).toContain(res.status);
     });
 
-    test('delete returns 401 without auth', async ({ request }) => {
+    test('delete returns 401 without auth', { tag: ['@security'] }, async ({ request }) => {
       if (!cache.segmentId) return;
       const badApi = new AudienceSegmentApi(request);
       (badApi as any).defaultHeaders = { ...(badApi as any).defaultHeaders, 'x-token': '' };
@@ -260,12 +260,12 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       assertAuthError(res);
     });
 
-    test('delete non-existent segment returns 400/404', async ({ request }) => {
+    test('delete non-existent segment returns 400/404', { tag: ['@contract'] }, async ({ request }) => {
       const res = await new AudienceSegmentApi(request).delete('nonexistent-delete-id');
       expect([400, 404]).toContain(res.status);
     });
 
-    test('delete with invalid token returns 401', async ({ request }) => {
+    test('delete with invalid token returns 401', { tag: ['@security'] }, async ({ request }) => {
       const badApi = new AudienceSegmentApi(request);
       (badApi as any).defaultHeaders = { ...(badApi as any).defaultHeaders, 'x-token': 'bad' };
       const res = await badApi.delete(cache.segmentId ?? 'dummy');
@@ -274,7 +274,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
   });
 
   test.describe('Upload Security', () => {
-    test('upload with cross-tenant token returns 401/403', async ({ request }) => {
+    test('upload with cross-tenant token returns 401/403', { tag: ['@security'] }, async ({ request }) => {
       if (!cache.segmentId) return;
       const badApi = new AudienceSegmentApi(request);
       (badApi as any).defaultHeaders = { ...(badApi as any).defaultHeaders, 'x-retailer-id': '999999' };
@@ -282,7 +282,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       expect([401, 403, 404]).toContain(res.status);
     });
 
-    test('upload with non-CSV file type handled', async ({ request }) => {
+    test('upload with non-CSV file type handled', { tag: ['@contract'] }, async ({ request }) => {
       if (!cache.segmentId) return;
       const res = await new AudienceSegmentApi(request).upload(
         buildUploadAudiencePayload(cache.segmentId, { csvContent: '{"key":"value"}', audience_type: 'USER_INFO' }),
@@ -290,7 +290,7 @@ test.describe('Audience Segment Upload, Estimate & Delete @smoke @regression @au
       expect([200, 202, 400, 422]).toContain(res.status);
     });
 
-    test('upload with missing mode field', async ({ request }) => {
+    test('upload with missing mode field', { tag: ['@contract'] }, async ({ request }) => {
       if (!cache.segmentId) return;
       const res = await new AudienceSegmentApi(request).upload(
         buildUploadAudiencePayload(cache.segmentId, { mode: undefined as any }),

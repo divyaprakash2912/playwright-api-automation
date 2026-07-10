@@ -4,8 +4,7 @@ import type {
   CreateTransactionPayload,
 } from '@/models/Billing';
 
-const BILLING_TOKEN =
-  process.env['BILLING_TOKEN'] ?? process.env['BEARER_TOKEN'] ?? '';
+const BILLING_TOKEN = process.env['X_TOKEN'] ?? '';
 const RETAILER_ID = process.env['DEFAULT_RETAILER_ID'] ?? '303';
 const UBID = process.env['UBID'] ?? 'unique12345';
 const ENTITY_ID = parseInt(

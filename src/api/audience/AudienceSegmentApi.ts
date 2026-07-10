@@ -77,6 +77,6 @@ export class AudienceSegmentApi extends ApiClient {
   delete(segmentId: string | number): Promise<ApiResponse> {
     Logger.info('Delete audience segment', { segmentId });
     const url = buildUrl(AUDIENCE_ENDPOINTS.DELETE_SEGMENT, { segment_id: segmentId });
-    return this.delete(url);
+    return super.delete(url);
   }
 }

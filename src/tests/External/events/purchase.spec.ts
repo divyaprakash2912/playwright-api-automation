@@ -5,7 +5,7 @@ import { buildPurchaseParams, buildMultiSkuPurchaseParams, skuUid } from '@/fact
 
 let basicResponse: any;
 
-test.describe('POST /events?event_name=funnel_salecomplete @smoke @regression @events @purchase', () => {
+test.describe('POST /events?event_name=funnel_salecomplete @regression @events @purchase', () => {
   test.beforeAll(async ({ request }) => {
     const api = new EventsApi(request);
     basicResponse = await testCache.call('evt:pur-basic', () =>
@@ -16,22 +16,22 @@ test.describe('POST /events?event_name=funnel_salecomplete @smoke @regression @e
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('Contract Validation', () => {
-    test('returns 204 No Content @contract @smoke', () => {
+    test('returns 204 No Content', { tag: ['@contract', '@smoke', '@sanity'] }, () => {
       expect(basicResponse.status).toBe(204);
     });
 
-    test('response body is empty on success @contract', () => {
+    test('response body is empty on success', { tag: ['@contract'] }, () => {
       expect(basicResponse.body === null || JSON.stringify(basicResponse.body) === '{}').toBeTruthy();
     });
 
-    test('no authentication required @auth @contract', () => {
+    test('no authentication required', { tag: ['@contract', '@security'] }, () => {
       expect(basicResponse.status).not.toBe(401);
       expect(basicResponse.status).not.toBe(403);
     });
   });
 
   test.describe('Happy Path', () => {
-    test('single product purchase with required fields @functional @smoke', async ({ request }) => {
+    test('single product purchase with required fields @functional', async ({ request }) => {
       const api = new EventsApi(request);
       const res = await api.purchase({
         client_id: '303', cli_ubid: `shopper_${Date.now()}`,
@@ -61,7 +61,7 @@ test.describe('POST /events?event_name=funnel_salecomplete @smoke @regression @e
   });
 
   test.describe('Business Logic - Multi-SKU Purchase', () => {
-    test('multi-SKU purchase with pipe-separated values @business-logic @smoke', async ({ request }) => {
+    test('multi-SKU purchase with pipe-separated values @business-logic', async ({ request }) => {
       const api = new EventsApi(request);
       const res = await api.purchase(buildMultiSkuPurchaseParams() as any);
       expect(res.status).toBe(204);

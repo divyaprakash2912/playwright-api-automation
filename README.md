@@ -105,6 +105,19 @@ pnpm test:contract       # @contract
 pnpm test:security       # @security
 ```
 
+Tags are applied per-test (not cascaded from `describe` titles), so each one is precise. Current counts across the full suite (2907 tests, 101 files):
+
+| Tag | Tests | % of suite | Meaning |
+|---|---|---|---|
+| `@smoke` | 163 | 6% | one true happy-path test per endpoint |
+| `@sanity` | 112 | 4% | curated cross-service business-critical checklist |
+| `@contract` | 781 | 27% | schema/shape-validation tests |
+| `@security` | 232 | 8% | auth/negative-auth tests |
+| `@integration` | 116 | 4% | chained/dependent multi-call flows |
+| `@regression` | 2654 | 91% | broad positive + negative coverage |
+
+See `CLAUDE.md` → "Tag precision — current stats" for the full definitions and rules for tagging new tests.
+
 ### By domain (tag or folder — see `package.json` for the full list)
 
 ```bash

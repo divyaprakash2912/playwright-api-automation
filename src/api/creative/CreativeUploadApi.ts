@@ -4,13 +4,18 @@ import { ApiClient, ApiResponse } from '@/clients/ApiClient';
 import { Config } from '@/config/config';
 import { CREATIVE_ENDPOINTS } from '@/constants/endpoints';
 import type { CreativeUploadPayload } from '@/models/CreativeUpload';
+import { COMMON_HEADERS } from '@/constants/headers';
 import Logger from '@/helpers/Logger';
+
+const UA_TOKEN = process.env['X_UA_TOKEN'] ?? '';
+const UBID = process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? '';
 
 export class CreativeUploadApi extends ApiClient {
   constructor(request: APIRequestContext) {
     super(request, Config.baseUrl, {
-      'x-ua-token': process.env['UA_TOKEN'] ?? process.env['USER_TAGGING_UA_TOKEN'] ?? '',
-      'x-ubid': process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? '',
+      ...COMMON_HEADERS,
+      'x-ua-token': UA_TOKEN,
+      'x-ubid': UBID,
     });
   }
 

@@ -135,8 +135,8 @@ test.describe('Upload — POST /asset-library/assets @asset-library', () => {
     }
   });
 
-  test.describe('Positive Cases @smoke @contract', () => {
-    test('UA-P01: Upload image returns 201 @smoke', () => {
+  test.describe('Positive Cases @contract', () => {
+    test('UA-P01: Upload image returns 201 @smoke @sanity', () => {
       assertApiResponse(cache['upload-image'], 201, 'asset');
     });
 
@@ -282,8 +282,8 @@ test.describe('List — GET /asset-library/assets @asset-library', () => {
     ]);
   });
 
-  test.describe('Positive Cases @smoke @contract', () => {
-    test('LA-P01: List returns 200 with pagination @smoke', () => {
+  test.describe('Positive Cases @contract', () => {
+    test('LA-P01: List returns 200 with pagination @smoke @sanity', () => {
       assertApiResponse(cache['list-default'], 200, 'listAssets');
     });
 
@@ -355,7 +355,7 @@ test.describe('List — GET /asset-library/assets @asset-library', () => {
 // Get — GET /asset-library/assets/{assetId}
 // ==========================================================================
 test.describe('Get — GET /asset-library/assets/{assetId} @asset-library', () => {
-  test.describe('Positive Cases @smoke @contract', () => {
+  test.describe('Positive Cases @contract', () => {
     test.beforeAll(async ({ request }) => {
       const api = new AssetLibraryApi(request);
       const assetId = createdIds.length > 0 ? createdIds[0] : await createAsset(api);
@@ -364,7 +364,7 @@ test.describe('Get — GET /asset-library/assets/{assetId} @asset-library', () =
       }
     });
 
-    test('GA-P01: Get returns 200 with schema @smoke', () => {
+    test('GA-P01: Get returns 200 with schema @smoke @sanity', () => {
       if (!cache['get-asset']) test.skip();
       assertApiResponse(cache['get-asset'], 200, 'asset');
     });
@@ -431,7 +431,7 @@ test.describe('Get — GET /asset-library/assets/{assetId} @asset-library', () =
 // Webhook — POST /asset-library/assets/{assetId}/status-webhook
 // ==========================================================================
 test.describe('Webhook — POST /asset-library/assets/{assetId}/status-webhook @asset-library', () => {
-  test.describe('Positive Cases @smoke @contract', () => {
+  test.describe('Positive Cases @contract', () => {
     test.beforeAll(async ({ request }) => {
       const api = new AssetLibraryApi(request);
       const assetId = createdIds.length > 0 ? createdIds[0] : await createAsset(api);
@@ -473,7 +473,7 @@ test.describe('Webhook — POST /asset-library/assets/{assetId}/status-webhook @
       }
     });
 
-    test('UW-P01: Completed status returns 200 @smoke', () => {
+    test('UW-P01: Completed status returns 200 @smoke @sanity', () => {
       if (!cache['webhook-completed']) test.skip();
       expect([200, 201, 404, 503]).toContain(cache['webhook-completed'].status);
     });
@@ -545,8 +545,8 @@ test.describe('Webhook — POST /asset-library/assets/{assetId}/status-webhook @
 // Delete — DELETE /asset-library/assets/{assetId}
 // ==========================================================================
 test.describe('Delete — DELETE /asset-library/assets/{assetId} @asset-library', () => {
-  test.describe('Positive Cases @smoke @contract', () => {
-    test('DA-P01: Delete returns 204 @smoke', async ({ request }) => {
+  test.describe('Positive Cases @contract', () => {
+    test('DA-P01: Delete returns 204 @smoke @sanity', async ({ request }) => {
       const api = new AssetLibraryApi(request);
       const payload = buildUploadAssetPayload({ fileName: `del-test-${Date.now()}.jpg` });
       const upload = await api.uploadAsset(payload as unknown as Record<string, unknown>);

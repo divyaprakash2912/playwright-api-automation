@@ -3,6 +3,7 @@ import { ApiClient, ApiResponse } from '@/clients/ApiClient';
 import { Config } from '@/config/config';
 import { AUDIENCE_ENDPOINTS } from '@/constants/endpoints';
 import type { RegisterTagPayload, PostUserTagsPayload } from '@/models/Audience';
+import { COMMON_HEADERS } from '@/constants/headers';
 import Logger from '@/helpers/Logger';
 
 const CLIENT_ID = parseInt(
@@ -10,18 +11,14 @@ const CLIENT_ID = parseInt(
   10,
 );
 
+const UA_TOKEN = process.env['X_UA_TOKEN'] ?? '';
+const UBID = process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? 'unique12345';
+
 function userTaggingHeaders(): Record<string, string> {
-  const uaToken =
-    process.env['UA_TOKEN'] ??
-    process.env['USER_TAGGING_UA_TOKEN'] ??
-    process.env['AUDIENCE_TOKEN'] ??
-    '';
-  const ubid = process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? 'unique12345';
   return {
-    'x-ua-token': uaToken,
-    'x-ubid': ubid,
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
+    ...COMMON_HEADERS,
+    'x-ua-token': UA_TOKEN,
+    'x-ubid': UBID,
   };
 }
 

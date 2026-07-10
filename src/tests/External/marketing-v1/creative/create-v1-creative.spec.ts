@@ -8,7 +8,7 @@ import { buildV1CampaignPayload } from '@/factories/MarketingFactory';
 let campaignId: string | number | undefined;
 const DID = process.env['MARKETING_V1_ADVERTISER_ID'] ?? process.env['DEFAULT_ADVERTISER_ID'] ?? '';
 
-test.describe('Marketing V1 Creative @smoke @regression @marketing', () => {
+test.describe('Marketing V1 Creative @regression @marketing', () => {
   test.beforeAll(async ({ request }) => {
     test.setTimeout(90000); // V1 create-campaign on QA can take ~55s to respond
     const api = new CampaignApiV1(request);
@@ -23,7 +23,7 @@ test.describe('Marketing V1 Creative @smoke @regression @marketing', () => {
   });
 
   test.describe('Happy Path', () => {
-    test('get creative returns 200 @functional', async ({ request }) => {
+    test('get creative returns 200 @functional @smoke', async ({ request }) => {
       if (!campaignId) return;
       const res = await new CreativeApi(request).getV1Creative(DID, campaignId);
       expect([200, 404]).toContain(res.status);

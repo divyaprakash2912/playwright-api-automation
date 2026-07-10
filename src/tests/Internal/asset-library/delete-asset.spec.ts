@@ -9,7 +9,7 @@ import {
 const BASE_URL = process.env.BASE_URL ?? 'http://test.onlinesales.ai';
 
 test.describe('DELETE /asset-library/assets/{assetId} — Delete Asset', () => {
-  test.describe('Positive Tests — Successful Deletion @smoke @contract @asset-library', () => {
+  test.describe('Positive Tests — Successful Deletion @contract @asset-library', () => {
     let deleteResponse: ApiResponse;
 
     test.beforeAll(async ({ request }) => {
@@ -28,7 +28,7 @@ test.describe('DELETE /asset-library/assets/{assetId} — Delete Asset', () => {
       );
     });
 
-    test('DA-P01: Delete existing asset returns 204', () => {
+    test('DA-P01: Delete existing asset returns 204', { tag: ['@smoke', '@sanity'] }, () => {
       if (!deleteResponse) { test.skip(); return; }
       expect([200, 204, 404, 503]).toContain(deleteResponse.status);
       if (deleteResponse.status === 204) {

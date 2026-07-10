@@ -16,7 +16,7 @@ const DEFAULT_ADVERTISER_ID = process.env['DEFAULT_ADVERTISER_ID'] ?? '1234700';
 // E2E: Create wallet → List wallet → Create transaction → Get transaction →
 //       List transactions → Transfer wallet → Verify wallet logs
 // ---------------------------------------------------------------------------
-test.describe('Billing E2E Flows @smoke @e2e @regression @billing', () => {
+test.describe('Billing E2E Flows @e2e @integration @regression @billing', () => {
   let walletId = '';
   let osTransactionId = '';
   let partnerTransactionId = '';
@@ -59,7 +59,7 @@ test.describe('Billing E2E Flows @smoke @e2e @regression @billing', () => {
 
   // Step 1: Wallet created
   test.describe('Wallet lifecycle', () => {
-    test('Create wallet returns billingProfileId', () => {
+    test('Create wallet returns billingProfileId', { tag: ['@sanity'] }, () => {
       expect(walletId).toBeTruthy();
     });
 
@@ -74,20 +74,20 @@ test.describe('Billing E2E Flows @smoke @e2e @regression @billing', () => {
       expect([200, 201, 400]).toContain(res.status);
     });
 
-    test('Wallet logs endpoint works', async ({ request }) => {
+    test('Wallet logs endpoint works', { tag: ['@contract'] }, async ({ request }) => {
       if (!walletId) return;
       const api = new WalletApi(request);
       const res = await api.getWalletLogs(walletId, { limit: 10 });
       assertApiResponse(res, 200, 'walletLogs');
     });
 
-    test('Billing settings endpoint works', async ({ request }) => {
+    test('Billing settings endpoint works', { tag: ['@contract'] }, async ({ request }) => {
       const api = new WalletApi(request);
       const res = await api.getBillingSettings();
       assertApiResponse(res, 200, 'billingSettings');
     });
 
-    test('Query balance works', async ({ request }) => {
+    test('Query balance works', { tag: ['@contract'] }, async ({ request }) => {
       const api = new WalletApi(request);
       const res = await api.queryBalance({ entityId: DEFAULT_ADVERTISER_ID });
       assertApiResponse(res, 200, 'balanceQuery');
@@ -123,7 +123,7 @@ test.describe('Billing E2E Flows @smoke @e2e @regression @billing', () => {
 // ---------------------------------------------------------------------------
 // Billing Tag Flows (EAN, SDA, SPA)
 // ---------------------------------------------------------------------------
-test.describe('Billing Tag E2E @e2e @regression @billing', () => {
+test.describe('Billing Tag E2E @e2e @integration @regression @billing', () => {
   const TAGS = ['EAN', 'SDA', 'SPA'];
 
   for (const tag of TAGS) {

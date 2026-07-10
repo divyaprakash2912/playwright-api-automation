@@ -9,7 +9,7 @@ let campaignId: string | number | undefined;
 let adgroupId: string | number | undefined;
 const DID = process.env['DEFAULT_ADVERTISER_ID'] ?? '';
 
-test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
+test.describe('Marketing V2 Targeting @regression @marketing', () => {
   test.beforeAll(async ({ request }) => {
     const campaignApi = new CampaignApi(request);
     const create = await testCache.call('v2tg:campaign', () => campaignApi.create(buildCampaignPayload()));
@@ -26,14 +26,14 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
     testCache.clear();
   });
 
-  test.describe('Get Targeting @functional', () => {
-    test('returns 200 for existing adgroup', async ({ request }) => {
+  test.describe('Get Targeting', () => {
+    test('returns 200 for existing adgroup', { tag: ['@smoke', '@sanity', '@contract'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).getTargeting(DID, campaignId, adgroupId);
       assertApiResponse(res, 200);
     });
 
-    test('returns 400/404 for non-existent adgroup @regression', async ({ request }) => {
+    test('returns 400/404 for non-existent adgroup', { tag: ['@regression', '@contract'] }, async ({ request }) => {
       if (!campaignId) return;
       const res = await new CreativeApi(request).getTargeting(DID, campaignId, 999999999);
       expect([400, 404]).toContain(res.status);
@@ -41,7 +41,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
   });
 
   test.describe('Set Targeting by Type', () => {
-    test('sets GEO targeting in AUTO mode @functional', async ({ request }) => {
+    test('sets GEO targeting in AUTO mode', { tag: ['@smoke', '@sanity', '@contract'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, adgroupId, {
         targetings: [{ type: 'GEO', mode: 'AUTO' }],
@@ -49,7 +49,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
       assertApiResponse(res, 200);
     });
 
-    test('sets DEVICE targeting in MANUAL mode @functional', async ({ request }) => {
+    test('sets DEVICE targeting in MANUAL mode', { tag: ['@contract'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, adgroupId, {
         targetings: [{ type: 'DEVICE', mode: 'MANUAL', included: [{ value: 'ANDROID' }] }],
@@ -57,7 +57,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
       assertApiResponse(res, 200);
     });
 
-    test('sets category targeting @functional', async ({ request }) => {
+    test('sets category targeting', { tag: ['@contract'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, adgroupId, {
         targetings: [{ type: 'CATEGORY', mode: 'MANUAL', filters: [{ key: 'CATEGORY_L1', operator: 'NONE_OF', values: ['Hair'] }] }],
@@ -65,7 +65,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
       assertApiResponse(res, 200);
     });
 
-    test('sets KEYWORD targeting (query) @functional', async ({ request }) => {
+    test('sets KEYWORD targeting (query)', { tag: ['@contract'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, adgroupId, {
         targetings: [{ type: 'KEYWORD', mode: 'MANUAL', keywords: [{ text: 'running shoes', matchType: 'PHRASE', isNegative: false }] }],
@@ -73,7 +73,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
       assertApiResponse(res, 200);
     });
 
-    test('sets combined targeting (GEO + DEVICE) @functional', async ({ request }) => {
+    test('sets combined targeting (GEO + DEVICE)', { tag: ['@contract'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, adgroupId, {
         targetings: [
@@ -84,7 +84,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
       assertApiResponse(res, 200);
     });
 
-    test('sets empty targeting list (reset) @functional', async ({ request }) => {
+    test('sets empty targeting list (reset)', { tag: ['@contract'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, adgroupId, {
         targetings: [],
@@ -93,8 +93,8 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
     });
   });
 
-  test.describe('Update Targeting @functional', () => {
-    test('updates from GEO to DEVICE targeting', async ({ request }) => {
+  test.describe('Update Targeting', () => {
+    test('updates from GEO to DEVICE targeting', { tag: ['@smoke', '@sanity', '@contract'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).updateTargeting(DID, campaignId, adgroupId, {
         targetings: [{ type: 'DEVICE', mode: 'MANUAL', included: [{ value: 'IOS' }] }],
@@ -104,7 +104,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
   });
 
   test.describe('Set Targeting by Type (Extended)', () => {
-    test('multi-attribute combined targeting @functional', async ({ request }) => {
+    test('multi-attribute combined targeting', { tag: ['@contract'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, adgroupId, {
         targetings: [
@@ -116,7 +116,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
       assertApiResponse(res, 200);
     });
 
-    test('long keyword text value @functional', async ({ request }) => {
+    test('long keyword text value', { tag: ['@contract'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const longText = 'shoe'.repeat(50);
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, adgroupId, {
@@ -125,7 +125,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
       assertApiResponse(res, 200);
     });
 
-    test('keyword with special characters @functional', async ({ request }) => {
+    test('keyword with special characters', { tag: ['@contract'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, adgroupId, {
         targetings: [{ type: 'KEYWORD', mode: 'MANUAL', keywords: [{ text: 'running-shoes & sneakers', matchType: 'PHRASE', isNegative: false }] }],
@@ -135,7 +135,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
   });
 
   test.describe('Validation Errors @regression @marketing', () => {
-    test('rejects invalid targeting type', async ({ request }) => {
+    test('rejects invalid targeting type', { tag: ['@contract'] }, async ({ request }) => {
       // inline: needs a distinct invalid payload
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, adgroupId, {
@@ -144,7 +144,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
       expect([400, 422]).toContain(res.status);
     });
 
-    test('rejects DEVICE targeting with empty included list', async ({ request }) => {
+    test('rejects DEVICE targeting with empty included list', { tag: ['@contract'] }, async ({ request }) => {
       // inline: needs a distinct invalid payload
       if (!campaignId || !adgroupId) return;
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, adgroupId, {
@@ -153,7 +153,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
       expect([400, 422]).toContain(res.status);
     });
 
-    test('rejects non-existent adgroup ID', async ({ request }) => {
+    test('rejects non-existent adgroup ID', { tag: ['@contract'] }, async ({ request }) => {
       if (!campaignId) return;
       const res = await new CreativeApi(request).setTargeting(DID, campaignId, 999999999, {
         targetings: [{ type: 'GEO', mode: 'AUTO' }],
@@ -163,7 +163,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
   });
 
   test.describe('Authorization @security', () => {
-    test('missing token on set returns 401/403', async ({ request }) => {
+    test('missing token on set returns 401/403', { tag: ['@security'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const url = `${process.env['BASE_URL'] ?? ''}/marketing/v2/advertiser/${DID}/sponsored_display/campaigns/${campaignId}/targeting/adgroups/${adgroupId}`;
       const res = await request.post(url, {
@@ -173,7 +173,7 @@ test.describe('Marketing V2 Targeting @smoke @regression @marketing', () => {
       expect([401, 403]).toContain(res.status());
     });
 
-    test('invalid token on get returns 401/403', async ({ request }) => {
+    test('invalid token on get returns 401/403', { tag: ['@security'] }, async ({ request }) => {
       if (!campaignId || !adgroupId) return;
       const url = `${process.env['BASE_URL'] ?? ''}/marketing/v2/advertiser/${DID}/sponsored_display/campaigns/${campaignId}/targeting/adgroups/${adgroupId}`;
       const res = await request.get(url, {

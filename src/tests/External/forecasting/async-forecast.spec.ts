@@ -13,7 +13,7 @@ const cache: {
   advertiserPoll?: ApiResponse;
 } = {};
 
-test.describe('Async Forecasting with Polling @smoke @regression @forecasting', () => {
+test.describe('Async Forecasting with Polling @regression @forecasting', () => {
   test.beforeAll(async ({ request }) => {
     const api = new ForecastingApi(request);
 

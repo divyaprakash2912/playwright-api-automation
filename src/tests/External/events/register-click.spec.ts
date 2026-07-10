@@ -5,7 +5,7 @@ import { buildClickParams, buildOffsiteClickParams } from '@/factories/EventsFac
 
 let clickResponse: any;
 
-test.describe('GET /aclick @smoke @regression @events @click', () => {
+test.describe('GET /aclick @regression @events @click', () => {
   test.beforeAll(async ({ request }) => {
     const api = new EventsApi(request);
     clickResponse = await testCache.call('evt:click-basic', () =>
@@ -16,22 +16,22 @@ test.describe('GET /aclick @smoke @regression @events @click', () => {
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('Contract Validation', () => {
-    test('returns 204 No Content @contract @smoke', () => {
+    test('returns 204 No Content', { tag: ['@contract', '@smoke', '@sanity'] }, () => {
       expect(clickResponse.status).toBe(204);
     });
 
-    test('response body is empty on success @contract', () => {
+    test('response body is empty on success', { tag: ['@contract'] }, () => {
       expect(clickResponse.body === null || JSON.stringify(clickResponse.body) === '{}').toBeTruthy();
     });
 
-    test('no authentication required @auth @contract', () => {
+    test('no authentication required', { tag: ['@contract', '@security'] }, () => {
       expect(clickResponse.status).not.toBe(401);
       expect(clickResponse.status).not.toBe(403);
     });
   });
 
   test.describe('Happy Path - Register Ad Click', () => {
-    test('click with required fields only @functional @smoke', async ({ request }) => {
+    test('click with required fields only @functional', async ({ request }) => {
       const api = new EventsApi(request);
       const res = await api.registerClick({
         client_id: '303',
@@ -75,7 +75,7 @@ test.describe('GET /aclick @smoke @regression @events @click', () => {
   });
 
   test.describe('Happy Path - Offsite Click', () => {
-    test('offsite click with required fields only @functional @smoke', async ({ request }) => {
+    test('offsite click with required fields only', { tag: ['@functional', '@smoke', '@sanity'] }, async ({ request }) => {
       const api = new EventsApi(request);
       const res = await api.registerOffsiteClick({
         atag: 'atag_001', asvt: 'asvt_token_001', seller_id: 'seller_test_001', client_id: '303',

@@ -10,7 +10,7 @@ import {
 } from '@/factories/KamFactory';
 import '@/data/schemas/registry';
 
-test.describe('KAM Reports @smoke @regression @kam', () => {
+test.describe('KAM Reports @regression @kam', () => {
   let api: KamReportApi;
   let reportResponse: ApiResponse;
   let reportClientResponse: ApiResponse;
@@ -79,10 +79,10 @@ test.describe('KAM Reports @smoke @regression @kam', () => {
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('POST /kamService/report/fetch', () => {
-    test('returns 200 and matches kamReport schema', () => {
+    test('returns 200 and matches kamReport schema', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(reportResponse, 200, 'kamReport');
     });
-    test('response body has data array and totalCount', () => {
+    test('response body has data array and totalCount', { tag: ['@contract'] }, () => {
       const body = reportResponse.body as Record<string, unknown>;
       expect(body.totalCount).toBeDefined();
     });
@@ -93,7 +93,7 @@ test.describe('KAM Reports @smoke @regression @kam', () => {
       { name: 'isActive filter', response: reportFilteredResponse },
       { name: 'orderBy asc firstName', response: reportWithOrderBy },
     ]) {
-      test(`returns 200 with ${name}`, () => {
+      test(`returns 200 with ${name}`, { tag: ['@regression'] }, () => {
         expect([200, 400]).toContain(response!.status);
       });
     }
@@ -106,41 +106,41 @@ test.describe('KAM Reports @smoke @regression @kam', () => {
       { label: '90 days', response: reportDateRange90d },
       { label: 'custom 45 days', response: reportDateRangeCustom },
     ]) {
-      test(`returns 200 with ${label} date range`, () => {
+      test(`returns 200 with ${label} date range`, { tag: ['@regression'] }, () => {
         expect([200, 400]).toContain(response!.status);
       });
     }
   });
 
   test.describe('Pagination', () => {
-    test('returns 200 with pagination offset 0 limit 5', () => {
+    test('returns 200 with pagination offset 0 limit 5', { tag: ['@regression'] }, () => {
       expect([200, 400]).toContain(reportPaginationPrev!.status);
     });
-    test('returns 200 with pagination offset 5 limit 5', () => {
+    test('returns 200 with pagination offset 5 limit 5', { tag: ['@regression'] }, () => {
       expect([200, 400]).toContain(reportPaginationNext!.status);
     });
   });
 
   test.describe('POST /kamService/report/fetch/client', () => {
-    test('returns 200 and matches kamReportClient schema', () => {
+    test('returns 200 and matches kamReportClient schema', { tag: ['@smoke', '@contract'] }, () => {
       assertApiResponse(reportClientResponse, 200, 'kamReportClient');
     });
-    test('response body has data array', () => {
+    test('response body has data array', { tag: ['@contract'] }, () => {
       expect(reportClientResponse.body).toBeDefined();
     });
-    test('returns 200 with status filter applied', () => {
+    test('returns 200 with status filter applied', { tag: ['@regression'] }, () => {
       expect([200, 400]).toContain(clientFilteredResponse!.status);
     });
   });
 
   test.describe('POST /kamService/report/fetch/user', () => {
-    test('returns 200 and matches kamReportUser schema', () => {
+    test('returns 200 and matches kamReportUser schema', { tag: ['@smoke', '@contract'] }, () => {
       assertApiResponse(reportUserResponse, 200, 'kamReportUser');
     });
-    test('response body has data array', () => {
+    test('response body has data array', { tag: ['@contract'] }, () => {
       expect(reportUserResponse.body).toBeDefined();
     });
-    test('returns 200 with role filter applied', () => {
+    test('returns 200 with role filter applied', { tag: ['@regression'] }, () => {
       expect([200, 400]).toContain(userFilteredResponse!.status);
     });
   });
@@ -158,7 +158,7 @@ test.describe('KAM Reports @smoke @regression @kam', () => {
       { name: 'null attributes', payload: buildKamReportPayload({ attributes: null as any }) },
       { name: 'string limit', payload: buildKamReportPayload({ limit: 'ten' as any }) },
     ]) {
-      test(`returns 4xx with ${name}`, async () => {
+      test(`returns 4xx with ${name}`, { tag: ['@regression', '@contract'] }, async () => {
         const res = await api.getReport(payload);
         expect(res.status).toBeGreaterThanOrEqual(400);
         expect(res.status).toBeLessThan(500);
@@ -169,7 +169,7 @@ test.describe('KAM Reports @smoke @regression @kam', () => {
       { name: 'empty payload client', payload: {} },
       { name: 'missing agencyId client', payload: { reportType: 'CLIENT' } },
     ]) {
-      test(`returns 4xx with ${name}`, async () => {
+      test(`returns 4xx with ${name}`, { tag: ['@regression', '@contract'] }, async () => {
         const res = await api.getReportClient(payload);
         expect(res.status).toBeGreaterThanOrEqual(400);
         expect(res.status).toBeLessThan(500);
@@ -180,7 +180,7 @@ test.describe('KAM Reports @smoke @regression @kam', () => {
       { name: 'empty payload user', payload: {} },
       { name: 'missing agencyId user', payload: { reportType: 'USER' } },
     ]) {
-      test(`returns 4xx with ${name}`, async () => {
+      test(`returns 4xx with ${name}`, { tag: ['@regression', '@contract'] }, async () => {
         const res = await api.getReportUser(payload);
         expect(res.status).toBeGreaterThanOrEqual(400);
         expect(res.status).toBeLessThan(500);

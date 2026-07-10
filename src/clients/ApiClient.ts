@@ -36,12 +36,14 @@ function jitteredBackoff(attempt: number): number {
   return base + jitter;
 }
 
+// Global throttle — shared across all ApiClient instances and workers
+// so the effective request rate stays within limits regardless of parallelism.
+const globalThrottle = { lastRequestTime: 0 };
+
 export class ApiClient {
   protected readonly request: APIRequestContext;
   protected readonly baseUrl: string;
   protected defaultHeaders: Record<string, string>;
-
-  private lastRequestTime = 0;
 
   constructor(
     request: APIRequestContext,
@@ -55,12 +57,12 @@ export class ApiClient {
 
   private async throttle(): Promise<void> {
     const now = Date.now();
-    const elapsed = now - this.lastRequestTime;
+    const elapsed = now - globalThrottle.lastRequestTime;
     const wait = MIN_INTERVAL_MS - elapsed;
     if (wait > 0) {
       await sleep(wait);
     }
-    this.lastRequestTime = Date.now();
+    globalThrottle.lastRequestTime = Date.now();
   }
 
   private mergeHeaders(perCallHeaders?: Record<string, string>): Record<string, string> {

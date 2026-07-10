@@ -21,14 +21,8 @@ export function creativeAuthHeaders(
   ubid?: string,
   overrides: Record<string, string> = {},
 ): Record<string, string> {
-  const uaToken = token
-    ?? process.env['UA_TOKEN']
-    ?? process.env['USER_TAGGING_UA_TOKEN']
-    ?? '3a0a3d0872605fcdf315a4845947d272';
-  const ubidValue = ubid
-    ?? process.env['UBID']
-    ?? process.env['USER_TAGGING_UBID']
-    ?? 'unique12345';
+  const uaToken = token ?? process.env['X_UA_TOKEN'] ?? '3a0a3d0872605fcdf315a4845947d272';
+  const ubidValue = ubid ?? process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? 'unique12345';
   return {
     'Accept':      'application/json',
     'x-ua-token':  uaToken,

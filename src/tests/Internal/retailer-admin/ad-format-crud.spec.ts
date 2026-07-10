@@ -5,7 +5,7 @@ import { RetailerAdminApi } from '@/api/retailer-admin/RetailerAdminApi';
 import { buildCreateAdFormatPayload, buildUpdateAdFormatPayload } from '@/factories/RetailerAdminFactory';
 import { createRetailerAdminHeaders } from '@/constants/headers';
 
-test.describe('Ad Format — Full CRUD @smoke @regression @retailer-admin', () => {
+test.describe('Ad Format — Full CRUD @regression @retailer-admin', () => {
   let api: RetailerAdminApi;
   let adFormatId: number;
 
@@ -173,7 +173,7 @@ test.describe('Ad Format — Full CRUD @smoke @regression @retailer-admin', () =
   // CREATE — Happy Path (INV-CAF-001 to 012)
   // ===========================================================================
   test.describe('Create — Happy Path', () => {
-    test('INV-CAF-001: IMAGE_AD format @smoke @contract', () => { expect([200, 201]).toContain(resImageAd.status); });
+    test('INV-CAF-001: IMAGE_AD format @smoke @sanity @contract', () => { expect([200, 201]).toContain(resImageAd.status); });
     test('INV-CAF-002: VIDEO_AD format @regression', () => { expect([200, 201]).toContain(resVideoAd.status); });
     test('INV-CAF-003: PRODUCT_DISPLAY_AD format @regression', () => { expect([200, 201]).toContain(resProductDisplayAd.status); });
     test('INV-CAF-004: CAROUSEL_AD format @regression', () => { expect([200, 201]).toContain(resCarouselAd.status); });

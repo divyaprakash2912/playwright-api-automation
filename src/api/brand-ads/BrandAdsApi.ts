@@ -2,15 +2,17 @@ import { APIRequestContext } from '@playwright/test';
 import { ApiClient, ApiResponse } from '@/clients/ApiClient';
 import { Config } from '@/config/config';
 import { BRAND_ADS_ENDPOINTS, buildUrl } from '@/constants/endpoints';
+import { createBrandAdsHeaders } from '@/constants/headers';
 import Logger from '@/helpers/Logger';
 
 const API_PATH = '/brandAdsUIService';
 
+const BRAND_ADS_UBID = process.env['BRAND_ADS_UBID'] ?? process.env['X_UBID'] ?? process.env['UBID'] ?? '';
+
 function brandAdsHeaders(): Record<string, string> {
   return {
-    'Content-Type': 'application/json',
-    'x-token': process.env['BRAND_ADS_TOKEN'] ?? '',
-    'x-ubid': process.env['BRAND_ADS_UBID'] ?? process.env['X_UBID'] ?? process.env['UBID'] ?? '',
+    ...createBrandAdsHeaders(),
+    'x-ubid': BRAND_ADS_UBID,
   };
 }
 

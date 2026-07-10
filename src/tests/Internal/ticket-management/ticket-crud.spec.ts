@@ -10,7 +10,7 @@ import {
 
 const BASE_URL = process.env.BASE_URL ?? 'http://test.onlinesales.ai';
 
-test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', () => {
+test.describe('Ticket Management — Contact CRUD @ticket-management', () => {
   let api: TicketManagementApi;
   let createResponse: ApiResponse;
   const createdIds: string[] = [];
@@ -32,15 +32,15 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
     testCache.clear();
   });
 
-  test.describe('Create Contact — Happy Path @smoke @contract', () => {
-    test('TC_001: Create returns 200', () => {
+  test.describe('Create Contact — Happy Path', () => {
+    test('TC_001: Create returns 200', { tag: ['@smoke', '@sanity'] }, () => {
       assertApiResponse(createResponse, 200);
       expect(createResponse.body).toBeDefined();
     });
-    test('TC_005: Response matches contact schema @contract', () => {
+    test('TC_005: Response matches contact schema', { tag: ['@contract'] }, () => {
       assertApiResponse(createResponse, 200, 'contactResponse');
     });
-    test('isFetchContactDetails=true returns detailed metadata', async ({ request }) => {
+    test('isFetchContactDetails=true returns detailed metadata', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload({
         isFetchContactDetails: true,
@@ -49,7 +49,7 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
       assertApiResponse(res, 200);
       expect(res.body.contactList[0]?.metadata?.layoutDetails).toBeDefined();
     });
-    test('isFetchContactDetails=false accepted', async ({ request }) => {
+    test('isFetchContactDetails=false accepted', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload({
         isFetchContactDetails: false,
@@ -57,17 +57,17 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
       }));
       expect([200, 400]).toContain(res.status);
     });
-    test('TC_002: Response has agencyId and contactList', () => {
+    test('TC_002: Response has agencyId and contactList', { tag: ['@contract'] }, () => {
       expect(createResponse.body.agencyId).toBeDefined();
       expect(Array.isArray(createResponse.body.contactList)).toBe(true);
     });
-    test('TC_003: Agency ID matches request', () => {
+    test('TC_003: Agency ID matches request', { tag: ['@contract'] }, () => {
       expect(createResponse.body.agencyId).toBe(303);
     });
-    test('TC_004: Contact list has items', () => {
+    test('TC_004: Contact list has items', { tag: ['@contract'] }, () => {
       expect(createResponse.body.contactList.length).toBeGreaterThan(0);
     });
-    test('TC_006: Minimal fields contact created', async ({ request }) => {
+    test('TC_006: Minimal fields contact created', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload({
         contactList: [{ email: `minimal.${Date.now()}@test.com`, metadata: { firstName: 'Test' } }],
@@ -76,19 +76,19 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
       expect(res.body.contactList[0].email).toBeDefined();
       expect(res.body.contactList[0].contactId).toBeDefined();
     });
-    test('TC_008: Multiple contacts created', async ({ request }) => {
+    test('TC_008: Multiple contacts created', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildMultipleContactsPayload(3));
       assertApiResponse(res, 200);
       expect(res.body.contactList).toHaveLength(3);
     });
-    test('TC_009: Contact has generated contactId', () => {
+    test('TC_009: Contact has generated contactId', { tag: ['@contract'] }, () => {
       const contact = createResponse.body.contactList[0];
       expect(contact.contactId).toBeDefined();
       expect(typeof contact.contactId).toBe('string');
       expect(contact.contactId.length).toBeGreaterThan(0);
     });
-    test('Create with email variations', async ({ request }) => {
+    test('Create with email variations', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       for (const email of [`test.${Date.now()}@test.com`, `user+tag.${Date.now()}@test.co.uk`, `a.b@test.io`]) {
         const res = await api.createContact(buildContactPayload({
@@ -97,7 +97,7 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
         expect([200, 400]).toContain(res.status);
       }
     });
-    test('Create with full contact fields', async ({ request }) => {
+    test('Create with full contact fields', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload({
         contactList: [buildContact({
@@ -108,7 +108,7 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
       assertApiResponse(res, 200);
       expect(res.body.contactList[0].contactId).toBeDefined();
     });
-    test('TC_007: Complete metadata in response', async ({ request }) => {
+    test('TC_007: Complete metadata in response', { tag: ['@contract'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload());
       assertApiResponse(res, 200);
@@ -118,7 +118,7 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
       expect(meta.createdTime).toBeDefined();
       expect(meta.modifiedTime).toBeDefined();
     });
-    test('TC_010: Response timestamps are ISO8601', async ({ request }) => {
+    test('TC_010: Response timestamps are ISO8601', { tag: ['@contract'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload());
       assertApiResponse(res, 200);
@@ -126,7 +126,7 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
       if (meta?.createdTime) expect(meta.createdTime).toMatch(/\d{4}-\d{2}-\d{2}T/);
       if (meta?.modifiedTime) expect(meta.modifiedTime).toMatch(/\d{4}-\d{2}-\d{2}T/);
     });
-    test('TC_011: Metadata has layoutDetails', async ({ request }) => {
+    test('TC_011: Metadata has layoutDetails', { tag: ['@contract'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload());
       assertApiResponse(res, 200);
@@ -136,7 +136,7 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
         expect(meta.layoutDetails.layoutName).toBeDefined();
       }
     });
-    test('TC_012: Customer happiness metrics included', async ({ request }) => {
+    test('TC_012: Customer happiness metrics included', { tag: ['@contract'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload());
       assertApiResponse(res, 200);
@@ -147,14 +147,14 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
         expect(meta.customerHappiness.goodPercentage).toBeDefined();
       }
     });
-    test('TC_013: WebUrl returned in response', async ({ request }) => {
+    test('TC_013: WebUrl returned in response', { tag: ['@contract'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload());
       assertApiResponse(res, 200);
       const meta = res.body.contactList[0]?.metadata;
       if (meta?.webUrl) expect(meta.webUrl).toMatch(/^https?:\/\//);
     });
-    test('TC_023: Duplicate email in single request', async ({ request }) => {
+    test('TC_023: Duplicate email in single request', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const email = `dup.${Date.now()}@test.com`;
       const res = await api.createContact(buildContactPayload({
@@ -166,7 +166,7 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
       assertApiResponse(res, 200);
       expect(res.body.contactList).toHaveLength(2);
     });
-    test('TC_049: All metadata fields populated via API', async ({ request }) => {
+    test('TC_049: All metadata fields populated via API', { tag: ['@contract'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload());
       assertApiResponse(res, 200);
@@ -177,42 +177,42 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
       expect(meta?.mobile).toBeDefined();
       expect(meta?.city).toBeDefined();
     });
-    test('TC_050: firstName + lastName only', async ({ request }) => {
+    test('TC_050: firstName + lastName only', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload({
         contactList: [{ email: `fnln.${Date.now()}@test.com`, metadata: { firstName: 'John', lastName: 'Doe' } }],
       }));
       assertApiResponse(res, 200);
     });
-    test('TC_053: SQL injection attempt returns 200 @security', async ({ request }) => {
+    test('TC_053: SQL injection attempt returns 200', { tag: ['@security'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload({
         contactList: [{ email: `sqli.${Date.now()}@test.com`, metadata: { firstName: "'; DROP TABLE contacts; --" } }],
       }));
       expect([200, 400]).toContain(res.status);
     });
-    test('TC_054: XSS attempt returns 200 @security', async ({ request }) => {
+    test('TC_054: XSS attempt returns 200', { tag: ['@security'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload({
         contactList: [{ email: `xss.${Date.now()}@test.com`, metadata: { description: '<script>alert("xss")</script>' } }],
       }));
       expect([200, 400]).toContain(res.status);
     });
-    test('TC_055: Custom metadata fields accepted', async ({ request }) => {
+    test('TC_055: Custom metadata fields accepted', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload({
         contactList: [{ email: `custom.${Date.now()}@test.com`, metadata: { firstName: 'Test', customField1: 'value1', customField2: 'value2' } }],
       }));
       assertApiResponse(res, 200);
     });
-    test('TC_056: Null metadata fields accepted', async ({ request }) => {
+    test('TC_056: Null metadata fields accepted', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload({
         contactList: [{ email: `nullmeta.${Date.now()}@test.com`, metadata: { firstName: 'Test', lastName: null as any, phone: null as any } }],
       }));
       expect([200, 400]).toContain(res.status);
     });
-    test('TC_062: Empty secondaryEmail accepted', async ({ request }) => {
+    test('TC_062: Empty secondaryEmail accepted', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.createContact(buildContactPayload({
         contactList: [{ email: `se.${Date.now()}@test.com`, metadata: { firstName: 'Test', secondaryEmail: '' } }],
@@ -301,7 +301,7 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
       const res = await request.post(url, {
         headers: {
           'Content-Type': 'application/json',
-          'x-ua-token': process.env['UA_TOKEN'] ?? process.env['USER_TAGGING_UA_TOKEN'] ?? '',
+          'x-ua-token': process.env['X_UA_TOKEN'] ?? '',
           'x-ubid': process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? 'unique12345',
         },
         data: '{ this is not valid json',
@@ -310,34 +310,34 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
     });
   });
 
-  test.describe('List Contacts @smoke', () => {
-    test('TC_List_01: List returns 200', async ({ request }) => {
+  test.describe('List Contacts', () => {
+    test('TC_List_01: List returns 200', { tag: ['@smoke', '@sanity'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.getContacts();
       expect([200, 404, 503]).toContain(res.status);
     });
-    test('List with pagination params', async ({ request }) => {
+    test('List with pagination params', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.getContacts({ limit: 5, offset: 0 } as any);
       expect([200, 400, 404]).toContain(res.status);
     });
-    test('List with negative limit returns 4xx', async ({ request }) => {
+    test('List with negative limit returns 4xx', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.getContacts({ limit: -1 } as any);
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
-    test('List with string limit returns 4xx', async ({ request }) => {
+    test('List with string limit returns 4xx', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.getContacts({ limit: 'abc' } as any);
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
-    test('List response matches contact schema @contract', async ({ request }) => {
+    test('List response matches contact schema', { tag: ['@contract'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.getContacts();
       if (res.status !== 200) return;
       assertApiResponse(res, 200, 'contactResponse');
     });
-    test('List filtered by email returns the created contact', async ({ request }) => {
+    test('List filtered by email returns the created contact', { tag: ['@contract'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const email = createResponse.body.contactList[0]?.email;
       const res = await api.getContacts({ email } as any);
@@ -347,7 +347,7 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
         expect(contacts.some((c: any) => c.email === email)).toBe(true);
       }
     });
-    test('List filtered by agencyId returns only matching agency', async ({ request }) => {
+    test('List filtered by agencyId returns only matching agency', { tag: ['@contract'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.getContacts({ agencyId: 303 } as any);
       expect([200, 404]).toContain(res.status);
@@ -355,7 +355,7 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
         expect(res.body.agencyId).toBe(303);
       }
     });
-    test('List filtered by non-existent email returns empty result', async ({ request }) => {
+    test('List filtered by non-existent email returns empty result', { tag: ['@contract'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.getContacts({ email: `nonexistent.${Date.now()}@test.com` } as any);
       expect([200, 404]).toContain(res.status);
@@ -366,20 +366,20 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
     });
   });
 
-  test.describe('Update Contact @smoke', () => {
-    test('TC_Update_01: Update returns 200', async ({ request }) => {
+  test.describe('Update Contact', () => {
+    test('TC_Update_01: Update returns 200', { tag: ['@smoke', '@sanity'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.updateContact(buildContactPayload());
       expect([200, 404, 503]).toContain(res.status);
     });
-    test('Update with minimal payload', async ({ request }) => {
+    test('Update with minimal payload', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.updateContact(buildContactPayload({
         contactList: [{ email: 'update.minimal.' + Date.now() + '@test.com', metadata: { firstName: 'Update' } }],
       }));
       expect([200, 400, 404]).toContain(res.status);
     });
-    test('Update non-existent returns 4xx', async ({ request }) => {
+    test('Update non-existent returns 4xx', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.updateContact(buildContactPayload({
         agencyId: 999999,
@@ -387,23 +387,23 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
       }));
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
-    test('Update with empty payload returns 4xx', async ({ request }) => {
+    test('Update with empty payload returns 4xx', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.updateContact({} as any);
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
-    test('Update with extra contacts', async ({ request }) => {
+    test('Update with extra contacts', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.updateContact(buildMultipleContactsPayload(5));
       expect([200, 400, 404]).toContain(res.status);
     });
-    test('Update response matches contact schema @contract', async ({ request }) => {
+    test('Update response matches contact schema', { tag: ['@contract'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.updateContact(buildContactPayload());
       if (res.status !== 200) return;
       assertApiResponse(res, 200, 'contactResponse');
     });
-    test('Update persists the changed field', async ({ request }) => {
+    test('Update persists the changed field', { tag: ['@integration'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const email = `update.integrity.${Date.now()}@test.com`;
       const createRes = await api.createContact(buildContactPayload({
@@ -425,8 +425,8 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
     });
   });
 
-  test.describe('Delete Contact @smoke', () => {
-    test('TC_Delete_01: Delete returns 200 or 204', async ({ request }) => {
+  test.describe('Delete Contact', () => {
+    test('TC_Delete_01: Delete returns 200 or 204', { tag: ['@smoke', '@sanity', '@integration'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const createRes = await api.createContact(buildContactPayload());
       if (createRes.status === 200 && createRes.body?.contactList?.[0]?.contactId) {
@@ -435,17 +435,17 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
         expect([200, 204, 404, 503]).toContain(delRes.status);
       }
     });
-    test('Delete non-existent returns 4xx', async ({ request }) => {
+    test('Delete non-existent returns 4xx', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.deleteContact('000000000000000000000000');
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
-    test('Delete with empty id returns 4xx', async ({ request }) => {
+    test('Delete with empty id returns 4xx', { tag: ['@regression'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const res = await api.deleteContact('');
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
-    test('Delete then re-create with same email', async ({ request }) => {
+    test('Delete then re-create with same email', { tag: ['@integration'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const email = 'recreate.' + Date.now() + '@test.com';
       const createRes = await api.createContact(buildContactPayload({
@@ -460,7 +460,7 @@ test.describe('Ticket Management — Contact CRUD @smoke @ticket-management', ()
         expect([200, 400]).toContain(recreateRes.status);
       }
     });
-    test('Deleted contact no longer appears in list', async ({ request }) => {
+    test('Deleted contact no longer appears in list', { tag: ['@integration'] }, async ({ request }) => {
       const api = new TicketManagementApi(request);
       const email = `delete.integrity.${Date.now()}@test.com`;
       const createRes = await api.createContact(buildContactPayload({

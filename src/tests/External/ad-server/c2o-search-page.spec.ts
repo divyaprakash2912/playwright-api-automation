@@ -46,8 +46,8 @@ test.beforeAll(async ({ request }) => {
 
 test.afterAll(() => { testCache.clear(); });
 
-test.describe('Happy Path @ad-server @smoke @regression', () => {
-  test('returns 200 with ads, banners and products arrays @smoke', () => {
+test.describe('Happy Path @ad-server @regression', () => {
+  test('returns 200 with ads, banners and products arrays @smoke @sanity', () => {
     assertApiResponse(standard, 200, 'adServerResponse');
     expect(standard.body).toHaveProperty('ads');
     expect(standard.body).toHaveProperty('banners');

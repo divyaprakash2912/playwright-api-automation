@@ -47,7 +47,7 @@ test.beforeAll(async ({ request }) => {
 
 test.afterAll(() => { testCache.clear(); });
 
-test.describe('Happy Path @ad-server @smoke @regression', () => {
+test.describe('Happy Path @ad-server @regression', () => {
   test('returns 200 with products array for TPA page type @smoke', () => {
     assertApiResponse(standard, 200, 'adServerResponse');
     expect(standard.body).toHaveProperty('products');
@@ -100,7 +100,7 @@ test.describe('Negative @ad-server @regression', () => {
   });
 });
 
-test.describe('Authorization @ad-server @regression', () => {
+test.describe('Authorization @ad-server @regression @security', () => {
   test('missing x-token returns non-200 or empty products', () => {
     const isUnauthorized = [401, 403].includes(missingXtoken.status);
     const isEmpty        = Array.isArray(missingXtoken.body?.products) && missingXtoken.body.products.length === 0;

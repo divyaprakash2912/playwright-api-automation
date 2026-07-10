@@ -5,7 +5,7 @@ import { RetailerAdminApi } from '@/api/retailer-admin/RetailerAdminApi';
 import { buildCreatePageTypePayload } from '@/factories/RetailerAdminFactory';
 import { createRetailerAdminHeaders } from '@/constants/headers';
 
-test.describe('Page Type — Full CRUD @smoke @regression @retailer-admin', () => {
+test.describe('Page Type — Full CRUD @regression @retailer-admin', () => {
   let api: RetailerAdminApi;
 
   // CREATE
@@ -95,7 +95,7 @@ test.describe('Page Type — Full CRUD @smoke @regression @retailer-admin', () =
   // CREATE — Happy Path (INV-PT-001 to 007)
   // ===========================================================================
   test.describe('Create — Happy Path', () => {
-    test('INV-PT-001: All fields present @smoke @contract', () => { assertApiResponse(resDefault, resDefault.status); expect([200, 201]).toContain(resDefault.status); });
+    test('INV-PT-001: All fields present @smoke @sanity @contract', () => { assertApiResponse(resDefault, resDefault.status); expect([200, 201]).toContain(resDefault.status); });
     test('INV-PT-002: keyword_targeting disabled', () => { expect([200, 201]).toContain(resKeywordDisabled.status); });
     test('INV-PT-003: custom_targeting disabled', () => { expect([200, 201]).toContain(resCustomDisabled.status); });
     test('INV-PT-004: allowed_merchandise items', () => { expect([200, 201]).toContain(resAllowedMerchandise.status); });

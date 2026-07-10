@@ -22,7 +22,7 @@ const cache: {
   audienceId2?: string;
 } = {};
 
-test.describe('Engage Audience API @smoke @regression @internal @engage', () => {
+test.describe('Engage Audience API @regression @internal @engage', () => {
   let api: EngageAudienceApi;
   let campaignApi: EngageCampaignApi;
   let baseUrl: string;
@@ -120,7 +120,7 @@ test.describe('Engage Audience API @smoke @regression @internal @engage', () => 
   });
 
   test.describe('POST /engageService/audience — Create Audience', () => {
-    test('should create audience with valid payload @smoke @contract', () => {
+    test('should create audience with valid payload @smoke @sanity @contract', () => {
       assertApiResponse(cache.createResponse!, 200, 'engageAudience');
       const result = (cache.createResponse!.body as Record<string, unknown>)?.['result'] as Record<string, unknown> ?? cache.createResponse!.body;
       expect(result).toHaveProperty('audienceId');

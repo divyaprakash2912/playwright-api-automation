@@ -3,16 +3,17 @@ import { ApiClient, ApiResponse } from '@/clients/ApiClient';
 import { Config } from '@/config/config';
 import { BILLING_ENDPOINTS, buildUrl } from '@/constants/endpoints';
 import type { CreateTransactionPayload } from '@/models/Billing';
+import { COMMON_HEADERS } from '@/constants/headers';
 import Logger from '@/helpers/Logger';
 
+const X_TOKEN = process.env['X_TOKEN'] ?? '';
+const RETAILER_ID = process.env['DEFAULT_RETAILER_ID'] ?? '303';
+
 function billingHeaders(): Record<string, string> {
-  const token = process.env['BILLING_TOKEN'] ?? process.env['BEARER_TOKEN'] ?? '';
-  const retailerId = process.env['DEFAULT_RETAILER_ID'] ?? '303';
   return {
-    'x-token': token,
-    'x-retailer-id': retailerId,
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
+    ...COMMON_HEADERS,
+    'x-token': X_TOKEN,
+    'x-retailer-id': RETAILER_ID,
   };
 }
 

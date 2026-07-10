@@ -116,35 +116,35 @@ test.describe('Campaign Auth @security @marketing', () => {
 
   test.afterAll(() => { testCache.clear(); });
 
-  test('create: missing x-token returns 401/403', () => {
+  test('create: missing x-token returns 401/403', { tag: ['@security'] }, () => {
     assertAuthError(cache.campaignCreateMissingToken!);
   });
 
-  test('create: invalid x-token returns 401/403', () => {
+  test('create: invalid x-token returns 401/403', { tag: ['@security'] }, () => {
     assertAuthError(cache.campaignCreateInvalidToken!);
   });
 
-  test('AdGroup create: missing x-token returns 401/403', () => {
+  test('AdGroup create: missing x-token returns 401/403', { tag: ['@security'] }, () => {
     assertAuthError(cache.adGroupCreateMissingToken!);
   });
 
-  test('AdGroup create: invalid x-token returns 401/403', () => {
+  test('AdGroup create: invalid x-token returns 401/403', { tag: ['@security'] }, () => {
     assertAuthError(cache.adGroupCreateInvalidToken!);
   });
 
-  test('Audience segment create: missing x-token returns 401/403', () => {
+  test('Audience segment create: missing x-token returns 401/403', { tag: ['@security'] }, () => {
     assertAuthError(cache.audienceSegmentCreateMissingToken!);
   });
 
-  test('Audience segment create: invalid x-token returns 401/403', () => {
+  test('Audience segment create: invalid x-token returns 401/403', { tag: ['@security'] }, () => {
     assertAuthError(cache.audienceSegmentCreateInvalidToken!);
   });
 
-  test('UserTags registerTag: missing x-ua-token returns 401/403', () => {
+  test('UserTags registerTag: missing x-ua-token returns 401/403', { tag: ['@security'] }, () => {
     assertAuthError(cache.userTagsRegisterMissingToken!);
   });
 
-  test('UserTags registerTag: invalid x-ua-token returns 401/403', () => {
+  test('UserTags registerTag: invalid x-ua-token returns 401/403', { tag: ['@security'] }, () => {
     assertAuthError(cache.userTagsRegisterInvalidToken!);
   });
 });

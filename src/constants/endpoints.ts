@@ -122,6 +122,59 @@ export const MARKETING_ENDPOINTS = {
 } as const;
 
 // ---------------------------------------------------------------------------
+// BSDA (Brand Sponsored Display Ads) Endpoints — Mobile Automation
+// Base URL: https://demo-ba.o-s.io/v2/bsda
+// ---------------------------------------------------------------------------
+
+export const BSDA_ENDPOINTS = {
+  // Campaigns
+  CREATE_CAMPAIGN:
+    '/{advertiser_id}/sponsored_display/campaigns',
+  GET_CAMPAIGN:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}',
+  UPDATE_CAMPAIGN:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}',
+  DELETE_CAMPAIGN:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/delete',
+  PUBLISH_CAMPAIGN:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/publish',
+  UNPUBLISH_CAMPAIGN:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/unpublish',
+  LIST_CAMPAIGNS_REPORT:
+    '/{advertiser_id}/sponsored_display/campaigns/report',
+
+  // AdGroups
+  CREATE_ADGROUP:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/adgroups',
+  GET_ADGROUP:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/adgroups/{adgroup_id}',
+  UPDATE_ADGROUP:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/adgroups/{adgroup_id}',
+  DELETE_ADGROUP:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/adgroups/{adgroup_id}/delete',
+  PUBLISH_ADGROUP:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/adgroups/{adgroup_id}/publish',
+  UNPUBLISH_ADGROUP:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/adgroups/{adgroup_id}/unpublish',
+  LIST_ADGROUPS_REPORT:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/adgroups/report',
+
+  // Ad Creative
+  CREATE_CREATIVE:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/adgroups/{adgroup_id}/ad_creative',
+  GET_CREATIVE:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/adgroups/{adgroup_id}/ad_creative',
+  UPDATE_CREATIVE_STATUS:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/adgroups/{adgroup_id}/ad_creative',
+
+  // Targeting
+  GET_TARGETING:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/targeting/adgroups/{adgroup_id}',
+  SET_TARGETING:
+    '/{advertiser_id}/sponsored_display/campaigns/{campaign_id}/targeting/adgroups/{adgroup_id}',
+} as const;
+
+// ---------------------------------------------------------------------------
 // Audience Endpoints
 // ---------------------------------------------------------------------------
 
@@ -227,6 +280,29 @@ export const EVENTS_ENDPOINTS = {
   PURCHASE:          '/events?event_name=funnel_salecomplete',
   VIDEO_ACTION:      '/events?event_name=funnel_video_action',
   VIDEO_PROGRESS:    '/events?event_name=funnel_video_progress',
+} as const;
+
+// ---------------------------------------------------------------------------
+// TrackM Events Endpoints (Mobile Automation)
+// ---------------------------------------------------------------------------
+
+export const TRACKM_ENDPOINTS = {
+  REGISTER_CLICK:          '/aclick',
+  REGISTER_CLICK_REDIRECT: '/click',
+  REGISTER_IMPRESSION:     '/events?event_name=funnel_impression',
+  VIEW_PRODUCT:            '/events?event_name=viewproduct',
+  ADD_TO_CART:             '/events?event_name=funnel_add2cart',
+  PURCHASE:                '/events?event_name=funnel_salecomplete',
+  VIDEO_ACTION:            '/events?event_name=funnel_video_action',
+  VIDEO_PROGRESS:          '/events?event_name=funnel_video_progress',
+  LEAD_EVENT:              '/lead',
+  SITE_EVENT:              '/site',
+  BATCH_EVENTS:            '/events/batch',
+  CAPI_TRACK:              '/v1/track',
+  APPSFLYER:               '/appsflyer',
+  C2O_ORDERS:              '/c2o/orders',
+  OPTOUT:                  '/optout',
+  AUDIENCE_TSEGMENT:       '/audience/tsegment',
 } as const;
 
 // ---------------------------------------------------------------------------

@@ -7,7 +7,7 @@ import {
   buildSaveCreativesPayload, buildTargetingDeviceQuery, buildGeoLocationQuery,
 } from '@/factories/BrandAdsFactory';
 
-test.describe('Brand Ads Management @smoke @regression @brand-ads', () => {
+test.describe('Brand Ads Management @regression @brand-ads', () => {
   let api: BrandAdsApi;
   let campaignId: string | number | undefined;
   let templateId: string | number | undefined;
@@ -75,8 +75,8 @@ test.describe('Brand Ads Management @smoke @regression @brand-ads', () => {
   });
 
   test.describe('Create Campaign', () => {
-    test('returns 200', () => { expect(campaignCreate?.status).toBe(200); });
-    test('creates with full payload variants', async () => {
+    test('returns 200', { tag: ['@smoke', '@sanity'] }, () => { expect(campaignCreate?.status).toBe(200); });
+    test('creates with full payload variants', { tag: ['@integration'] }, async () => {
       for (const budgetType of ['DAILY', 'MONTHLY', 'TOTAL']) {
         const res = await api.createCampaign(buildBrandAdsCampaignPayload({ budgetType }));
         expect([200, 400]).toContain(res.status);
@@ -89,7 +89,7 @@ test.describe('Brand Ads Management @smoke @regression @brand-ads', () => {
   });
 
   test.describe('Fetch Campaigns', () => {
-    test('returns 200', () => { expect(campaignFetch?.status).toBe(200); });
+    test('returns 200', { tag: ['@sanity'] }, () => { expect(campaignFetch?.status).toBe(200); });
     test('fetches with different limits', async () => {
       const r1 = await api.fetchCampaigns(buildFetchQuery({ limit: 5 }));
       const r2 = await api.fetchCampaigns(buildFetchQuery({ limit: 20 }));

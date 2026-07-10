@@ -8,7 +8,7 @@ import {
   buildUpdateAdGroupPayload,
 } from '@/factories/MarketingFactory';
 
-test.describe('POST /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{campaignId}/adgroups @smoke @regression @contract @marketing', () => {
+test.describe('POST /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{campaignId}/adgroups @regression @marketing', () => {
   const DEFAULT_ADVERTISER_ID = process.env['DEFAULT_ADVERTISER_ID'] ?? '';
   const DEFAULT_RETAILER_ID   = process.env['DEFAULT_RETAILER_ID'] ?? '';
 
@@ -93,41 +93,41 @@ test.describe('POST /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{c
   });
 
   test.describe('Happy Path', () => {
-    test('create returns 200', () => {
+    test('create returns 200', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(cache.adGroupCreate!, 200);
     });
 
-    test('create validates marketingAdgroup schema', () => {
+    test('create validates marketingAdgroup schema', { tag: ['@contract'] }, () => {
       assertApiResponse(cache.adGroupCreate!, 200, 'marketingAdgroup');
     });
 
-    test('get returns 200', () => {
+    test('get returns 200', { tag: ['@contract'] }, () => {
       assertApiResponse(cache.adGroupGet!, 200);
     });
 
-    test('list returns 200', () => {
+    test('list returns 200', { tag: ['@contract'] }, () => {
       assertApiResponse(cache.adGroupList!, 200);
     });
 
-    test('update returns 200', () => {
+    test('update returns 200', { tag: ['@contract'] }, () => {
       assertApiResponse(cache.adGroupUpdate!, 200);
     });
 
-    test('create with daily budget capping @functional', async ({ request }) => {
+    test('create with daily budget capping', { tag: ['@regression', '@contract'] }, async ({ request }) => {
       const res = await new AdGroupApi(request).create(DEFAULT_ADVERTISER_ID, cache.campaignId ?? '', buildAdGroupPayload({
         budget_capping: { daily: { spend: 500 }, lifetime: { spend: 15000 } },
       } as any));
       expect([200, 201]).toContain(res.status);
     });
 
-    test('create with start and end dates @functional', async ({ request }) => {
+    test('create with start and end dates', { tag: ['@regression', '@contract'] }, async ({ request }) => {
       const res = await new AdGroupApi(request).create(DEFAULT_ADVERTISER_ID, cache.campaignId ?? '', buildAdGroupPayload({
         group_date_range: { start_date: '2026-08-01', end_date: '2026-12-31' },
       } as any));
       expect([200, 201]).toContain(res.status);
     });
 
-    test('create with long name (200 chars) @functional', async ({ request }) => {
+    test('create with long name (200 chars)', { tag: ['@regression', '@contract'] }, async ({ request }) => {
       const longName = 'AG_' + 'A'.repeat(196);
       const res = await new AdGroupApi(request).create(DEFAULT_ADVERTISER_ID, cache.campaignId ?? '', buildAdGroupPayload({ name: longName }));
       expect([200, 201]).toContain(res.status);
@@ -135,7 +135,7 @@ test.describe('POST /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{c
   });
 
   test.describe('Validation Errors', () => {
-    test('missing "name" returns 400', async ({ request }) => {
+    test('missing "name" returns 400', { tag: ['@contract'] }, async ({ request }) => {
       // inline call: needs unique invalid payload
       const payload = buildAdGroupPayload();
       delete (payload as any)['name'];
@@ -144,7 +144,7 @@ test.describe('POST /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{c
       assertApiResponse(res, 400);
     });
 
-    test('missing bidding_strategy returns 400', async ({ request }) => {
+    test('missing bidding_strategy returns 400', { tag: ['@contract'] }, async ({ request }) => {
       // inline call: needs unique invalid payload
       const payload = buildAdGroupPayload();
       delete (payload as any)['bidding_strategy'];
@@ -153,7 +153,7 @@ test.describe('POST /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{c
       assertApiResponse(res, 400);
     });
 
-    test('empty payload returns 400', async ({ request }) => {
+    test('empty payload returns 400', { tag: ['@contract'] }, async ({ request }) => {
       // inline call: needs unique invalid payload
       const res = await new AdGroupApi(request)
         .create(DEFAULT_ADVERTISER_ID, cache.campaignId ?? '', {});
@@ -162,7 +162,7 @@ test.describe('POST /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{c
   });
 
   test.describe('Authorization', () => {
-    test('missing x-token returns 401/403', async ({ request }) => {
+    test('missing x-token returns 401/403', { tag: ['@security'] }, async ({ request }) => {
       // inline call: needs unique headers with no token
       const res = await new AdGroupApi(request)
         .create(DEFAULT_ADVERTISER_ID, cache.campaignId ?? '',
@@ -175,7 +175,7 @@ test.describe('POST /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{c
       assertAuthError(res);
     });
 
-    test('invalid x-token returns 401/403', async ({ request }) => {
+    test('invalid x-token returns 401/403', { tag: ['@security'] }, async ({ request }) => {
       // inline call: needs unique headers with bad token
       const res = await new AdGroupApi(request)
         .create(DEFAULT_ADVERTISER_ID, cache.campaignId ?? '',

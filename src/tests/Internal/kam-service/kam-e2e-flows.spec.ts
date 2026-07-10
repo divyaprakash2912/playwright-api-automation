@@ -10,7 +10,7 @@ import {
 } from '@/factories/KamFactory';
 import '@/data/schemas/registry';
 
-test.describe('KAM E2E Flows @smoke @regression @kam', () => {
+test.describe('KAM E2E Flows @regression @kam', () => {
   let api: KamReportApi;
 
   test.beforeAll(async ({ request }) => {
@@ -49,21 +49,21 @@ test.describe('KAM E2E Flows @smoke @regression @kam', () => {
       );
     });
 
-    test('create returns 200', () => {
+    test('create returns 200', { tag: ['@regression'] }, () => {
       expect(createRes.status).toBe(200);
     });
-    test('segment has an id', () => {
+    test('segment has an id', { tag: ['@contract'] }, () => {
       expect(segmentId).toBeTruthy();
     });
-    test('update returns 200', () => {
+    test('update returns 200', { tag: ['@regression'] }, () => {
       if (!segmentId) return;
       expect(updateRes.status).toBe(200);
     });
-    test('delete returns 200', () => {
+    test('delete returns 200', { tag: ['@regression'] }, () => {
       if (!segmentId) return;
       expect(deleteRes.status).toBe(200);
     });
-    test('list returns 200 after delete', () => {
+    test('list returns 200 after delete', { tag: ['@integration'] }, () => {
       expect([200, 400]).toContain(listRes!.status);
     });
   });
@@ -89,23 +89,23 @@ test.describe('KAM E2E Flows @smoke @regression @kam', () => {
       );
     });
 
-    test('create returns 200', () => {
+    test('create returns 200', { tag: ['@regression'] }, () => {
       expect(createRes.status).toBe(200);
     });
-    test('get returns 200', () => {
+    test('get returns 200', { tag: ['@regression'] }, () => {
       expect(getRes.status).toBe(200);
     });
-    test('estimate returns 200', () => {
+    test('estimate returns 200', { tag: ['@regression'] }, () => {
       expect([200, 400]).toContain(estimateRes.status);
     });
-    test('refresh returns 200', () => {
+    test('refresh returns 200', { tag: ['@regression'] }, () => {
       expect([200, 400]).toContain(refreshRes.status);
     });
-    test('create response has success flag or id', () => {
+    test('create response has success flag or id', { tag: ['@contract'] }, () => {
       const body = createRes.body as Record<string, unknown>;
       expect(body.success || body.response || body.id).toBeTruthy();
     });
-    test('get response has configurations', () => {
+    test('get response has configurations', { tag: ['@contract'] }, () => {
       const body = getRes.body as Record<string, unknown>;
       expect(body.configurations || body.response).toBeDefined();
     });
@@ -128,25 +128,25 @@ test.describe('KAM E2E Flows @smoke @regression @kam', () => {
       );
     });
 
-    test('report fetch returns 200', () => {
+    test('report fetch returns 200', { tag: ['@regression'] }, () => {
       expect([200, 400]).toContain(reportRes.status);
     });
-    test('report client returns 200', () => {
+    test('report client returns 200', { tag: ['@regression'] }, () => {
       expect([200, 400]).toContain(reportClientRes.status);
     });
-    test('report user returns 200', () => {
+    test('report user returns 200', { tag: ['@regression'] }, () => {
       expect([200, 400]).toContain(reportUserRes.status);
     });
   });
 
   test.describe('Cross-Module Flows', () => {
-    test('create config then fetch report', async () => {
+    test('create config then fetch report', { tag: ['@integration'] }, async () => {
       const config = await api.createConfiguration(buildKamConfigPayload());
       const report = await api.getReport({ agencyId: 303, reportType: 'KAM_TEST_QA_CLIENT', requestType: 'REPORTING', attributes: ['agencyId'], limit: 1, offset: 0 });
       expect([200, 400]).toContain(config.status);
       expect([200, 400]).toContain(report.status);
     });
-    test('create segment then create config', async () => {
+    test('create segment then create config', { tag: ['@integration'] }, async () => {
       const seg = await api.createSegment(buildKamSegmentPayload({ name: `Cross Seg ${uid()}` }));
       const config = await api.createConfiguration(buildKamConfigPayload());
       expect([200, 400]).toContain(seg.status);
@@ -156,7 +156,7 @@ test.describe('KAM E2E Flows @smoke @regression @kam', () => {
         if (segId) await api.deleteSegment(segId);
       }
     });
-    test('estimate then refresh', async () => {
+    test('estimate then refresh', { tag: ['@integration'] }, async () => {
       const est = await api.estimateConfiguration(buildKamConfigEstimatePayload());
       const ref = await api.refreshConfiguration(buildKamConfigRefreshPayload());
       expect([200, 400]).toContain(est.status);

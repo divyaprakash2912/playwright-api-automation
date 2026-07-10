@@ -5,7 +5,7 @@ import { buildAudienceSegmentPayload, buildUploadAudiencePayload, buildEstimateR
 
 const cache: { estimateById?: ApiResponse; estimateByActivity?: ApiResponse; estimateByAttr?: ApiResponse; segmentId?: string } = {};
 
-test.describe('POST /audience_segments/v1/estimate @smoke @regression @audience', () => {
+test.describe('POST /audience_segments/v1/estimate @regression @audience', () => {
   test.beforeAll(async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const createRes = await testCache.call('est:setup', () => api.create(buildAudienceSegmentPayload()));
@@ -29,7 +29,7 @@ test.describe('POST /audience_segments/v1/estimate @smoke @regression @audience'
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('Happy Path', () => {
-    test('estimate by segment ID returns 200', () => {
+    test('estimate by segment ID returns 200', { tag: ['@smoke', '@sanity'] }, () => {
       expect(cache.estimateById?.status).toBe(200);
     });
 
@@ -157,7 +157,7 @@ test.describe('POST /audience_segments/v1/estimate @smoke @regression @audience'
     });
   });
 
-  test.describe('Authorization', () => {
+  test.describe('Authorization @security', () => {
     test('missing x-token returns 401', async ({ request }) => {
       const badApi = new AudienceSegmentApi(request);
       (badApi as any).defaultHeaders = { ...(badApi as any).defaultHeaders, 'x-token': '' };

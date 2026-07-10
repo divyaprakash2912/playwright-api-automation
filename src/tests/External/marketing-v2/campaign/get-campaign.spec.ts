@@ -17,7 +17,7 @@ const cache: {
 
 const DEFAULT_ADVERTISER_ID = process.env['DEFAULT_ADVERTISER_ID'] ?? '';
 
-test.describe('GET /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{campaign_id} @contract @marketing', () => {
+test.describe('GET /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{campaign_id} @marketing', () => {
   test.beforeAll(async ({ request }) => {
     const campaignApi = new CampaignApi(request);
     const adGroupApi = new AdGroupApi(request);
@@ -76,24 +76,24 @@ test.describe('GET /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{ca
     testCache.clear();
   });
 
-  test('GET campaign returns 200 and validates schema', () => {
+  test('GET campaign returns 200 and validates schema', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
     assertApiResponse(cache.campaignGet!, 200, 'marketingCampaign');
   });
 
-  test('GET campaigns list returns 200 and validates schema', () => {
+  test('GET campaigns list returns 200 and validates schema', { tag: ['@contract'] }, () => {
     assertApiResponse(cache.campaignList!, 200, 'marketingCampaign');
   });
 
-  test('PUT campaign returns 200 and validates schema', () => {
+  test('PUT campaign returns 200 and validates schema', { tag: ['@contract'] }, () => {
     if (!cache.campaignUpdate) test.skip();
     assertApiResponse(cache.campaignUpdate!, 200, 'marketingCampaign');
   });
 
-  test('POST adgroup returns 201 and validates schema', () => {
+  test('POST adgroup returns 201 and validates schema', { tag: ['@contract'] }, () => {
     assertApiResponse(cache.adGroupCreate!, 201, 'marketingAdgroup');
   });
 
-  test('GET adgroup returns 200 and validates schema', () => {
+  test('GET adgroup returns 200 and validates schema', { tag: ['@contract'] }, () => {
     if (!cache.adGroupGet) test.skip();
     assertApiResponse(cache.adGroupGet!, 200, 'marketingAdgroup');
   });

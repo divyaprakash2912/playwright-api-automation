@@ -9,7 +9,7 @@ import {
 } from '@/factories/KamFactory';
 import '@/data/schemas/registry';
 
-test.describe('POST /kamService/report @smoke @regression @kam', () => {
+test.describe('POST /kamService/report @regression @kam', () => {
   let reportResponse: ApiResponse;
   let configResponse: ApiResponse;
   let segmentResponse: ApiResponse;
@@ -35,19 +35,19 @@ test.describe('POST /kamService/report @smoke @regression @kam', () => {
   });
 
   test.describe('Get Report', () => {
-    test('returns 200 and validates kamReport schema', () => {
+    test('returns 200 and validates kamReport schema', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(reportResponse, 200, 'kamReport');
     });
   });
 
   test.describe('Get Configuration', () => {
-    test('returns 200 and validates kamConfiguration schema', () => {
+    test('returns 200 and validates kamConfiguration schema', { tag: ['@smoke', '@contract'] }, () => {
       assertApiResponse(configResponse, 200, 'kamConfiguration');
     });
   });
 
   test.describe('Get Segments', () => {
-    test('returns 200 and validates kamSegment schema', () => {
+    test('returns 200 and validates kamSegment schema', { tag: ['@smoke', '@contract'] }, () => {
       assertApiResponse(segmentResponse, 200, 'kamSegment');
     });
   });

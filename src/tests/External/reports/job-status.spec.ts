@@ -6,7 +6,7 @@ import { buildReportPayload, daysAgo, JOB_STATUSES, reportAuthHeaders } from '@/
 const STABLE_DATE = { start_date: daysAgo(30), end_date: daysAgo(1) };
 const NONEXISTENT_JOB = 'rpt_job_nonexistent_99999';
 
-test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @contract @reports', () => {
+test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @regression @reports', () => {
   let jobId = '';
   let initialStatusResponse: ApiResponse;
   let e2eJobId = '';
@@ -63,29 +63,29 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
   });
 
   test.describe('Positive — valid job', () => {
-    test('GET job status returns 200', () => {
+    test('GET job status returns 200', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       if (!jobId) return;
       expect([200, 202]).toContain(initialStatusResponse.status);
     });
 
-    test('response job_id matches the requested ID', () => {
+    test('response job_id matches the requested ID', { tag: ['@contract'] }, () => {
       if (!jobId || initialStatusResponse.status !== 200) return;
       expect(initialStatusResponse.body.result.job_id).toBe(jobId);
     });
 
-    test('status is one of known enum values', () => {
+    test('status is one of known enum values', { tag: ['@contract'] }, () => {
       if (!jobId || initialStatusResponse.status !== 200) return;
       expect(JOB_STATUSES).toContain(initialStatusResponse.body.result.status);
     });
 
-    test('created_at is valid ISO-8601 timestamp', () => {
+    test('created_at is valid ISO-8601 timestamp', { tag: ['@contract'] }, () => {
       if (!jobId || initialStatusResponse.status !== 200) return;
       const created = initialStatusResponse.body.result.created_at;
       expect(typeof created).toBe('string');
       expect(Number.isNaN(Date.parse(created))).toBe(false);
     });
 
-    test('QUEUED or PROCESSING status has no download_url', async ({ request }) => {
+    test('QUEUED or PROCESSING status has no download_url', { tag: ['@contract'] }, async ({ request }) => {
       if (!jobId) return;
       const res = await new ReportApi(request).jobStatus(jobId);
       if (['QUEUED', 'PROCESSING'].includes(res.body?.result?.status)) {
@@ -95,12 +95,12 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
   });
 
   test.describe('Contract — response schema', () => {
-    test('response passes job report schema', () => {
+    test('response passes job report schema', { tag: ['@contract'] }, () => {
       if (!jobId || initialStatusResponse.status !== 200) return;
       assertApiResponse(initialStatusResponse, 200, 'jobReport');
     });
 
-    test('repeated polls return consistent job_id and created_at', async ({ request }) => {
+    test('repeated polls return consistent job_id and created_at', { tag: ['@contract'] }, async ({ request }) => {
       if (!jobId) return;
       const api = new ReportApi(request);
       const [r1, r2] = await Promise.all([api.jobStatus(jobId), api.jobStatus(jobId)]);
@@ -108,7 +108,7 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
       expect(r1.body.result.created_at).toBe(r2.body.result.created_at);
     });
 
-    test('COMPLETED job includes download_url, expires_at, completed_at', async ({ request }) => {
+    test('COMPLETED job includes download_url, expires_at, completed_at', { tag: ['@contract'] }, async ({ request }) => {
       if (!jobId) return;
       const res = await new ReportApi(request).jobStatus(jobId);
       if (res.body?.result?.status === 'COMPLETED') {
@@ -119,7 +119,7 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
       }
     });
 
-    test('COMPLETED job row_count and file_size_bytes are non-negative if present', async ({ request }) => {
+    test('COMPLETED job row_count and file_size_bytes are non-negative if present', { tag: ['@contract'] }, async ({ request }) => {
       if (!jobId) return;
       const res = await new ReportApi(request).jobStatus(jobId);
       if (res.body?.result?.status === 'COMPLETED') {
@@ -128,7 +128,7 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
       }
     });
 
-    test('FAILED job has error_code or error_message and failed_at', async ({ request }) => {
+    test('FAILED job has error_code or error_message and failed_at', { tag: ['@contract'] }, async ({ request }) => {
       if (!jobId) return;
       const res = await new ReportApi(request).jobStatus(jobId);
       if (res.body?.result?.status === 'FAILED') {
@@ -137,13 +137,13 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
       }
     });
 
-    test('job_id is a 24-char hex string (MongoDB ObjectId format)', async ({ request }) => {
+    test('job_id is a 24-char hex string (MongoDB ObjectId format)', { tag: ['@contract'] }, async ({ request }) => {
       if (!jobId) return;
       const res = await new ReportApi(request).jobStatus(jobId);
       expect(res.body.result.job_id).toMatch(/^[a-f0-9]{24}$/);
     });
 
-    test('COMPLETED job has format field matching tsv or xlsx', async ({ request }) => {
+    test('COMPLETED job has format field matching tsv or xlsx', { tag: ['@contract'] }, async ({ request }) => {
       if (!jobId) return;
       const res = await new ReportApi(request).jobStatus(jobId);
       if (res.body?.result?.status === 'COMPLETED') {
@@ -153,7 +153,7 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
   });
 
   test.describe('Status lifecycle', () => {
-    test('job status never regresses to earlier state', async ({ request }) => {
+    test('job status never regresses to earlier state', { tag: ['@contract'] }, async ({ request }) => {
       if (!jobId) return;
       const ORDER: Record<string, number> = { QUEUED: 0, PROCESSING: 1, COMPLETED: 2, FAILED: 2, EXPIRED: 3 };
       const api = new ReportApi(request);
@@ -165,7 +165,7 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
       }
     });
 
-    test('old download endpoint returns 404 (removed in V2)', async ({ request }) => {
+    test('old download endpoint returns 404 (removed in V2)', { tag: ['@contract'] }, async ({ request }) => {
       if (!jobId) return;
       const res = await new ReportApi(request).jobDownload(jobId);
       expect([400, 404]).toContain(res.status);
@@ -173,29 +173,29 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
   });
 
   test.describe('Negative — invalid job IDs', () => {
-    test('unknown job_id returns 404', async ({ request }) => {
+    test('unknown job_id returns 404', { tag: ['@regression'] }, async ({ request }) => {
       const res = await new ReportApi(request).jobStatus(NONEXISTENT_JOB);
       expect([400, 404]).toContain(res.status);
     });
 
-    test('SQL injection in job_id does not return 500', async ({ request }) => {
+    test('SQL injection in job_id does not return 500', { tag: ['@regression'] }, async ({ request }) => {
       const res = await new ReportApi(request).jobStatus("'; DROP TABLE jobs; --");
       expect([400, 404]).toContain(res.status);
     });
 
-    test('expired job_id returns 410 or 404', async ({ request }) => {
+    test('expired job_id returns 410 or 404', { tag: ['@regression'] }, async ({ request }) => {
       const res = await new ReportApi(request).jobStatus('rpt_job_expired_00000000');
       expect([404, 410]).toContain(res.status);
     });
 
-    test('very long job_id does not return 500', async ({ request }) => {
+    test('very long job_id does not return 500', { tag: ['@regression'] }, async ({ request }) => {
       const res = await new ReportApi(request).jobStatus('x'.repeat(500));
       expect([400, 404]).toContain(res.status);
     });
   });
 
   test.describe('Negative — tenant isolation', () => {
-    test('wrong x-retailer-id returns 403 JOB_OWNERSHIP_MISMATCH', async ({ request }) => {
+    test('wrong x-retailer-id returns 403 JOB_OWNERSHIP_MISMATCH', { tag: ['@security'] }, async ({ request }) => {
       if (!jobId) return;
       const secondaryId = process.env['SECONDARY_RETAILER_ID'];
       if (!secondaryId) return;
@@ -207,7 +207,7 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
   });
 
   test.describe('Negative — authentication', () => {
-    test('missing auth token returns 400/401/403', async ({ request }) => {
+    test('missing auth token returns 400/401/403', { tag: ['@security'] }, async ({ request }) => {
       if (!jobId) return;
       const api = new ReportApi(request);
       api['defaultHeaders'] = { 'Content-Type': 'application/json' } as any;
@@ -215,7 +215,7 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
       expect([400, 401, 403]).toContain(res.status);
     });
 
-    test('invalid auth token does not return 500', async ({ request }) => {
+    test('invalid auth token does not return 500', { tag: ['@security'] }, async ({ request }) => {
       if (!jobId) return;
       const api = new ReportApi(request);
       api['defaultHeaders'] = reportAuthHeaders({ 'x-token': 'bad_token_xyz' }) as any;
@@ -225,7 +225,7 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
   });
 
   test.describe('Poll rate limiting', () => {
-    test('5 rapid polls stay within 60 RPM — no spurious 429', async ({ request }) => {
+    test('5 rapid polls stay within 60 RPM — no spurious 429', { tag: ['@regression'] }, async ({ request }) => {
       if (!jobId) return;
       const api = new ReportApi(request);
       const statuses: number[] = [];
@@ -238,7 +238,7 @@ test.describe('GET /reports/v2/advertiser/{id}/job/{jobId} @smoke @regression @c
   });
 });
 
-test.describe('Download Verification — V2 @regression @contract @reports', () => {
+test.describe('Download Verification — V2 @regression @reports', () => {
   let downloadJobId = '';
 
   test.beforeAll(async ({ request }) => {
@@ -251,23 +251,23 @@ test.describe('Download Verification — V2 @regression @contract @reports', () 
     }
   });
 
-  test('old download path for known job returns 404', async ({ request }) => {
+  test('old download path for known job returns 404', { tag: ['@regression'] }, async ({ request }) => {
     if (!downloadJobId) return;
     const res = await new ReportApi(request).jobDownload(downloadJobId);
     expect([400, 404]).toContain(res.status);
   });
 
-  test('old download path for unknown job returns 404', async ({ request }) => {
+  test('old download path for unknown job returns 404', { tag: ['@regression'] }, async ({ request }) => {
     const res = await new ReportApi(request).jobDownload(NONEXISTENT_JOB);
     expect([400, 404]).toContain(res.status);
   });
 
-  test('old download path with malicious job_id does not 500', async ({ request }) => {
+  test('old download path with malicious job_id does not 500', { tag: ['@regression'] }, async ({ request }) => {
     const res = await new ReportApi(request).jobDownload("'; DROP TABLE jobs; --");
     expect([400, 404]).toContain(res.status);
   });
 
-  test('COMPLETED job has valid HTTPS download_url', async ({ request }) => {
+  test('COMPLETED job has valid HTTPS download_url', { tag: ['@contract'] }, async ({ request }) => {
     if (!downloadJobId) return;
     const res = await new ReportApi(request).jobStatus(downloadJobId);
     if (res.body?.result?.status === 'COMPLETED') {
@@ -276,7 +276,7 @@ test.describe('Download Verification — V2 @regression @contract @reports', () 
     }
   });
 
-  test('COMPLETED job has expires_at in the future', async ({ request }) => {
+  test('COMPLETED job has expires_at in the future', { tag: ['@contract'] }, async ({ request }) => {
     if (!downloadJobId) return;
     const res = await new ReportApi(request).jobStatus(downloadJobId);
     if (res.body?.result?.status === 'COMPLETED') {
@@ -285,7 +285,7 @@ test.describe('Download Verification — V2 @regression @contract @reports', () 
     }
   });
 
-  test('COMPLETED job download_url is GCS signed URL', async ({ request }) => {
+  test('COMPLETED job download_url is GCS signed URL', { tag: ['@contract'] }, async ({ request }) => {
     if (!downloadJobId) return;
     const res = await new ReportApi(request).jobStatus(downloadJobId);
     if (res.body?.result?.status === 'COMPLETED') {
@@ -293,7 +293,7 @@ test.describe('Download Verification — V2 @regression @contract @reports', () 
     }
   });
 
-  test('download_url is idempotent across two polls', async ({ request }) => {
+  test('download_url is idempotent across two polls', { tag: ['@contract'] }, async ({ request }) => {
     if (!downloadJobId) return;
     const api = new ReportApi(request);
     const [r1, r2] = await Promise.all([api.jobStatus(downloadJobId), api.jobStatus(downloadJobId)]);
@@ -337,12 +337,12 @@ test.describe('Report E2E Flow — async job → poll → download_url @e2e @rep
     }
   });
 
-  test('async job is created with QUEUED status', () => {
+  test('async job is created with QUEUED status', { tag: ['@regression'] }, () => {
     if (!flowJobId) return;
     expect(flowJobId).toBeTruthy();
   });
 
-  test('job eventually reaches COMPLETED status', async ({ request }) => {
+  test('job eventually reaches COMPLETED status', { tag: ['@integration'] }, async ({ request }) => {
     test.setTimeout(330_000);
     if (!flowJobId) return;
     if (flowJobCompleted) {
@@ -361,7 +361,7 @@ test.describe('Report E2E Flow — async job → poll → download_url @e2e @rep
     }
   });
 
-  test('COMPLETED job response includes valid download_url', async ({ request }) => {
+  test('COMPLETED job response includes valid download_url', { tag: ['@contract'] }, async ({ request }) => {
     test.setTimeout(210_000);
     if (!flowJobId) return;
     const res = await new ReportApi(request).jobStatus(flowJobId);
@@ -370,7 +370,7 @@ test.describe('Report E2E Flow — async job → poll → download_url @e2e @rep
     }
   });
 
-  test('download URL contract: HTTPS, GCS, expires in future', async ({ request }) => {
+  test('download URL contract: HTTPS, GCS, expires in future', { tag: ['@contract'] }, async ({ request }) => {
     test.setTimeout(210_000);
     if (!flowJobId) return;
     const res = await new ReportApi(request).jobStatus(flowJobId);
@@ -381,7 +381,7 @@ test.describe('Report E2E Flow — async job → poll → download_url @e2e @rep
     }
   });
 
-  test('polling COMPLETED job twice returns same download_url', async ({ request }) => {
+  test('polling COMPLETED job twice returns same download_url', { tag: ['@contract'] }, async ({ request }) => {
     test.setTimeout(210_000);
     if (!flowJobId) return;
     const api = new ReportApi(request);
@@ -392,13 +392,13 @@ test.describe('Report E2E Flow — async job → poll → download_url @e2e @rep
     }
   });
 
-  test('old download endpoint returns 404 (V2)', async ({ request }) => {
+  test('old download endpoint returns 404 (V2)', { tag: ['@regression'] }, async ({ request }) => {
     if (!flowJobId) return;
     const res = await new ReportApi(request).jobDownload(flowJobId);
     expect([400, 404]).toContain(res.status);
   });
 
-  test('downloaded TSV file is accessible — returns HTTP 200', async ({ request }) => {
+  test('downloaded TSV file is accessible — returns HTTP 200', { tag: ['@integration'] }, async ({ request }) => {
     test.setTimeout(210_000);
     if (!flowJobCompleted) return;
     const res = await new ReportApi(request).jobStatus(flowJobId);
@@ -408,7 +408,7 @@ test.describe('Report E2E Flow — async job → poll → download_url @e2e @rep
     }
   });
 
-  test('downloaded TSV headers match requested columns', async ({ request }) => {
+  test('downloaded TSV headers match requested columns', { tag: ['@integration', '@contract'] }, async ({ request }) => {
     test.setTimeout(210_000);
     if (!flowJobCompleted) return;
     const res = await new ReportApi(request).jobStatus(flowJobId);
@@ -425,7 +425,7 @@ test.describe('Report E2E Flow — async job → poll → download_url @e2e @rep
     }
   });
 
-  test('downloaded TSV data rows have same column count as header', async ({ request }) => {
+  test('downloaded TSV data rows have same column count as header', { tag: ['@integration', '@contract'] }, async ({ request }) => {
     test.setTimeout(210_000);
     if (!flowJobCompleted) return;
     const res = await new ReportApi(request).jobStatus(flowJobId);
@@ -440,7 +440,7 @@ test.describe('Report E2E Flow — async job → poll → download_url @e2e @rep
     }
   });
 
-  test('downloaded TSV is UTF-8 with no BOM', async ({ request }) => {
+  test('downloaded TSV is UTF-8 with no BOM', { tag: ['@integration'] }, async ({ request }) => {
     test.setTimeout(210_000);
     if (!flowJobCompleted) return;
     const res = await new ReportApi(request).jobStatus(flowJobId);
@@ -450,7 +450,7 @@ test.describe('Report E2E Flow — async job → poll → download_url @e2e @rep
     }
   });
 
-  test('breakdown job (keyword + SPA) reaches COMPLETED with download_url', async ({ request }) => {
+  test('breakdown job (keyword + SPA) reaches COMPLETED with download_url', { tag: ['@integration'] }, async ({ request }) => {
     test.setTimeout(240_000);
     const createRes = await new ReportApi(request).asyncReport(buildReportPayload({
       resource: 'campaign',

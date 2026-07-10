@@ -5,7 +5,7 @@ import { buildRegisterTagPayload, buildPostUserTagsPayload } from '@/factories/A
 const CLIENT_ID = String(process.env['CLIENT_ID'] ?? '1234700');
 const UBID = process.env['USER_TAGGING_UBID'] ?? process.env['UBID'] ?? 'unique12345';
 
-test.describe('User Tagging E2E Flow @smoke @regression @audience', () => {
+test.describe('User Tagging E2E Flow @regression @integration @audience', () => {
   let api: UserTagsApi;
   let tagKey: string;
 

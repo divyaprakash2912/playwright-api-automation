@@ -9,7 +9,7 @@ import {
 const BASE_URL = process.env.BASE_URL ?? 'http://test.onlinesales.ai';
 
 test.describe('GET /asset-library/assets — List Assets', () => {
-  test.describe('Positive Tests — Valid Listing @smoke @contract @asset-library', () => {
+  test.describe('Positive Tests — Valid Listing @contract @asset-library', () => {
     let allAssetsResponse: ApiResponse;
     let customLimitResponse: ApiResponse;
     let offsetResponse: ApiResponse;
@@ -45,7 +45,7 @@ test.describe('GET /asset-library/assets — List Assets', () => {
       ]);
     });
 
-    test('LA-P01: List all assets returns 200 with asset array', () => {
+    test('LA-P01: List all assets returns 200 with asset array', { tag: ['@smoke', '@sanity'] }, () => {
       assertApiResponse(allAssetsResponse, 200, 'listAssets');
       expect(Array.isArray(allAssetsResponse.body.assets)).toBe(true);
     });

@@ -5,9 +5,9 @@ export class AuthClient extends ApiClient {
   constructor(
     request: APIRequestContext,
     baseUrl: string,
-    token: string,
+    token?: string,
   ) {
-    super(request, baseUrl, { 'x-token': token });
+    super(request, baseUrl, { 'x-token': token ?? process.env['X_TOKEN'] ?? '' });
   }
 
   setToken(token: string): void {
@@ -23,9 +23,9 @@ export class AuthClient extends ApiClient {
     baseUrl: string,
     envKey: string,
   ): AuthClient {
-    const token = process.env[envKey];
+    const token = process.env[envKey] ?? process.env['X_TOKEN'];
     if (!token) {
-      throw new Error(`Environment variable "${envKey}" is not set or empty.`);
+      throw new Error(`Environment variable "${envKey}" (or X_TOKEN) is not set or empty.`);
     }
     return new AuthClient(request, baseUrl, token);
   }

@@ -9,21 +9,13 @@ import type {
   PostUserTagsPayload,
 } from '@/models/Audience';
 
-const AUDIENCE_TOKEN =
-  process.env['AUDIENCE_TOKEN'] ??
-  process.env['AUDIENCE_SEGMENT_TOKEN'] ??
-  process.env['BEARER_TOKEN'] ??
-  '';
+const AUDIENCE_TOKEN = process.env['X_TOKEN'] ?? '';
 const RETAILER_ID = process.env['DEFAULT_RETAILER_ID'] ?? '303';
 const CLIENT_ID = parseInt(
   process.env['CLIENT_ID'] ?? process.env['USER_TAGGING_CLIENT_ID'] ?? '1234700',
   10,
 );
-const UA_TOKEN =
-  process.env['UA_TOKEN'] ??
-  process.env['USER_TAGGING_UA_TOKEN'] ??
-  process.env['AUDIENCE_TOKEN'] ??
-  '';
+const UA_TOKEN = process.env['X_UA_TOKEN'] ?? '';
 const UBID = process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? 'unique12345';
 
 // ---------------------------------------------------------------------------

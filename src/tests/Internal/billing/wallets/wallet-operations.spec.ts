@@ -16,7 +16,7 @@ const DEFAULT_WALLET_ID = process.env['DEFAULT_WALLET_ID'] ?? '';
 // ===========================================================================
 // CREATE WALLET
 // ===========================================================================
-test.describe('POST /kuberService/billing/wallet @smoke @regression @billing @contract', () => {
+test.describe('POST /kuberService/billing/wallet @regression @billing', () => {
   let createResponse: ApiResponse;
   let postpaidResponse: ApiResponse;
   let descResponse: ApiResponse;
@@ -31,12 +31,12 @@ test.describe('POST /kuberService/billing/wallet @smoke @regression @billing @co
   });
 
   test.describe('Positive — valid requests', () => {
-    test('returns 200 with billingProfileId', { tag: ['@smoke'] }, () => {
+    test('returns 200 with billingProfileId', { tag: ['@smoke', '@sanity'] }, () => {
       expect([200, 201]).toContain(createResponse.status);
       expect((createResponse.body as any)?.result?.billingProfileId).toBeTruthy();
     });
 
-    test('Response passes schema validation', { tag: ['@contract', '@smoke'] }, () => {
+    test('Response passes schema validation', { tag: ['@contract'] }, () => {
       if (![200, 201].includes(createResponse.status)) return;
       assertApiResponse(createResponse, createResponse.status, 'wallet');
     });
@@ -125,7 +125,7 @@ test.describe('POST /kuberService/billing/wallet @smoke @regression @billing @co
   // Negative — authentication (raw requests)
   // -------------------------------------------------------------------------
   test.describe('Negative — authentication', () => {
-    test('Request without auth token returns 401', async ({ request }) => {
+    test('Request without auth token returns 401', { tag: ['@security'] }, async ({ request }) => {
       // Negative: raw request omits headers intentionally
       const res = await request.post('/kuberService/billing/wallet', {
         data: buildCreateWalletPayload(),
@@ -134,7 +134,7 @@ test.describe('POST /kuberService/billing/wallet @smoke @regression @billing @co
       expect(res.status()).toBe(401);
     });
 
-    test('Request with invalid auth token returns 401', async ({ request }) => {
+    test('Request with invalid auth token returns 401', { tag: ['@security'] }, async ({ request }) => {
       // Negative: raw request with bad token
       const res = await request.post('/kuberService/billing/wallet', {
         data: buildCreateWalletPayload(),
@@ -148,7 +148,7 @@ test.describe('POST /kuberService/billing/wallet @smoke @regression @billing @co
 // ===========================================================================
 // QUERY BALANCE / WALLET LIST
 // ===========================================================================
-test.describe('GET /kuberService/balance/wallets @smoke @regression @billing @contract', () => {
+test.describe('GET /kuberService/balance/wallets @regression @billing', () => {
   let balanceResponse: ApiResponse;
   let filteredResponse: ApiResponse;
   let limit5Response: ApiResponse;
@@ -161,19 +161,19 @@ test.describe('GET /kuberService/balance/wallets @smoke @regression @billing @co
   });
 
   test.describe('Positive — valid requests', () => {
-    test('returns 200 with valid structure', { tag: ['@smoke'] }, () => {
+    test('returns 200 with valid structure', { tag: ['@smoke', '@sanity'] }, () => {
       assertApiResponse(balanceResponse, 200, 'balanceQuery');
     });
 
-    test('with filters returns matching records', { tag: ['@regression'] }, () => {
+    test('with filters returns matching records', { tag: ['@regression', '@contract'] }, () => {
       assertApiResponse(filteredResponse, 200, 'balanceQuery');
     });
 
-    test('Pagination — limit=5 at most 5 results', () => {
+    test('Pagination — limit=5 at most 5 results', { tag: ['@contract'] }, () => {
       assertApiResponse(limit5Response, 200, 'balanceQuery');
     });
 
-    test('Entity balance contains required fields', () => {
+    test('Entity balance contains required fields', { tag: ['@contract'] }, () => {
       const body = balanceResponse.body as any;
       const result = body?.result ?? body;
       if (result?.balances) {
@@ -222,14 +222,14 @@ test.describe('GET /kuberService/balance/wallets @smoke @regression @billing @co
   });
 
   test.describe('Negative — authentication', () => {
-    test('Without auth token returns 401', async ({ request }) => {
+    test('Without auth token returns 401', { tag: ['@security'] }, async ({ request }) => {
       const res = await request.get(`/kuberService/balance/wallets?jsonQuery=${encodeURIComponent(JSON.stringify({ entityId: ADVERTISER_ID }))}`, {
         headers: { 'Content-Type': 'application/json' },
       });
       expect([401, 200]).toContain(res.status());
     });
 
-    test('With invalid auth token returns 401', async ({ request }) => {
+    test('With invalid auth token returns 401', { tag: ['@security'] }, async ({ request }) => {
       const res = await request.get(`/kuberService/balance/wallets?jsonQuery=${encodeURIComponent(JSON.stringify({ entityId: ADVERTISER_ID }))}`, {
         headers: billingAuthHeaders({ 'x-token': 'invalid_token' }),
       });
@@ -241,7 +241,7 @@ test.describe('GET /kuberService/balance/wallets @smoke @regression @billing @co
 // ===========================================================================
 // TRANSFER WALLET
 // ===========================================================================
-test.describe('POST /kuberService/billing/wallet/transfer @smoke @regression @billing @contract', () => {
+test.describe('POST /kuberService/billing/wallet/transfer @regression @billing', () => {
   let transferResponse: ApiResponse;
   let sourceWalletId: string;
   let destWalletId: string;
@@ -266,18 +266,18 @@ test.describe('POST /kuberService/billing/wallet/transfer @smoke @regression @bi
   });
 
   test.describe('Positive', () => {
-    test('returns 200/201 with transactionId', { tag: ['@smoke'] }, () => {
+    test('returns 200/201 with transactionId', { tag: ['@smoke', '@sanity'] }, () => {
       if (!transferResponse) return;
       expect([200, 201]).toContain(transferResponse.status);
     });
 
-    test('response has all required fields', () => {
+    test('response has all required fields', { tag: ['@contract'] }, () => {
       if (!transferResponse) return;
       const body = transferResponse.body as any;
       expect(body?.result?.transactionId ?? body?.transactionId).toBeTruthy();
     });
 
-    test('validates transfer wallet schema', () => {
+    test('validates transfer wallet schema', { tag: ['@contract'] }, () => {
       if (!transferResponse) return;
       const s = transferResponse.status;
       if ([200, 201].includes(s)) {
@@ -371,7 +371,7 @@ test.describe('POST /kuberService/billing/wallet/transfer @smoke @regression @bi
   });
 
   test.describe('Negative — authentication', () => {
-    test('Request without auth token returns 401', async ({ request }) => {
+    test('Request without auth token returns 401', { tag: ['@security'] }, async ({ request }) => {
       const res = await request.post('/kuberService/billing/wallet/transfer', {
         data: buildTransferWalletPayload(),
         headers: { 'Content-Type': 'application/json' },
@@ -379,7 +379,7 @@ test.describe('POST /kuberService/billing/wallet/transfer @smoke @regression @bi
       expect(res.status()).toBe(401);
     });
 
-    test('Request with invalid auth token returns 401', async ({ request }) => {
+    test('Request with invalid auth token returns 401', { tag: ['@security'] }, async ({ request }) => {
       const res = await request.post('/kuberService/billing/wallet/transfer', {
         data: buildTransferWalletPayload(),
         headers: billingAuthHeaders({ 'x-token': 'invalid_token' }),
@@ -392,7 +392,7 @@ test.describe('POST /kuberService/billing/wallet/transfer @smoke @regression @bi
 // ===========================================================================
 // WALLET LOGS
 // ===========================================================================
-test.describe('GET /kuberService/billing/wallet/logs @smoke @regression @billing @contract', () => {
+test.describe('GET /kuberService/billing/wallet/logs @regression @billing', () => {
   let logsResponse: ApiResponse;
   let logsPagedResponse: ApiResponse;
   const walletId = DEFAULT_WALLET_ID;
@@ -410,11 +410,11 @@ test.describe('GET /kuberService/billing/wallet/logs @smoke @regression @billing
   });
 
   test.describe('Positive', () => {
-    test('returns 200 with valid structure', { tag: ['@smoke'] }, () => {
+    test('returns 200 with valid structure', { tag: ['@smoke', '@sanity'] }, () => {
       assertApiResponse(logsResponse, 200, 'walletLogs');
     });
 
-    test('Logs contain required fields', () => {
+    test('Logs contain required fields', { tag: ['@contract'] }, () => {
       if (!logsResponse) return;
       const body = logsResponse.body as any;
       const logs = body?.result?.logs ?? body?.logs ?? [];
@@ -425,11 +425,11 @@ test.describe('GET /kuberService/billing/wallet/logs @smoke @regression @billing
       }
     });
 
-    test('Pagination with limit works', { tag: ['@regression'] }, () => {
+    test('Pagination with limit works', { tag: ['@regression', '@contract'] }, () => {
       assertApiResponse(logsPagedResponse, 200, 'walletLogs');
     });
 
-    test('Offset pagination skips records', async ({ request }) => {
+    test('Offset pagination skips records', { tag: ['@integration'] }, async ({ request }) => {
       const api = new WalletApi(request);
       const p1 = await api.getWalletLogs(walletId, { limit: 5, offset: 0 });
       const p2 = await api.getWalletLogs(walletId, { limit: 5, offset: 5 });
@@ -485,14 +485,14 @@ test.describe('GET /kuberService/billing/wallet/logs @smoke @regression @billing
   });
 
   test.describe('Authentication', () => {
-    test('Without auth token returns 401', async ({ request }) => {
+    test('Without auth token returns 401', { tag: ['@security'] }, async ({ request }) => {
       const res = await request.get(`/kuberService/billing/wallet/logs?billingProfileId=${walletId}`, {
         headers: { 'Content-Type': 'application/json' },
       });
       expect(res.status()).toBe(401);
     });
 
-    test('With invalid auth token returns 401', async ({ request }) => {
+    test('With invalid auth token returns 401', { tag: ['@security'] }, async ({ request }) => {
       const res = await request.get(`/kuberService/billing/wallet/logs?billingProfileId=${walletId}`, {
         headers: billingAuthHeaders({ 'x-token': 'invalid_token' }),
       });
@@ -504,7 +504,7 @@ test.describe('GET /kuberService/billing/wallet/logs @smoke @regression @billing
 // ===========================================================================
 // BILLING SETTINGS
 // ===========================================================================
-test.describe('GET /kuberService/billing/settings @smoke @regression @billing @contract', () => {
+test.describe('GET /kuberService/billing/settings @regression @billing', () => {
   let settingsResponse: ApiResponse;
 
   test.beforeAll(async ({ request }) => {
@@ -513,11 +513,11 @@ test.describe('GET /kuberService/billing/settings @smoke @regression @billing @c
   });
 
   test.describe('Positive', () => {
-    test('returns 200 with valid structure', { tag: ['@smoke'] }, () => {
+    test('returns 200 with valid structure', { tag: ['@smoke', '@sanity'] }, () => {
       assertApiResponse(settingsResponse, 200, 'billingSettings');
     });
 
-    test('contains billingSettings, agencyBillingSettings, availablePaymentModes', () => {
+    test('contains billingSettings, agencyBillingSettings, availablePaymentModes', { tag: ['@contract'] }, () => {
       const body = settingsResponse.body as any;
       const result = body?.result ?? body;
       expect(result?.billingSettings).toBeDefined();
@@ -526,7 +526,7 @@ test.describe('GET /kuberService/billing/settings @smoke @regression @billing @c
       }
     });
 
-    test('available payment modes are valid strings', () => {
+    test('available payment modes are valid strings', { tag: ['@contract'] }, () => {
       const body = settingsResponse.body as any;
       const modes = body?.result?.availablePaymentModes ?? body?.availablePaymentModes;
       if (modes && modes.length > 0) {
@@ -578,13 +578,13 @@ test.describe('GET /kuberService/billing/settings @smoke @regression @billing @c
   });
 
   test.describe('Authentication', () => {
-    test('Without auth token returns 401', async ({ request }) => {
+    test('Without auth token returns 401', { tag: ['@security'] }, async ({ request }) => {
       const url = `/kuberService/billing/settings?jsonQuery=${encodeURIComponent(JSON.stringify({ entityId: ADVERTISER_ID, entityType: 'CLIENT' }))}`;
       const res = await request.get(url, { headers: { 'Content-Type': 'application/json' } });
       expect([401, 200]).toContain(res.status());
     });
 
-    test('With invalid auth token returns 401', async ({ request }) => {
+    test('With invalid auth token returns 401', { tag: ['@security'] }, async ({ request }) => {
       const url = `/kuberService/billing/settings?jsonQuery=${encodeURIComponent(JSON.stringify({ entityId: ADVERTISER_ID, entityType: 'CLIENT' }))}`;
       const res = await request.get(url, { headers: billingAuthHeaders({ 'x-token': 'invalid_token' }) });
       expect([401, 200]).toContain(res.status());
@@ -602,7 +602,7 @@ test.describe('GET /kuberService/billing/settings @smoke @regression @billing @c
 // ===========================================================================
 // TRANSACTION-WALLET LINK
 // ===========================================================================
-test.describe('Transaction via wallet @regression @billing', () => {
+test.describe('Transaction via wallet @regression @integration @billing', () => {
   let txnCreate: ApiResponse;
   let txnList: ApiResponse;
 

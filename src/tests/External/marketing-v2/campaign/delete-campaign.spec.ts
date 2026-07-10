@@ -6,7 +6,7 @@ import { buildCampaignPayload, buildAdGroupPayload } from '@/factories/Marketing
 const DEFAULT_ADVERTISER_ID = process.env['DEFAULT_ADVERTISER_ID'] ?? '';
 
 test.describe('DELETE /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{campaign_id}/delete @integration @marketing', () => {
-  test('create → adgroup → publish → verify → delete', async ({ request }) => {
+  test('create → adgroup → publish → verify → delete', { tag: ['@smoke', '@sanity', '@integration'] }, async ({ request }) => {
     test.setTimeout(120000); // create+adgroup+get+publish+get+delete+get on QA can each take 10-55s
     const campaignApi = new CampaignApi(request);
     const adGroupApi = new AdGroupApi(request);

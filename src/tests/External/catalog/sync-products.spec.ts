@@ -31,7 +31,7 @@ const cache: {
   missingTitle?: ApiResponse;
 } = {};
 
-test.describe('POST /catalogSyncService/products @smoke @regression @contract @catalog', () => {
+test.describe('POST /catalogSyncService/products @regression @catalog', () => {
   test.beforeAll(async ({ request }) => {
     const api = new CatalogApi(request);
     const missingTitleProduct = buildCatalogProduct();
@@ -102,14 +102,14 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('Contract Validation', () => {
-    test('sync single product returns request_id in response', () => {
+    test('sync single product returns request_id in response', { tag: ['@contract'] }, () => {
       expect(cache.single!.status).toBeLessThan(500);
       expect(cache.single!.body).toHaveProperty('request_id');
       expect(typeof cache.single!.body.request_id).toBe('string');
       expect(cache.single!.body.request_id.length).toBeGreaterThan(0);
     });
 
-    test('successful sync returns status and statusMsg', () => {
+    test('successful sync returns status and statusMsg', { tag: ['@contract'] }, () => {
       if (cache.single!.status === 200) {
         expect(cache.single!.body).toHaveProperty('status', 'SUCCESS');
         expect(cache.single!.body).toHaveProperty('statusMsg');
@@ -117,7 +117,7 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       }
     });
 
-    test('response Content-Type is application/json', async ({ request }) => {
+    test('response Content-Type is application/json', { tag: ['@contract'] }, async ({ request }) => {
       const api = new CatalogApi(request);
       const res = await api.syncProducts(buildSyncProductsPayload());
       expect(res.headers['content-type']).toContain('application/json');
@@ -125,91 +125,93 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
   });
 
   test.describe('Happy Path - Required Fields', () => {
-    test('sync product with all required fields returns 200 and validates schema', () => {
+    test('sync product with all required fields returns 200 and validates schema', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(cache.single!, 200, 'syncProducts');
     });
 
-    test('sync product with availability in_stock', () => {
+    test('sync product with availability in_stock', { tag: ['@regression'] }, () => {
       expect(cache.availabilityInStock!.status).toBeLessThan(500);
     });
 
-    test('sync product with availability out_of_stock', () => {
+    test('sync product with availability out_of_stock', { tag: ['@regression'] }, () => {
       expect(cache.availabilityOutOfStock!.status).toBeLessThan(500);
     });
   });
 
   test.describe('Boundary Testing - Optional Fields', () => {
-    test('sync product with sale_price', () => {
+    test('sync product with sale_price', { tag: ['@regression'] }, () => {
       expect(cache.salePrice!.status).toBeLessThan(500);
     });
 
-    test('sync product with condition new', () => {
+    test('sync product with condition new', { tag: ['@regression'] }, () => {
       expect(cache.conditionNew!.status).toBeLessThan(500);
     });
 
-    test('sync product with condition refurbished', () => {
+    test('sync product with condition refurbished', { tag: ['@regression'] }, () => {
       expect(cache.conditionRefurbished!.status).toBeLessThan(500);
     });
 
-    test('sync product with all custom_labels', () => {
+    test('sync product with all custom_labels', { tag: ['@regression'] }, () => {
       expect(cache.customLabels!.status).toBeLessThan(500);
     });
 
-    test('sync product with product_rating and review_count', () => {
+    test('sync product with product_rating and review_count', { tag: ['@regression'] }, () => {
       expect(cache.ratingReview!.status).toBeLessThan(500);
     });
 
-    test('sync product with is_winning_buybox true', () => {
+    test('sync product with is_winning_buybox true', { tag: ['@regression'] }, () => {
       expect(cache.winningBuybox!.status).toBeLessThan(500);
     });
 
-    test('sync product with google_product_category', () => {
+    test('sync product with google_product_category', { tag: ['@regression'] }, () => {
       expect(cache.googleCategory!.status).toBeLessThan(500);
     });
 
-    test('sync product with secondary_categories (comma-separated)', () => {
+    test('sync product with secondary_categories (comma-separated)', { tag: ['@regression'] }, () => {
       expect(cache.secondaryCategories!.status).toBeLessThan(500);
     });
 
-    test('sync product with udp_ids array', () => {
+    test('sync product with udp_ids array', { tag: ['@regression'] }, () => {
       expect(cache.udpIds!.status).toBeLessThan(500);
     });
 
-    test('sync product with all optional fields populated', () => {
+    test('sync product with all optional fields populated', { tag: ['@regression'] }, () => {
       expect(cache.allOptional!.status).toBeLessThan(500);
     });
   });
 
   test.describe('Batch Testing', () => {
-    test('sync multiple products (5) returns success', () => {
+    test('sync multiple products (5) returns success', { tag: ['@regression', '@contract'] }, () => {
       expect(cache.batch5!.status).toBeLessThan(500);
       expect(cache.batch5!.body).toHaveProperty('request_id');
     });
 
-    test('sync at max batch size (50 products)', () => {
+    test('sync at max batch size (50 products)', { tag: ['@regression'] }, () => {
       expect(cache.batch50!.status).toBeLessThan(500);
     });
 
-    test('sync exceeds max batch size (51) returns 400', () => {
+    test('sync exceeds max batch size (51) returns 400', { tag: ['@regression', '@contract'] }, () => {
       expect(cache.batch51!.status).toBeGreaterThanOrEqual(400);
       expect(cache.batch51!.status).toBeLessThan(500);
     });
   });
 
   test.describe('Negative - Missing Required Fields', () => {
-    test('missing products array returns 400', async ({ request }) => {
+    test('missing products array returns 400', { tag: ['@regression', '@contract'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const res = await new CatalogApi(request).syncProducts({} as any);
       expect(res.status).toBeGreaterThanOrEqual(400);
       expect(res.status).toBeLessThan(500);
       expect(res.body).toHaveProperty('request_id');
     });
 
-    test('empty products array returns 400', () => {
+    test('empty products array returns 400', { tag: ['@regression'] }, () => {
       expect(cache.emptyProducts!.status).toBeGreaterThanOrEqual(400);
       expect(cache.emptyProducts!.status).toBeLessThan(500);
     });
 
-    test('missing product id returns 400', async ({ request }) => {
+    test('missing product id returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const product = buildCatalogProduct();
       delete (product as any).id;
       const res = await new CatalogApi(request).syncProducts(buildSyncProductsPayload([product]));
@@ -217,12 +219,13 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('missing product title returns 400', () => {
+    test('missing product title returns 400', { tag: ['@regression'] }, () => {
       expect(cache.missingTitle!.status).toBeGreaterThanOrEqual(400);
       expect(cache.missingTitle!.status).toBeLessThan(500);
     });
 
-    test('missing product description returns 400', async ({ request }) => {
+    test('missing product description returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const product = buildCatalogProduct();
       delete (product as any).description;
       const res = await new CatalogApi(request).syncProducts(buildSyncProductsPayload([product]));
@@ -230,7 +233,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('missing product link returns 400', async ({ request }) => {
+    test('missing product link returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const product = buildCatalogProduct();
       delete (product as any).link;
       const res = await new CatalogApi(request).syncProducts(buildSyncProductsPayload([product]));
@@ -238,7 +242,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('missing product image_link returns 400', async ({ request }) => {
+    test('missing product image_link returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const product = buildCatalogProduct();
       delete (product as any).image_link;
       const res = await new CatalogApi(request).syncProducts(buildSyncProductsPayload([product]));
@@ -246,7 +251,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('missing product brand returns 400', async ({ request }) => {
+    test('missing product brand returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const product = buildCatalogProduct();
       delete (product as any).brand;
       const res = await new CatalogApi(request).syncProducts(buildSyncProductsPayload([product]));
@@ -254,7 +260,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('missing product availability returns 400', async ({ request }) => {
+    test('missing product availability returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const product = buildCatalogProduct();
       delete (product as any).availability;
       const res = await new CatalogApi(request).syncProducts(buildSyncProductsPayload([product]));
@@ -262,7 +269,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('missing product price returns 400', async ({ request }) => {
+    test('missing product price returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const product = buildCatalogProduct();
       delete (product as any).price;
       const res = await new CatalogApi(request).syncProducts(buildSyncProductsPayload([product]));
@@ -272,7 +280,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
   });
 
   test.describe('Negative - Invalid Field Values', () => {
-    test('invalid availability value returns 400', async ({ request }) => {
+    test('invalid availability value returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const res = await new CatalogApi(request).syncProducts(
         buildSyncProductsPayload([buildCatalogProduct({ availability: 'available' as any })]),
       );
@@ -280,7 +289,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('product ID with invalid special characters returns 400', async ({ request }) => {
+    test('product ID with invalid special characters returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const res = await new CatalogApi(request).syncProducts(
         buildSyncProductsPayload([buildCatalogProduct({ id: 'invalid id with spaces!' })]),
       );
@@ -288,7 +298,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('product title exceeds 150 characters returns 400', async ({ request }) => {
+    test('product title exceeds 150 characters returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const res = await new CatalogApi(request).syncProducts(
         buildSyncProductsPayload([buildCatalogProduct({ title: 'A'.repeat(151) })]),
       );
@@ -296,7 +307,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('product ID exceeds 50 characters returns 400', async ({ request }) => {
+    test('product ID exceeds 50 characters returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const res = await new CatalogApi(request).syncProducts(
         buildSyncProductsPayload([buildCatalogProduct({ id: 'a'.repeat(51) })]),
       );
@@ -304,7 +316,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('description with tab character returns 400', async ({ request }) => {
+    test('description with tab character returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const res = await new CatalogApi(request).syncProducts(
         buildSyncProductsPayload([buildCatalogProduct({ description: 'Test\tproduct description' })]),
       );
@@ -312,7 +325,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('invalid link (non-URL) returns 400', async ({ request }) => {
+    test('invalid link (non-URL) returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const res = await new CatalogApi(request).syncProducts(
         buildSyncProductsPayload([buildCatalogProduct({ link: 'not-a-valid-url' })]),
       );
@@ -320,7 +334,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('invalid image_link (non-URL) returns 400', async ({ request }) => {
+    test('invalid image_link (non-URL) returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const res = await new CatalogApi(request).syncProducts(
         buildSyncProductsPayload([buildCatalogProduct({ image_link: 'not-a-valid-url' })]),
       );
@@ -328,7 +343,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('invalid condition value returns 400', async ({ request }) => {
+    test('invalid condition value returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const res = await new CatalogApi(request).syncProducts(
         buildSyncProductsPayload([buildCatalogProduct({ condition: 'excellent' as any })]),
       );
@@ -336,7 +352,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('product rating out of range (>5) returns 400', async ({ request }) => {
+    test('product rating out of range (>5) returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const res = await new CatalogApi(request).syncProducts(
         buildSyncProductsPayload([buildCatalogProduct({ product_rating: 6 })]),
       );
@@ -344,7 +361,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('negative review count returns 400', async ({ request }) => {
+    test('negative review count returns 400', { tag: ['@regression'] }, async ({ request }) => {
+      // inline: needs unique invalid payload
       const res = await new CatalogApi(request).syncProducts(
         buildSyncProductsPayload([buildCatalogProduct({ product_review_count: -1 })]),
       );
@@ -354,15 +372,15 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
   });
 
   test.describe('Business Logic', () => {
-    test('sync product with is_deleted=1 marks as deleted', () => {
+    test('sync product with is_deleted=1 marks as deleted', { tag: ['@regression'] }, () => {
       expect(cache.isDeleted1!.status).toBeLessThan(500);
     });
 
-    test('sync product with is_deleted=0 keeps product active', () => {
+    test('sync product with is_deleted=0 keeps product active', { tag: ['@regression'] }, () => {
       expect(cache.isDeleted0!.status).toBeLessThan(500);
     });
 
-    test('re-syncing same product ID updates existing product (idempotency)', async ({ request }) => {
+    test('re-syncing same product ID updates existing product (idempotency)', { tag: ['@integration'] }, async ({ request }) => {
       const uid = `idempotency_test_${Date.now()}`;
       const api = new CatalogApi(request);
       const r1 = await api.syncProducts(buildSyncProductsPayload([buildCatalogProduct({ id: uid })]));
@@ -374,13 +392,13 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(r1.body.request_id).not.toBe(r2.body.request_id);
     });
 
-    test('sync mix of in_stock and out_of_stock products', () => {
+    test('sync mix of in_stock and out_of_stock products', { tag: ['@regression'] }, () => {
       expect(cache.mixAvailability!.status).toBeLessThan(500);
     });
   });
 
   test.describe('Error Response Validation', () => {
-    test('error response has proper envelope with request_id', () => {
+    test('error response has proper envelope with request_id', { tag: ['@contract'] }, () => {
       const res = cache.emptyProducts!;
       if (res.status >= 400 && res.status < 500) {
         expect(res.body).toHaveProperty('request_id');
@@ -391,7 +409,7 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       }
     });
 
-    test('validation error response includes request_id', () => {
+    test('validation error response includes request_id', { tag: ['@contract'] }, () => {
       const res = cache.missingTitle!;
       if (res.status >= 400 && res.status < 500) {
         expect(res.body).toHaveProperty('request_id');
@@ -400,7 +418,8 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
   });
 
   test.describe('Authorization & Authentication', () => {
-    test('missing x-token returns 400/401/403', async ({ request }) => {
+    test('missing x-token returns 400/401/403', { tag: ['@security'] }, async ({ request }) => {
+      // inline: needs unique invalid headers
       const api = new CatalogApi(request);
       api['defaultHeaders'] = { 'Content-Type': 'application/json', 'Accept': 'application/json' } as any;
       const res = await api.syncProducts(buildSyncProductsPayload());
@@ -408,17 +427,19 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('invalid x-token returns 400/401/403', async ({ request }) => {
+    test('invalid x-token returns 400/401/403', { tag: ['@security'] }, async ({ request }) => {
+      // inline: needs unique invalid headers
       const api = new CatalogApi(request);
       api['defaultHeaders'] = catalogSyncAuthHeaders({ 'x-token': 'invalid_token_xyz' }) as any;
       const res = await api.syncProducts(buildSyncProductsPayload());
       expect([400, 401, 403]).toContain(res.status);
     });
 
-    test('missing x-retailer-id returns 400/401/403', async ({ request }) => {
+    test('missing x-retailer-id returns 400/401/403', { tag: ['@security'] }, async ({ request }) => {
+      // inline: needs unique invalid headers
       const api = new CatalogApi(request);
       api['defaultHeaders'] = {
-        'x-token': process.env['MARKETING_TOKEN'] ?? process.env['BEARER_TOKEN'] ?? '',
+        'x-token': process.env['X_TOKEN'] ?? '',
         'Content-Type': 'application/json', 'Accept': 'application/json',
       } as any;
       const res = await api.syncProducts(buildSyncProductsPayload());
@@ -426,20 +447,20 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
       expect(res.status).toBeLessThan(500);
     });
 
-    test('valid auth headers do not return 401/403', () => {
+    test('valid auth headers do not return 401/403', { tag: ['@regression'] }, () => {
       expect(cache.single!.status).not.toBe(401);
       expect(cache.single!.status).not.toBe(403);
     });
   });
 
   test.describe('Performance', () => {
-    test('single product sync responds within 15s', async ({ request }) => {
+    test('single product sync responds within 15s', { tag: ['@regression'] }, async ({ request }) => {
       const start = Date.now();
       await new CatalogApi(request).syncProducts(buildSyncProductsPayload());
       expect(Date.now() - start).toBeLessThan(15000);
     });
 
-    test('batch of 5 products responds within 15s', async ({ request }) => {
+    test('batch of 5 products responds within 15s', { tag: ['@regression'] }, async ({ request }) => {
       const start = Date.now();
       await new CatalogApi(request).syncProducts(buildSyncProductsPayload(buildBatchProducts(5)));
       expect(Date.now() - start).toBeLessThan(15000);
@@ -447,7 +468,7 @@ test.describe('POST /catalogSyncService/products @smoke @regression @contract @c
   });
 
   test.describe('Idempotency', () => {
-    test('two identical requests produce consistent status codes', async ({ request }) => {
+    test('two identical requests produce consistent status codes', { tag: ['@integration'] }, async ({ request }) => {
       const api = new CatalogApi(request);
       const payload = buildSyncProductsPayload();
       const [r1, r2] = await Promise.all([api.syncProducts(payload), api.syncProducts(payload)]);

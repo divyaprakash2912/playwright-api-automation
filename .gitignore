@@ -5,6 +5,8 @@ dist/
 !.env.example
 allure-results/
 allure-report/
+allure-reports/
+.allure-tmp/
 test-results/
 playwright-report/
 *.log

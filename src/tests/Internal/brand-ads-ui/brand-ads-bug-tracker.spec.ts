@@ -31,7 +31,7 @@ test.describe('BrandAds Bug Tracker @regression @brand-ads', () => {
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('POST /brandAdsUIService/bug-tracker', () => {
-    test('returns 200', () => {
+    test('returns 200', { tag: ['@smoke', '@sanity'] }, () => {
       expect([200, 201, 400]).toContain(reportResponse.status);
     });
     test('response body is defined', () => {
@@ -51,10 +51,10 @@ test.describe('BrandAds Bug Tracker @regression @brand-ads', () => {
   });
 
   test.describe('GET /brandAdsUIService/campaign-issues', () => {
-    test('returns 200 or 404', () => {
+    test('returns 200 or 404', { tag: ['@sanity'] }, () => {
       expect([200, 404, 400]).toContain(fetchIssuesResponse.status);
     });
-    test('response has issues array when successful', () => {
+    test('response has issues array when successful', { tag: ['@contract'] }, () => {
       if (fetchIssuesResponse.status !== 200) return;
       const body = fetchIssuesResponse.body as any;
       expect(body.issues || Array.isArray(body)).toBeTruthy();
@@ -65,7 +65,8 @@ test.describe('BrandAds Bug Tracker @regression @brand-ads', () => {
   });
 
   test.describe('Negative - Bug Tracker', () => {
-    test('report bug without auth', async () => {
+    test('report bug without auth', { tag: ['@security'] }, async () => {
+      // inline: needs unique auth-omitted request
       const res = await api.reportBug(buildBugReportPayload(), { 'Content-Type': 'application/json' });
       expect([401, 403, 400]).toContain(res.status);
     });

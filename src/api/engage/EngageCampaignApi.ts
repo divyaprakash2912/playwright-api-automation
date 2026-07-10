@@ -8,25 +8,23 @@ import type {
   UpdateCampaignStatusPayload,
   FetchCampaignsParams,
 } from '@/models/Engage';
+import { COMMON_HEADERS } from '@/constants/headers';
 import Logger from '@/helpers/Logger';
 
-function engageHeaders(token: string): Record<string, string> {
+const UA_TOKEN = process.env['X_UA_TOKEN'] ?? '';
+const UBID = process.env['X_UBID'] ?? process.env['UBID'] ?? 'unique12345';
+
+function engageHeaders(): Record<string, string> {
   return {
-    'x-ua-token': token,
-    'x-ubid': process.env['X_UBID'] ?? process.env['UBID'] ?? 'unique12345',
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
+    ...COMMON_HEADERS,
+    'x-ua-token': UA_TOKEN,
+    'x-ubid': UBID,
   };
 }
 
 export class EngageCampaignApi extends ApiClient {
   constructor(request: APIRequestContext) {
-    const token =
-      process.env['ENGAGE_TOKEN'] ??
-      process.env['X_UA_TOKEN'] ??
-      process.env['UA_TOKEN'] ??
-      '';
-    super(request, Config.baseUrl, engageHeaders(token));
+    super(request, Config.baseUrl, engageHeaders());
   }
 
   create(payload: CampaignPayload): Promise<ApiResponse> {

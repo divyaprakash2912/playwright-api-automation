@@ -20,7 +20,7 @@ function expectResultWrapper(body: any) {
   expect(typeof body.requestId).toBe('string');
 }
 
-test.describe('POST /reports/v2/advertiser/{id} @smoke @regression @contract @reports', () => {
+test.describe('POST /reports/v2/advertiser/{id} @regression @reports', () => {
   let cachedMinimal: ApiResponse;
   let cachedMetricsOnly: ApiResponse;
   let cachedBothAttrMetrics: ApiResponse;
@@ -73,7 +73,7 @@ test.describe('POST /reports/v2/advertiser/{id} @smoke @regression @contract @re
   });
 
   test.describe('Positive — valid requests', () => {
-    test('minimal payload returns 200 with result wrapper', () => {
+    test('minimal payload returns 200 with result wrapper', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(cachedMinimal, 200, 'syncReport');
       expectResultWrapper(cachedMinimal.body);
     });
@@ -353,7 +353,7 @@ test.describe('POST /reports/v2/advertiser/{id} @smoke @regression @contract @re
     });
   });
 
-  test.describe('Contract — response schema', () => {
+  test.describe('Contract — response schema @contract', () => {
     test('response passes sync report schema', () => {
       assertApiResponse(cachedContractValidation, 200, 'syncReport');
     });
@@ -706,7 +706,7 @@ test.describe('POST /reports/v2/advertiser/{id} @smoke @regression @contract @re
     });
   });
 
-  test.describe('Negative — authentication', () => {
+  test.describe('Negative — authentication @security', () => {
     test('missing auth token returns 400/401/403', async ({ request }) => {
       const api = new ReportApi(request);
       api['defaultHeaders'] = { 'Content-Type': 'application/json' } as any;
@@ -752,7 +752,7 @@ test.describe('POST /reports/v2/advertiser/{id} @smoke @regression @contract @re
     });
   });
 
-  test.describe('Error response format — V2 contract', () => {
+  test.describe('Error response format — V2 contract @contract', () => {
     test('400 error has V2 envelope: error.code + error.message + requestId', async ({ request }) => {
       const res = await new ReportApi(request).syncReport(buildReportPayload({
         resource: 'bad_resource_xyz', date_range: STABLE_DATE,
@@ -1110,7 +1110,7 @@ test.describe('POST /reports/v2/advertiser/{id} @smoke @regression @contract @re
     });
   });
 
-  test.describe('Edge cases and security', () => {
+  test.describe('Edge cases and security @security', () => {
     const BD = STABLE_DATE;
 
     test('path traversal in resource does not return 500', async ({ request }) => {
@@ -1250,7 +1250,7 @@ test.describe('POST /reports/v2/advertiser/{id} @smoke @regression @contract @re
       });
     });
 
-    test.describe('Contract — response schema', () => {
+    test.describe('Contract — response schema @contract', () => {
       test('response passes help schema', () => {
         assertApiResponse(helpContract, 200, 'helpReport');
       });
@@ -1292,7 +1292,7 @@ test.describe('POST /reports/v2/advertiser/{id} @smoke @regression @contract @re
       });
     });
 
-    test.describe('Authentication', () => {
+    test.describe('Authentication @security', () => {
       test('missing auth token returns 400/401/403', async ({ request }) => {
         const api = new ReportApi(request);
         api['defaultHeaders'] = { 'Content-Type': 'application/json' } as any;

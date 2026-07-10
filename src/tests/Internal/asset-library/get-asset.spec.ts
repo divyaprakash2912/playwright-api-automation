@@ -11,7 +11,7 @@ import {
 const BASE_URL = process.env.BASE_URL ?? 'http://test.onlinesales.ai';
 
 test.describe('GET /asset-library/assets/{assetId} — Get Asset', () => {
-  test.describe('Positive Tests — Valid Asset Retrieval @smoke @contract @asset-library', () => {
+  test.describe('Positive Tests — Valid Asset Retrieval @contract @asset-library', () => {
     let validAssetResponse: ApiResponse;
     let imageAssetResponse: ApiResponse;
     let videoAssetResponse: ApiResponse;
@@ -62,7 +62,7 @@ test.describe('GET /asset-library/assets/{assetId} — Get Asset', () => {
       testCache.clear();
     });
 
-    test('GA-P01: Retrieve asset by valid ID returns 200', () => {
+    test('GA-P01: Retrieve asset by valid ID returns 200', { tag: ['@smoke', '@sanity'] }, () => {
       if (!validAssetResponse) test.skip();
       assertApiResponse(validAssetResponse, 200, 'asset');
     });

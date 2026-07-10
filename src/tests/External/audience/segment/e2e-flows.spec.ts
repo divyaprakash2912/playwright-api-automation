@@ -3,10 +3,10 @@ import type { ApiResponse } from '@/fixtures/apiFixture';
 import { AudienceSegmentApi } from '@/api/audience/AudienceSegmentApi';
 import { buildAudienceSegmentPayload, buildUploadAudiencePayload, buildEstimateReachPayload, buildActivityDefinition, buildAttributeDefinition, buildCsvContent } from '@/factories/AudienceFactory';
 
-test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
+test.describe('Audience Segment E2E Flows @regression @audience', () => {
   test.afterAll(() => { testCache.clear(); });
 
-  test('UF-01: Create -> List -> Get -> Estimate complete flow', async ({ request }) => {
+  test('UF-01: Create -> List -> Get -> Estimate complete flow', { tag: ['@smoke', '@sanity', '@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const createRes = await api.create(buildAudienceSegmentPayload());
     if (createRes.status !== 200 && createRes.status !== 201) return;
@@ -25,7 +25,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     await api.delete(segmentId);
   });
 
-  test('UF-02: Create -> Upload -> Get (poll)', async ({ request }) => {
+  test('UF-02: Create -> Upload -> Get (poll)', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const createRes = await api.create(buildAudienceSegmentPayload());
     if (createRes.status !== 200 && createRes.status !== 201) return;
@@ -41,7 +41,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     await api.delete(segmentId);
   });
 
-  test('UF-03: Create multiple segments -> List with pagination', async ({ request }) => {
+  test('UF-03: Create multiple segments -> List with pagination', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const segmentIds: string[] = [];
     for (let i = 0; i < 3; i++) {
@@ -63,7 +63,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     }
   });
 
-  test('UF-04: Create hidden -> Verify -> Update visibility -> Verify visible', async ({ request }) => {
+  test('UF-04: Create hidden -> Verify -> Update visibility -> Verify visible', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const createRes = await api.create(buildAudienceSegmentPayload({ is_visible: false }));
     if (createRes.status !== 200 && createRes.status !== 201) return;
@@ -76,7 +76,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     await api.delete(segmentId);
   });
 
-  test('UF-05: Create -> Upload -> Replace upload -> Estimate', async ({ request }) => {
+  test('UF-05: Create -> Upload -> Replace upload -> Estimate', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const createRes = await api.create(buildAudienceSegmentPayload());
     if (createRes.status !== 200 && createRes.status !== 201) return;
@@ -95,7 +95,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     await api.delete(segmentId);
   });
 
-  test('UF-06: Create activity segment -> Upload -> Estimate', async ({ request }) => {
+  test('UF-06: Create activity segment -> Upload -> Estimate', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const createRes = await api.create(buildAudienceSegmentPayload({
       audience_type: 'ACTIVITY',
@@ -126,7 +126,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     expect([200, 202]).toContain(res.status);
   });
 
-  test('UF-09: Create -> Upload MAID data -> Estimate', async ({ request }) => {
+  test('UF-09: Create -> Upload MAID data -> Estimate', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const createRes = await api.create(buildAudienceSegmentPayload());
     if (createRes.status !== 200 && createRes.status !== 201) return;
@@ -144,7 +144,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     await api.delete(segmentId);
   });
 
-  test('UF-10: Create visible + hidden -> List verify filter', async ({ request }) => {
+  test('UF-10: Create visible + hidden -> List verify filter', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const [visible, hidden] = await Promise.all([
       api.create(buildAudienceSegmentPayload({ name: `e2e_visible_${Date.now()}` })),
@@ -158,7 +158,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     expect([200, 201]).toContain(visible.status);
   });
 
-  test('UF-11: Full lifecycle — Create -> Get -> Upload -> Poll -> Estimate -> Delete', async ({ request }) => {
+  test('UF-11: Full lifecycle — Create -> Get -> Upload -> Poll -> Estimate -> Delete', { tag: ['@sanity', '@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const createRes = await api.create(buildAudienceSegmentPayload());
     if (createRes.status !== 200 && createRes.status !== 201) return;
@@ -190,7 +190,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     }
   });
 
-  test('UF-13: Create -> Upload -> GET multiple times', async ({ request }) => {
+  test('UF-13: Create -> Upload -> GET multiple times', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const createRes = await api.create(buildAudienceSegmentPayload());
     if (createRes.status !== 200 && createRes.status !== 201) return;
@@ -206,7 +206,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     await api.delete(segmentId);
   });
 
-  test('UF-14: Create segment with description -> verify in GET', async ({ request }) => {
+  test('UF-14: Create segment with description -> verify in GET', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const desc = `E2E description test ${Date.now()}`;
     const createRes = await api.create(buildAudienceSegmentPayload({ description: desc }));
@@ -227,7 +227,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     expect([400, 404]).toContain(res.status);
   });
 
-  test('UF-16: Create -> List with filter by name prefix', async ({ request }) => {
+  test('UF-16: Create -> List with filter by name prefix', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     const prefix = `e2e_prefix_${Date.now()}`;
     const createRes = await api.create(buildAudienceSegmentPayload({ name: prefix }));
@@ -239,7 +239,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     if (segmentId) await api.delete(segmentId);
   });
 
-  test('UF-17: Rapid create and delete cycle', async ({ request }) => {
+  test('UF-17: Rapid create and delete cycle', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     for (let i = 0; i < 3; i++) {
       const createRes = await api.create(buildAudienceSegmentPayload({ name: `e2e_rapid_${Date.now()}_${i}` }));
@@ -249,7 +249,7 @@ test.describe('Audience Segment E2E Flows @smoke @regression @audience', () => {
     }
   });
 
-  test('UF-18: Create -> Upload with different audience types', async ({ request }) => {
+  test('UF-18: Create -> Upload with different audience types', { tag: ['@integration'] }, async ({ request }) => {
     const api = new AudienceSegmentApi(request);
     for (const audienceType of ['USER_INFO', 'HASHED_EMAIL']) {
       const createRes = await api.create(buildAudienceSegmentPayload({ name: `e2e_audtype_${audienceType}_${Date.now()}` }));

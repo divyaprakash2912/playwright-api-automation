@@ -8,7 +8,7 @@ const DID = process.env['DEFAULT_ADVERTISER_ID'] ?? '';
 
 test.describe('POST /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{campaign_id}/publish @integration @marketing', () => {
   test.describe('Happy Path @functional', () => {
-    test('create campaign → publish → verify status', async ({ request }) => {
+    test('create campaign → publish → verify status', { tag: ['@smoke', '@sanity', '@integration'] }, async ({ request }) => {
       test.setTimeout(90000); // create+adgroup+publish+delete on QA can each take 10-55s
       const api = new CampaignApi(request);
       const adGroupApi = new AdGroupApi(request);
@@ -28,7 +28,7 @@ test.describe('POST /marketing/v2/advertiser/{id}/sponsored_display/campaigns/{c
   });
 
   test.describe('Negative @regression', () => {
-    test('publishing non-existent campaign returns 400/404', async ({ request }) => {
+    test('publishing non-existent campaign returns 400/404', { tag: ['@contract'] }, async ({ request }) => {
       const api = new CampaignApi(request);
       const res = await api.publish(DID, 999999999);
       expect([400, 404]).toContain(res.status);

@@ -260,7 +260,7 @@ export function brandAdsAuthHeaders(
 ): Record<string, string> {
   return {
     'Content-Type': 'application/json',
-    'x-token':      process.env['BRAND_ADS_TOKEN']  ?? '',
+    'x-token':      process.env['X_TOKEN']  ?? '',
     'x-ubid':       process.env['BRAND_ADS_UBID']   ?? process.env['X_UBID'] ?? process.env['UBID'] ?? '',
     ...overrides,
   };

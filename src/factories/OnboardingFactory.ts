@@ -6,10 +6,7 @@ import type {
   StatusQuery,
 } from '@/models/Onboarding';
 
-const UA_TOKEN =
-  process.env['UA_TOKEN'] ??
-  process.env['USER_TAGGING_UA_TOKEN'] ??
-  '3a0a3d0872605fcdf315a4845947d272';
+const UA_TOKEN = process.env['X_UA_TOKEN'] ?? '3a0a3d0872605fcdf315a4845947d272';
 const UBID = process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? 'unique12345';
 
 // ---------------------------------------------------------------------------

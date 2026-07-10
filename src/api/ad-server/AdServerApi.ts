@@ -4,8 +4,8 @@ import { AD_SERVER_ENDPOINTS } from '@/constants/endpoints';
 import Logger from '@/helpers/Logger';
 
 const AD_SERVER_URL = process.env['AD_SERVER_URL'] ?? '';
-const AUTH_TOKEN    = process.env['AD_SERVER_X_TOKEN'] ?? '';
-const C2O_AUTH_TOKEN = process.env['AD_SERVER_AUTH_TOKEN'] ?? '';
+const AUTH_TOKEN    = process.env['X_TOKEN'] ?? '';
+const C2O_AUTH_TOKEN = process.env['X_TOKEN'] ?? '';
 const RETAILER_ID   = process.env['AD_SERVER_RETAILER_ID'] ?? '';
 const CLI_UBID      = process.env['AD_SERVER_CLI_UBID'] ?? '';
 

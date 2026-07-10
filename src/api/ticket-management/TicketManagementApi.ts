@@ -2,6 +2,7 @@ import { APIRequestContext } from '@playwright/test';
 import { ApiClient, ApiResponse } from '@/clients/ApiClient';
 import { Config } from '@/config/config';
 import type { CreateContactPayload, ContactQuery } from '@/models/TicketManagement';
+import { COMMON_HEADERS } from '@/constants/headers';
 import Logger from '@/helpers/Logger';
 
 const TICKET_ENDPOINTS = {
@@ -11,12 +12,14 @@ const TICKET_ENDPOINTS = {
   DELETE_CONTACT: '/ticketManagementService/contact/delete',
 } as const;
 
+const UA_TOKEN = process.env['X_UA_TOKEN'] ?? '';
+const UBID = process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? 'unique12345';
+
 function ticketHeaders(): Record<string, string> {
   return {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-    'x-ua-token': process.env['UA_TOKEN'] ?? process.env['USER_TAGGING_UA_TOKEN'] ?? '',
-    'x-ubid': process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? 'unique12345',
+    ...COMMON_HEADERS,
+    'x-ua-token': UA_TOKEN,
+    'x-ubid': UBID,
   };
 }
 

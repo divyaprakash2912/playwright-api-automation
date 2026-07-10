@@ -7,7 +7,7 @@ import {
   buildProductCountPayload, buildSaveTargetingSettingsPayload,
 } from '@/factories/BrandAdsFactory';
 
-test.describe('Brand Ads Targeting & Creatives @smoke @regression @brand-ads', () => {
+test.describe('Brand Ads Targeting & Creatives @regression @brand-ads', () => {
   let api: BrandAdsApi;
 
   let productTargeting: ApiResponse | undefined;
@@ -55,7 +55,7 @@ test.describe('Brand Ads Targeting & Creatives @smoke @regression @brand-ads', (
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('Product Targeting', () => {
-    test('returns 200', () => { expect(productTargeting?.status).toBe(200); });
+    test('returns 200', { tag: ['@smoke', '@sanity'] }, () => { expect(productTargeting?.status).toBe(200); });
     test('fetch with different limit', async () => {
       const res = await api.fetchProductTargeting(buildFetchQuery({ limit: 5 }));
       expect([200, 400]).toContain(res.status);
@@ -91,7 +91,7 @@ test.describe('Brand Ads Targeting & Creatives @smoke @regression @brand-ads', (
   });
 
   test.describe('Save Targeting Settings', () => {
-    test('returns 200', () => { expect(saveSettings?.status).toBe(200); });
+    test('returns 200', { tag: ['@smoke', '@sanity'] }, () => { expect(saveSettings?.status).toBe(200); });
   });
 
   test.describe('Creatives Inventory', () => {

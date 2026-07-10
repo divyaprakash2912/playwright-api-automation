@@ -48,7 +48,7 @@ test.afterAll(async ({ request }) => {
   testCache.clear();
 });
 
-test.describe('POST /creativeUploadService/upload — Creative Upload @smoke @regression @internal @creative-upload', () => {
+test.describe('POST /creativeUploadService/upload — Creative Upload @regression @internal @creative-upload', () => {
   test.describe('Positive Cases — Valid Uploads', () => {
     let allFieldsResponse: ApiResponse;
     let requiredFieldsResponse: ApiResponse;
@@ -151,7 +151,7 @@ test.describe('POST /creativeUploadService/upload — Creative Upload @smoke @re
       cleanupFiles.forEach(fp => { if (fs.existsSync(fp)) fs.unlinkSync(fp); });
     });
 
-    test('CU_001: All valid fields in the request @smoke @contract', () => {
+    test('CU_001: All valid fields in the request @smoke @sanity @contract', () => {
       assertApiResponse(allFieldsResponse, 200, 'creativeUpload');
       expect(Array.isArray(allFieldsResponse.body.creatives)).toBe(true);
       expect(allFieldsResponse.body.creatives.length).toBeGreaterThan(0);

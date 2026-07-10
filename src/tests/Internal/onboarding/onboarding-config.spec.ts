@@ -15,7 +15,7 @@ import '@/data/schemas/registry';
 const BASE_URL = process.env.BASE_URL ?? 'http://test.onlinesales.ai';
 
 test.describe('OnBoarding Service API @onboarding', () => {
-  test.describe('POST /sellerConfig — Feature Flags @smoke @contract', () => {
+  test.describe('POST /sellerConfig — Feature Flags', () => {
     let basicResponse: ApiResponse;
     let platinumResponse: ApiResponse;
     let goldResponse: ApiResponse;
@@ -42,24 +42,24 @@ test.describe('OnBoarding Service API @onboarding', () => {
 
     test.afterAll(() => { testCache.clear(); });
 
-    test('FC_001: Create config with all tiers returns 200', () => {
+    test('FC_001: Create config with all tiers returns 200', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(basicResponse, 200, 'sellerConfig');
       expect(basicResponse.body.clientId).toBeDefined();
     });
 
-    test('FC_002: PLATINUM flags saved correctly', () => {
+    test('FC_002: PLATINUM flags saved correctly', { tag: ['@contract'] }, () => {
       assertApiResponse(platinumResponse, 200, 'sellerConfig');
       expect(platinumResponse.body.packageDetails?.PLATINUM?.creatingMultipleCampaigns).toBe(true);
       expect(platinumResponse.body.packageDetails?.PLATINUM?.productExclusion).toBe(false);
     });
 
-    test('FC_003: GOLD flags saved correctly', () => {
+    test('FC_003: GOLD flags saved correctly', { tag: ['@contract'] }, () => {
       assertApiResponse(goldResponse, 200, 'sellerConfig');
       expect(goldResponse.body.packageDetails?.GOLD?.creatingMultipleCampaigns).toBe(false);
       expect(goldResponse.body.packageDetails?.GOLD?.productExclusion).toBe(true);
     });
 
-    test('FC_004: SILVER tier flags', async ({ request }) => {
+    test('FC_004: SILVER tier flags', { tag: ['@contract'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.createConfig(buildOnboardingConfigPayload({
         packageDetails: { SILVER: { app_level_showAnnouncement: true, app_level_showRating: false } },
@@ -67,7 +67,7 @@ test.describe('OnBoarding Service API @onboarding', () => {
       assertApiResponse(res, 200, 'sellerConfig');
     });
 
-    test('FC_005: BETA tier flags', async ({ request }) => {
+    test('FC_005: BETA tier flags', { tag: ['@contract'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.createConfig(buildOnboardingConfigPayload({
         packageDetails: { BETA: { performance_dashboard_enable: true } },
@@ -75,7 +75,7 @@ test.describe('OnBoarding Service API @onboarding', () => {
       assertApiResponse(res, 200, 'sellerConfig');
     });
 
-    test('FC_006: Response includes timestamps', () => {
+    test('FC_006: Response includes timestamps', { tag: ['@contract'] }, () => {
       if (basicResponse.body.creationDate) {
         expect(new Date(basicResponse.body.creationDate).getTime()).toBeGreaterThan(0);
       }
@@ -84,7 +84,7 @@ test.describe('OnBoarding Service API @onboarding', () => {
       }
     });
 
-    test('FC_007: Metadata preserved in response', async ({ request }) => {
+    test('FC_007: Metadata preserved in response', { tag: ['@contract'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.createConfig(buildOnboardingConfigPayload({ metadata: { source: 'test', version: '1.0' } }));
       assertApiResponse(res, 200, 'sellerConfig');
@@ -92,7 +92,7 @@ test.describe('OnBoarding Service API @onboarding', () => {
       expect(res.body.metadata?.version).toBe('1.0');
     });
 
-    test('FC_010: Response includes package tier', () => {
+    test('FC_010: Response includes package tier', { tag: ['@contract'] }, () => {
       expect(['PLATINUM', 'GOLD', 'SILVER', 'BETA']).toContain(basicResponse.body.package);
     });
   });
@@ -134,8 +134,8 @@ test.describe('OnBoarding Service API @onboarding', () => {
     test('FC_025: clientId as string returns 422', testInvalidField((p) => { p.clientId = '1234698'; }));
   });
 
-  test.describe('POST /sellerConfig — Package Tier Validation @contract', () => {
-    test('FC_031: All four tiers processed', async ({ request }) => {
+  test.describe('POST /sellerConfig — Package Tier Validation', () => {
+    test('FC_031: All four tiers processed', { tag: ['@contract'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       for (const tier of ['PLATINUM', 'GOLD', 'SILVER', 'BETA'] as const) {
         const res = await api.createConfig(buildOnboardingConfigPayload({
@@ -145,7 +145,7 @@ test.describe('OnBoarding Service API @onboarding', () => {
       }
     });
 
-    test('FC_032: Mixed tiers in single request', async ({ request }) => {
+    test('FC_032: Mixed tiers in single request', { tag: ['@contract'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.createConfig(buildOnboardingConfigPayload({
         packageDetails: {
@@ -192,7 +192,7 @@ test.describe('OnBoarding Service API @onboarding', () => {
     });
   });
 
-  test.describe('GET /sellerConfig — Retrieve @smoke @contract', () => {
+  test.describe('GET /sellerConfig — Retrieve', () => {
     let getResponse: ApiResponse;
     let platinumGetResponse: ApiResponse;
 
@@ -214,32 +214,32 @@ test.describe('OnBoarding Service API @onboarding', () => {
       }
     });
 
-    test('FC_041: Get config returns 200', () => {
+    test('FC_041: Get config returns 200', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       if (!getResponse) return;
       assertApiResponse(getResponse, 200, 'sellerConfig');
     });
 
-    test('FC_043: Response has required fields', () => {
+    test('FC_043: Response has required fields', { tag: ['@contract'] }, () => {
       if (!getResponse) return;
       expect(getResponse.body.packageDetails).toBeDefined();
       expect(getResponse.body.userId).toBeDefined();
     });
 
-    test('FC_044: GET preserves boolean flag values', () => {
+    test('FC_044: GET preserves boolean flag values', { tag: ['@contract'] }, () => {
       if (!platinumGetResponse) return;
       assertApiResponse(platinumGetResponse, 200, 'sellerConfig');
       expect(platinumGetResponse.body.packageDetails?.PLATINUM?.creatingMultipleCampaigns).toBe(true);
       expect(platinumGetResponse.body.packageDetails?.PLATINUM?.productExclusion).toBe(false);
     });
 
-    test('FC_045: Timestamps are valid ISO format', () => {
+    test('FC_045: Timestamps are valid ISO format', { tag: ['@contract'] }, () => {
       if (!getResponse) return;
       if (getResponse.body.creationDate) {
         expect(() => new Date(getResponse.body.creationDate)).not.toThrow();
       }
     });
 
-    test('FC_047: Multiple GET requests return same data', async ({ request }) => {
+    test('FC_047: Multiple GET requests return same data', { tag: ['@contract', '@integration'] }, async ({ request }) => {
       if (!getResponse) return;
       const api = new OnboardingApi(request);
       const clientId = getResponse.body?.clientId;
@@ -328,27 +328,27 @@ test.describe('OnBoarding Service API @onboarding', () => {
   });
 
   test.describe('POST /assignPackageReport — Assign Reports', () => {
-    test('PR_001: Assign report returns 200', async ({ request }) => {
+    test('PR_001: Assign report returns 200', { tag: ['@smoke'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.assignReport(buildOnboardingReportPayload());
       expect([200, 201, 404, 503]).toContain(res.status);
     });
   });
 
-  test.describe('PUT /sellerConfig — Update Config @smoke @contract', () => {
-    test('Update returns 200', async ({ request }) => {
+  test.describe('PUT /sellerConfig — Update Config', () => {
+    test('Update returns 200', { tag: ['@smoke'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.updateConfig(buildOnboardingConfigPayload());
       expect([200, 201, 404, 503]).toContain(res.status);
     });
 
-    test('Update with only metadata change', async ({ request }) => {
+    test('Update with only metadata change', { tag: ['@regression'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.updateConfig(buildOnboardingConfigPayload({ metadata: { source: 'updated', version: '2.0' } }));
       expect([200, 400, 404]).toContain(res.status);
     });
 
-    test('Update with empty payload returns 4xx', async ({ request }) => {
+    test('Update with empty payload returns 4xx', { tag: ['@regression'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.updateConfig({} as any);
       expect(res.status).toBeGreaterThanOrEqual(400);
@@ -384,19 +384,19 @@ test.describe('OnBoarding Service API @onboarding', () => {
   });
 
   test.describe('POST & GET /status — Status Management', () => {
-    test('ST_001: Update status returns 200', async ({ request }) => {
+    test('ST_001: Update status returns 200', { tag: ['@smoke'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.updateStatus(buildStatusUpdatePayload());
       expect([200, 201, 404, 503]).toContain(res.status);
     });
 
-    test('ST_002: Get status returns 200', async ({ request }) => {
+    test('ST_002: Get status returns 200', { tag: ['@smoke'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.getStatus(buildStatusQuery());
       expect([200, 404, 503]).toContain(res.status);
     });
 
-    test('ST_003: Update with different status values', async ({ request }) => {
+    test('ST_003: Update with different status values', { tag: ['@regression'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       for (const status of ['VERIFICATION', 'ACTIVE', 'SUSPENDED'] as const) {
         const res = await api.updateStatus(buildStatusUpdatePayload({ status }));
@@ -404,25 +404,25 @@ test.describe('OnBoarding Service API @onboarding', () => {
       }
     });
 
-    test('ST_004: Update status with invalid value returns 4xx', async ({ request }) => {
+    test('ST_004: Update status with invalid value returns 4xx', { tag: ['@regression'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.updateStatus(buildStatusUpdatePayload({ status: 'INVALID_STATUS' as any }));
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('ST_005: Update status with empty sellerId returns 4xx', async ({ request }) => {
+    test('ST_005: Update status with empty sellerId returns 4xx', { tag: ['@regression'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.updateStatus(buildStatusUpdatePayload({ sellerId: '' }));
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('ST_006: Get status with non-existent sellerId returns 4xx', async ({ request }) => {
+    test('ST_006: Get status with non-existent sellerId returns 4xx', { tag: ['@regression'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.getStatus(buildStatusQuery({ sellerId: 'NONEXISTENT_SELLER' }));
       expect(res.status).toBeGreaterThanOrEqual(400);
     });
 
-    test('ST_007: Get status without history', async ({ request }) => {
+    test('ST_007: Get status without history', { tag: ['@regression'] }, async ({ request }) => {
       const api = new OnboardingApi(request);
       const res = await api.getStatus(buildStatusQuery({ includeHistory: false }));
       expect([200, 400, 404]).toContain(res.status);

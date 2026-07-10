@@ -5,14 +5,14 @@ const BASE_URL = process.env['BASE_URL'] ?? 'https://test.onlinesales.ai';
 
 function engageHeaders(): Record<string, string> {
   return {
-    'x-ua-token': process.env['ENGAGE_TOKEN'] ?? process.env['X_UA_TOKEN'] ?? process.env['UA_TOKEN'] ?? 'test-token',
+    'x-ua-token': process.env['X_UA_TOKEN'] ?? 'test-token',
     'x-ubid': process.env['X_UBID'] ?? process.env['UBID'] ?? 'unique12345',
     'Content-Type': 'application/json',
     Accept: 'application/json',
   };
 }
 
-test.describe('Engage Service Utility Endpoints @smoke @regression @internal @engage', () => {
+test.describe('Engage Service Utility Endpoints @regression @internal @engage', () => {
   test.describe('GET /engageService/ping', () => {
     let pingResponse: { status: number; body: Record<string, unknown> };
     let pingNoAuthResponse: { status: number; body: Record<string, unknown> };
@@ -31,17 +31,17 @@ test.describe('Engage Service Utility Endpoints @smoke @regression @internal @en
       });
     });
 
-    test('should return health status @contract', () => {
+    test('should return health status', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       expect(pingResponse.status).toBe(200);
       expect(pingResponse.body.health).toBe('ok!');
     });
 
-    test('should work without authentication headers @contract', () => {
+    test('should work without authentication headers', { tag: ['@contract'] }, () => {
       expect(pingNoAuthResponse.status).toBe(200);
       expect(pingNoAuthResponse.body.health).toBe('ok!');
     });
 
-    test('should support JSON query parameter', async ({ request }) => {
+    test('should support JSON query parameter', { tag: ['@regression'] }, async ({ request }) => {
       const url = `${BASE_URL}${ENGAGE_ENDPOINTS.PING}?jsonQuery=${encodeURIComponent(JSON.stringify({ application: 'iristestApplication' }))}`;
       const res = await request.get(url);
       expect(res.status()).toBe(200);
@@ -49,13 +49,13 @@ test.describe('Engage Service Utility Endpoints @smoke @regression @internal @en
       expect(body.health).toBe('ok!');
     });
 
-    test('should handle missing jsonQuery parameter', async ({ request }) => {
+    test('should handle missing jsonQuery parameter', { tag: ['@regression'] }, async ({ request }) => {
       const url = `${BASE_URL}${ENGAGE_ENDPOINTS.PING}`;
       const res = await request.get(url);
       expect([200, 400]).toContain(res.status());
     });
 
-    test('should respond quickly @performance', async ({ request }) => {
+    test('should respond quickly', { tag: ['@performance'] }, async ({ request }) => {
       const url = `${BASE_URL}${ENGAGE_ENDPOINTS.PING}?jsonQuery=${encodeURIComponent(JSON.stringify({ application: 'test' }))}`;
       const start = Date.now();
       await request.get(url);
@@ -64,7 +64,7 @@ test.describe('Engage Service Utility Endpoints @smoke @regression @internal @en
   });
 
   test.describe('Invalid Endpoints', () => {
-    test('should return 404 for non-existent endpoint @contract', async ({ request }) => {
+    test('should return 404 for non-existent endpoint', { tag: ['@contract'] }, async ({ request }) => {
       const url = `${BASE_URL}/engageService/campaignT`;
       const res = await request.get(url, { headers: engageHeaders() });
       expect(res.status()).toBe(404);
@@ -72,13 +72,13 @@ test.describe('Engage Service Utility Endpoints @smoke @regression @internal @en
       expect(body).toHaveProperty('error');
     });
 
-    test('should return ERROR_NOT_FOUND for invalid paths', async ({ request }) => {
+    test('should return ERROR_NOT_FOUND for invalid paths', { tag: ['@contract'] }, async ({ request }) => {
       const url = `${BASE_URL}/engageService/invalidResource`;
       const res = await request.get(url, { headers: engageHeaders() });
       expect(res.status()).toBe(404);
     });
 
-    test('should include requestId in error response', async ({ request }) => {
+    test('should include requestId in error response', { tag: ['@contract'] }, async ({ request }) => {
       const url = `${BASE_URL}/engageService/nonexistent`;
       const res = await request.get(url, { headers: engageHeaders() });
       expect(res.status()).toBe(404);
@@ -91,24 +91,24 @@ test.describe('Engage Service Utility Endpoints @smoke @regression @internal @en
     const campaignUrl = `${BASE_URL}${ENGAGE_ENDPOINTS.CREATE_CAMPAIGN}`;
     const fetchUrl = `${BASE_URL}${ENGAGE_ENDPOINTS.FETCH_CAMPAIGNS}?jsonQuery=${encodeURIComponent(JSON.stringify({ entityId: 303, entityType: 'AGENCY' }))}`;
 
-    test('should reject PATCH on campaign endpoint', async ({ request }) => {
+    test('should reject PATCH on campaign endpoint', { tag: ['@contract'] }, async ({ request }) => {
       const res = await request.patch(campaignUrl, { headers: engageHeaders(), data: { test: 'data' } });
       expect([405, 404, 400]).toContain(res.status());
     });
 
-    test('should reject GET on campaign creation', async ({ request }) => {
+    test('should reject GET on campaign creation', { tag: ['@contract'] }, async ({ request }) => {
       const res = await request.get(campaignUrl, { headers: engageHeaders() });
       expect([405, 404, 400]).toContain(res.status());
     });
 
-    test('should reject DELETE on campaign fetch', async ({ request }) => {
+    test('should reject DELETE on campaign fetch', { tag: ['@contract'] }, async ({ request }) => {
       const res = await request.delete(fetchUrl, { headers: engageHeaders() });
       expect([405, 404, 400]).toContain(res.status());
     });
   });
 
   test.describe('Content Type Handling', () => {
-    test('should handle JSON content type correctly', async ({ request }) => {
+    test('should handle JSON content type correctly', { tag: ['@contract'] }, async ({ request }) => {
       const url = `${BASE_URL}${ENGAGE_ENDPOINTS.PING}?jsonQuery=${encodeURIComponent(JSON.stringify({ application: 'test' }))}`;
       const res = await request.get(url, { headers: { ...engageHeaders(), 'Content-Type': 'application/json' } });
       expect(res.status()).toBe(200);
@@ -118,7 +118,7 @@ test.describe('Engage Service Utility Endpoints @smoke @regression @internal @en
   });
 
   test.describe('Security Headers', () => {
-    test('should include x-content-type-options header', async ({ request }) => {
+    test('should include x-content-type-options header', { tag: ['@contract'] }, async ({ request }) => {
       const url = `${BASE_URL}${ENGAGE_ENDPOINTS.PING}?jsonQuery=${encodeURIComponent(JSON.stringify({ application: 'test' }))}`;
       const res = await request.get(url);
       expect(res.status()).toBe(200);
@@ -126,7 +126,7 @@ test.describe('Engage Service Utility Endpoints @smoke @regression @internal @en
       expect(h['x-content-type-options']).toBe('nosniff');
     });
 
-    test('should include x-frame-options header', async ({ request }) => {
+    test('should include x-frame-options header', { tag: ['@contract'] }, async ({ request }) => {
       const url = `${BASE_URL}${ENGAGE_ENDPOINTS.PING}?jsonQuery=${encodeURIComponent(JSON.stringify({ application: 'test' }))}`;
       const res = await request.get(url);
       expect(res.status()).toBe(200);
@@ -134,7 +134,7 @@ test.describe('Engage Service Utility Endpoints @smoke @regression @internal @en
       expect(h['x-frame-options']).toBeTruthy();
     });
 
-    test('should return no-cache directive', async ({ request }) => {
+    test('should return no-cache directive', { tag: ['@contract'] }, async ({ request }) => {
       const url = `${BASE_URL}${ENGAGE_ENDPOINTS.PING}?jsonQuery=${encodeURIComponent(JSON.stringify({ application: 'test' }))}`;
       const res = await request.get(url);
       expect(res.status()).toBe(200);
@@ -142,7 +142,7 @@ test.describe('Engage Service Utility Endpoints @smoke @regression @internal @en
       expect(cc).toContain('no-cache');
     });
 
-    test('should include HSTS header', async ({ request }) => {
+    test('should include HSTS header', { tag: ['@contract'] }, async ({ request }) => {
       const url = `${BASE_URL}${ENGAGE_ENDPOINTS.PING}?jsonQuery=${encodeURIComponent(JSON.stringify({ application: 'test' }))}`;
       const res = await request.get(url);
       expect(res.status()).toBe(200);

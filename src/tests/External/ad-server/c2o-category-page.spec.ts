@@ -23,7 +23,7 @@ test.beforeAll(async ({ request }) => {
 
 test.afterAll(() => { testCache.clear(); });
 
-test.describe('Happy Path @ad-server @smoke @regression', () => {
+test.describe('Happy Path @ad-server @regression', () => {
   test('returns 200 with ads, banners and products arrays @smoke', () => {
     assertApiResponse(validResponse, 200, 'adServerResponse');
     expect(Array.isArray(validResponse.body.ads)).toBe(true);

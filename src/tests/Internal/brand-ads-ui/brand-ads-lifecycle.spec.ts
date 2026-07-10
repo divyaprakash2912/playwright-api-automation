@@ -9,7 +9,7 @@ import {
   buildSaveInventoryConfigPayload, buildFetchQuery, buildAssignReviewerPayload,
 } from '@/factories/BrandAdsFactory';
 
-test.describe('Brand Ads Lifecycle @smoke @regression @brand-ads', () => {
+test.describe('Brand Ads Lifecycle @regression @integration @brand-ads', () => {
   let api: BrandAdsApi;
   let campaignId: string | number | undefined;
   let templateId: string | number | undefined;
@@ -84,7 +84,7 @@ test.describe('Brand Ads Lifecycle @smoke @regression @brand-ads', () => {
   });
 
   test.describe('Campaign', () => {
-    test('get by id returns 200', () => { expect(campaignGet?.status).toBe(200); });
+    test('get by id returns 200', { tag: ['@smoke', '@sanity'] }, () => { expect(campaignGet?.status).toBe(200); });
     test('update returns 200', () => { expect(campaignUpdate?.status).toBe(200); });
     test('assign reviewer returns 200', () => { expect(reviewerAssign?.status).toBe(200); });
 

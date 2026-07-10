@@ -12,6 +12,8 @@ Playwright + TypeScript API automation framework covering these domains:
 - **external/catalog** — product catalog sync
 - **external/ad-server** — tagged product ads, category page, search page
 - **external/reports** — async reports, sync reports, job status
+- **mobile/trackm** — TrackM event tracking (all events, CAPI, batch, appsflyer, c2o, optout, audience tsegment) via `TrackmApi` at `https://t.o-s.io`
+- **mobile/display-ads** — BSDA (Brand Sponsored Display Ads) campaign, adgroup, creative, targeting CRUD via `DisplayAdsApi` at `https://demo-ba.o-s.io/v2/bsda`
 
 Stack: Playwright, TypeScript, Allure, pnpm, JSON Schema validation via `ajv`.
 
@@ -180,6 +182,32 @@ Located at `.github/workflows/ci.yml`. Runs on push/PR to main:
 - `test-smoke`: runs `@smoke`-tagged tests against QA (requires secrets)
 
 Run locally: `ENV=qa npx playwright test --grep @smoke`
+
+### Tag precision — current stats
+
+Category tags (`@smoke`, `@regression`, `@contract`, `@security`, `@sanity`, `@integration`) are tagged per-test via Playwright's structured `{ tag: [...] }` API, not cascaded from `test.describe(...)` titles. A describe-level tag makes Playwright's `--grep` match every test nested under it (full describe+test title path), so cascading category tags at the describe level silently inflates that tag to "every test in this block" regardless of whether each one is actually smoke/contract-worthy. Only the domain tag (e.g. `@billing`, `@audience`) and the broad `@regression` tag are safe to cascade at the describe level — everything else is applied per-test.
+
+Measured across the full suite (2907 tests, 101 files):
+
+| Filter | Tests matched | % of suite |
+|---|---|---|
+| `@smoke` | 163 | 6% |
+| `@sanity` | 112 | 4% |
+| `@contract` | 781 | 27% |
+| `@security` | 232 | 8% |
+| `@integration` | 116 | 4% |
+| `@regression` | 2654 | 91% |
+
+Definitions, applied consistently across every domain:
+- **`@smoke`** — exactly one true happy-path test per endpoint ("does this basically work"), not every positive-case test.
+- **`@sanity`** — a curated, cross-service checklist of business-critical flows, for post-deployment checks.
+- **`@contract`** — broad; every schema/shape-validation test (`assertApiResponse(..., schemaId)` or equivalent field-shape assertions).
+- **`@security`** — auth/negative-auth tests (missing/invalid tokens, tenant isolation, injection handling).
+- **`@regression`** — broad; most positive and negative cases, safe to cascade at the describe level.
+
+When writing new specs, follow this same split: tag the individual test for `@smoke`/`@sanity`/`@contract`/`@security`, and reserve describe-level tags for the domain tag and `@regression`, to avoid regressing this precision.
+
+Use `npm run test -- --grep <tag>` (or `npm run test:tag <tag> -- <playwright-args>`) to run any tag ad hoc; the predefined `test:smoke`/`test:regression`/`test:contract`/etc. scripts are shortcuts for the same thing.
 
 ---
 

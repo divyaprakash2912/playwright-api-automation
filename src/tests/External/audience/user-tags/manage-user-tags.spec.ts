@@ -10,7 +10,7 @@ const cache: {
 const CLIENT_ID = process.env['USER_TAGGING_CLIENT_ID'] ?? process.env['CLIENT_ID'] ?? '1234700';
 const UBID = process.env['USER_TAGGING_UBID'] ?? process.env['UBID'] ?? 'unique12345';
 
-test.describe('User Tags Management @smoke @regression @audience', () => {
+test.describe('User Tags Management @regression @audience', () => {
   test.beforeAll(async ({ request }) => {
     const api = new UserTagsApi(request);
     const register = await testCache.call('mgt:ut:register', () =>
@@ -39,7 +39,7 @@ test.describe('User Tags Management @smoke @regression @audience', () => {
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('Register Tag', () => {
-    test('returns 200 and validates schema', () => {
+    test('returns 200 and validates schema', { tag: ['@smoke', '@sanity'] }, () => {
       assertApiResponse(cache.register!, 200, 'userTags');
     });
 
@@ -49,11 +49,11 @@ test.describe('User Tags Management @smoke @regression @audience', () => {
   });
 
   test.describe('Get Registered Tags', () => {
-    test('returns 200', () => { expect(cache.getRegistered?.status).toBe(200); });
+    test('returns 200', { tag: ['@smoke'] }, () => { expect(cache.getRegistered?.status).toBe(200); });
   });
 
   test.describe('Post User Tags', () => {
-    test('returns 200 and validates schema', () => {
+    test('returns 200 and validates schema', { tag: ['@smoke'] }, () => {
       assertApiResponse(cache.postUserTags!, 200, 'postUserTags');
     });
 
@@ -103,7 +103,7 @@ test.describe('User Tags Management @smoke @regression @audience', () => {
   });
 
   test.describe('Get User Tags', () => {
-    test('returns 200 and validates schema', () => {
+    test('returns 200 and validates schema', { tag: ['@smoke'] }, () => {
       assertApiResponse(cache.getUserTags!, 200, 'getUserTags');
     });
 
@@ -119,7 +119,7 @@ test.describe('User Tags Management @smoke @regression @audience', () => {
     });
   });
 
-  test.describe('Authorization & Security', () => {
+  test.describe('Authorization & Security @security', () => {
     test('post without token returns 401/403', async ({ request }) => {
       const badApi = new UserTagsApi(request);
       (badApi as any).defaultHeaders = { ...(badApi as any).defaultHeaders, 'x-ua-token': '' };
@@ -195,7 +195,7 @@ test.describe('User Tags Management @smoke @regression @audience', () => {
     });
   });
 
-  test.describe('Auth - Additional', () => {
+  test.describe('Auth - Additional @security', () => {
     test('post with missing x-ubid handled', async ({ request }) => {
       const badApi = new UserTagsApi(request);
       (badApi as any).defaultHeaders = { ...(badApi as any).defaultHeaders, 'x-ubid': '' };

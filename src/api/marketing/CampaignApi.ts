@@ -25,12 +25,7 @@ export class CampaignApi {
   private readonly client: AuthClient;
 
   constructor(request: APIRequestContext) {
-    this.client = new AuthClient(
-      request,
-      Config.baseUrl,
-      process.env['MARKETING_TOKEN'] ?? process.env['BEARER_TOKEN'] ?? '',
-    );
-    // Attach retailer-id as a default header
+    this.client = new AuthClient(request, Config.baseUrl);
     Object.assign(this.client['defaultHeaders'], {
       'x-retailer-id': DEFAULT_RETAILER_ID,
       'Content-Type':  'application/json',

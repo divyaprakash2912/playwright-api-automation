@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Enterprise API Test Automation Framework - Playwright + TypeScript",
   "scripts": {
-    "test": "playwright test",
+    "test": "bash scripts/run-tests.sh",
+    "test:tag": "playwright test --grep",
     "test:smoke": "playwright test --grep @smoke",
     "test:regression": "playwright test --grep @regression",
     "test:sanity": "playwright test --grep @sanity",
@@ -32,8 +33,8 @@
     "test:comments-service": "playwright test src/tests/Internal/comments-service",
     "test:onboarding": "playwright test src/tests/Internal/onboarding",
     "test:ticket-management": "playwright test src/tests/Internal/ticket-management",
-    "allure:generate": "allure generate allure-results --clean -o allure-report",
-    "allure:open": "allure open allure-report",
+    "allure:generate": "mkdir -p allure-reports && allure generate allure-results --single-file --clean -o .allure-tmp && mv .allure-tmp/index.html allure-reports/report-$(date +%Y%m%d-%H%M%S).html && rm -rf .allure-tmp",
+    "allure:open": "open $(ls -t allure-reports/*.html | head -1)",
     "lint": "eslint src --ext .ts",
     "typecheck": "tsc --noEmit"
   },

@@ -11,7 +11,7 @@ let adGroupId: string | number | undefined;
 let creativeId: string | number | undefined;
 const DID = process.env['DEFAULT_ADVERTISER_ID'] ?? '';
 
-test.describe('Marketing V2 Creative @smoke @regression @marketing', () => {
+test.describe('Marketing V2 Creative @regression @marketing', () => {
   test.beforeAll(async ({ request }) => {
     const campaignApi = new CampaignApi(request);
     const adGroupApi = new AdGroupApi(request);
@@ -33,7 +33,7 @@ test.describe('Marketing V2 Creative @smoke @regression @marketing', () => {
   });
 
   test.describe('Create Creative', () => {
-    test('returns 200 and validates schema @functional @smoke', async ({ request }) => {
+    test('returns 200 and validates schema @functional @smoke @sanity', async ({ request }) => {
       if (!campaignId || !adGroupId) return;
       const res = await new CreativeApi(request).create(DID, campaignId, adGroupId, buildCreativePayload({ ad_group_id: String(adGroupId) }));
       assertApiResponse(res, 200, 'creativeResponse');
@@ -62,7 +62,7 @@ test.describe('Marketing V2 Creative @smoke @regression @marketing', () => {
   });
 
   test.describe('Update Creative Status @functional', () => {
-    test('update status to UNDER_REVIEW returns 200', async ({ request }) => {
+    test('update status to UNDER_REVIEW returns 200', { tag: ['@smoke'] }, async ({ request }) => {
       if (!campaignId || !adGroupId || !creativeId) return;
       const res = await new CreativeApi(request).update(DID, campaignId, adGroupId, creativeId, { creative_details: [{ status: 'UNDER_REVIEW' }] });
       assertApiResponse(res, 200);

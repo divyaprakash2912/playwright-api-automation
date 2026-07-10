@@ -10,7 +10,7 @@ import {
 const BASE_URL = process.env.BASE_URL ?? 'http://test.onlinesales.ai';
 
 test.describe('POST /asset-library/assets/{assetId}/status-webhook — Update Asset Webhook', () => {
-  test.describe('Positive Tests — Valid Status Updates @smoke @contract @asset-library', () => {
+  test.describe('Positive Tests — Valid Status Updates @contract @asset-library', () => {
     let completedStatusResponse: ApiResponse;
     let processingStatusResponse: ApiResponse;
     let failedStatusResponse: ApiResponse;
@@ -50,7 +50,7 @@ test.describe('POST /asset-library/assets/{assetId}/status-webhook — Update As
       );
     });
 
-    test('UW-P01: Update asset status to completed returns 200', () => {
+    test('UW-P01: Update asset status to completed returns 200', { tag: ['@smoke', '@sanity'] }, () => {
       expect([200, 201, 404, 503]).toContain(completedStatusResponse.status);
       if (completedStatusResponse.status === 200) {
         expect(completedStatusResponse.body.status).toBe('completed');

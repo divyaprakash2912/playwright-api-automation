@@ -9,17 +9,18 @@ import type {
   StatusUpdatePayload,
   StatusQuery,
 } from '@/models/Onboarding';
+import { COMMON_HEADERS } from '@/constants/headers';
 import Logger from '@/helpers/Logger';
+
+const UA_TOKEN = process.env['X_UA_TOKEN'] ?? '';
+const UBID = process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? '';
 
 export class OnboardingApi extends ApiClient {
   constructor(request: APIRequestContext) {
-    const uaToken = process.env['UA_TOKEN'] ?? process.env['USER_TAGGING_UA_TOKEN'] ?? '';
-    const ubid = process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? '';
     super(request, Config.baseUrl, {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      'x-ua-token': uaToken,
-      'x-ubid': ubid,
+      ...COMMON_HEADERS,
+      'x-ua-token': UA_TOKEN,
+      'x-ubid': UBID,
     });
   }
 

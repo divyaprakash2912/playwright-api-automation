@@ -8,7 +8,7 @@ import { buildCampaignPayload, buildUpdateCampaignPayload, buildAdGroupPayload }
 let campaignId: string | number | undefined;
 const DID = process.env['DEFAULT_ADVERTISER_ID'] ?? '';
 
-test.describe('Marketing V2 Campaign Extended Operations @smoke @regression @marketing', () => {
+test.describe('Marketing V2 Campaign Extended Operations @regression @marketing', () => {
   test.beforeAll(async ({ request }) => {
     const api = new CampaignApi(request);
     const create = await testCache.call('v2ext:create', () => api.create(buildCampaignPayload()));

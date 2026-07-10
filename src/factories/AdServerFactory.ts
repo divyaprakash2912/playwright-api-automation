@@ -5,7 +5,7 @@ const AD_SERVER_URL = process.env['AD_SERVER_URL'] ?? '';
 const CLIENT_ID     = process.env['AD_SERVER_CLIENT_ID'] ?? '';
 const CLI_UBID      = process.env['AD_SERVER_CLI_UBID'] ?? 'unique12345';
 const RETAILER_ID   = process.env['AD_SERVER_RETAILER_ID'] ?? '';
-const AUTH_TOKEN    = process.env['AD_SERVER_X_TOKEN'] ?? '';
+const AUTH_TOKEN    = process.env['X_TOKEN'] ?? '';
 
 export function buildSdaUrl(params: SdaQueryParams): string {
   const q = new URLSearchParams();

@@ -8,7 +8,7 @@ const UBID = process.env['UBID'] ?? process.env['USER_TAGGING_UBID'] ?? 'unique1
 
 const cache: { registeredTags?: ApiResponse; userTags?: ApiResponse; userTagsPaginated?: ApiResponse; filteredTags?: ApiResponse; limit5?: ApiResponse; } = {};
 
-test.describe('GET /userTaggingService/registerTags + /userTaggingService/userTags @smoke @regression @audience', () => {
+test.describe('GET /userTaggingService/registerTags + /userTaggingService/userTags @regression @audience', () => {
   test.beforeAll(async ({ request }) => {
     const api = new UserTagsApi(request);
 
@@ -29,7 +29,7 @@ test.describe('GET /userTaggingService/registerTags + /userTaggingService/userTa
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('GET /userTaggingService/registerTags', () => {
-    test('returns 200', () => {
+    test('returns 200', { tag: ['@smoke'] }, () => {
       assertApiResponse(cache.registeredTags!, 200);
     });
 
@@ -63,7 +63,7 @@ test.describe('GET /userTaggingService/registerTags + /userTaggingService/userTa
   });
 
   test.describe('GET /userTaggingService/userTags', () => {
-    test('returns 200', () => {
+    test('returns 200', { tag: ['@smoke', '@sanity'] }, () => {
       assertApiResponse(cache.userTags!, 200);
     });
 
@@ -97,14 +97,14 @@ test.describe('GET /userTaggingService/registerTags + /userTaggingService/userTa
   });
 
   test.describe('POST /userTaggingService/userTags', () => {
-    test('returns 200 and validates postUserTags schema', async ({ request }) => {
+    test('returns 200 and validates postUserTags schema', { tag: ['@smoke', '@contract'] }, async ({ request }) => {
       const api = new UserTagsApi(request);
       const res = await api.postUserTags(buildPostUserTagsPayload(UBID));
       assertApiResponse(res, 200, 'postUserTags');
     });
   });
 
-  test.describe('Authorization', () => {
+  test.describe('Authorization @security', () => {
     test('registered tags without token returns 401/403', async ({ request }) => {
       const noAuthRes = await (new UserTagsApi(request) as any).get('/userTaggingService/registerTags?jsonQuery={}');
       assertAuthError(noAuthRes);

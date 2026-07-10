@@ -6,7 +6,7 @@ import {
 } from '@/factories/CatalogFactory';
 import '@/data/schemas/registry';
 
-test.describe('POST /catalogSyncService/products/multiLanguage @smoke @regression @contract @catalog', () => {
+test.describe('POST /catalogSyncService/products/multiLanguage @regression @catalog', () => {
   let contractBaseline: ApiResponse;
   let langHindi: ApiResponse;
   let langArabic: ApiResponse;
@@ -77,89 +77,91 @@ test.describe('POST /catalogSyncService/products/multiLanguage @smoke @regressio
   test.afterAll(() => { testCache.clear(); });
 
   test.describe('Contract Validation', () => {
-    test('multi-language sync returns request_id', () => {
+    test('multi-language sync returns request_id', { tag: ['@contract'] }, () => {
       expect(contractBaseline.status).toBeLessThan(500);
       expect(contractBaseline.body).toHaveProperty('request_id');
       expect(typeof contractBaseline.body.request_id).toBe('string');
     });
 
-    test('successful sync returns status SUCCESS', () => {
+    test('successful sync returns status SUCCESS', { tag: ['@contract'] }, () => {
       if (contractBaseline.status === 200) {
         expect(contractBaseline.body).toHaveProperty('status', 'SUCCESS');
         expect(contractBaseline.body).toHaveProperty('statusMsg');
       }
     });
 
-    test('response Content-Type is application/json', () => {
+    test('response Content-Type is application/json', { tag: ['@contract'] }, () => {
       expect(contractBaseline.headers['content-type']).toContain('application/json');
     });
   });
 
   test.describe('Happy Path - Language Variations', () => {
-    test('sync product with Hindi (hi) language', () => {
+    test('sync product with Hindi (hi) language', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(langHindi, 200, 'syncProducts');
     });
 
-    test('sync product with Arabic (ar) language', () => {
+    test('sync product with Arabic (ar) language', { tag: ['@regression'] }, () => {
       expect(langArabic.status).toBeLessThan(500);
     });
 
-    test('sync product with English (en) language', () => {
+    test('sync product with English (en) language', { tag: ['@regression'] }, () => {
       expect(langEnglish.status).toBeLessThan(500);
     });
 
-    test('sync product with French (fr) language', () => {
+    test('sync product with French (fr) language', { tag: ['@regression'] }, () => {
       expect(langFrench.status).toBeLessThan(500);
     });
 
-    test('sync product with optional category fields in local language', () => {
+    test('sync product with optional category fields in local language', { tag: ['@regression'] }, () => {
       expect(langCategoryFields.status).toBeLessThan(500);
     });
 
-    test('sync product with custom labels in local language', () => {
+    test('sync product with custom labels in local language', { tag: ['@regression'] }, () => {
       expect(langCustomLabels.status).toBeLessThan(500);
     });
   });
 
   test.describe('Negative - Validation', () => {
-    test('missing language field returns 400', () => {
+    test('missing language field returns 400', { tag: ['@regression'] }, () => {
       expect(negMissingLanguage.status).toBeGreaterThanOrEqual(400);
       expect(negMissingLanguage.status).toBeLessThan(500);
     });
 
-    test('missing required id field returns 400', () => {
+    test('missing required id field returns 400', { tag: ['@regression'] }, () => {
       expect(negMissingId.status).toBeGreaterThanOrEqual(400);
       expect(negMissingId.status).toBeLessThan(500);
     });
 
-    test('empty products array returns 400', () => {
+    test('empty products array returns 400', { tag: ['@regression'] }, () => {
       expect(negEmptyArray.status).toBeGreaterThanOrEqual(400);
       expect(negEmptyArray.status).toBeLessThan(500);
     });
 
-    test('invalid language code returns 400', () => {
+    test('invalid language code returns 400', { tag: ['@regression'] }, () => {
       expect(negInvalidLanguage.status).toBeGreaterThanOrEqual(400);
       expect(negInvalidLanguage.status).toBeLessThan(500);
     });
   });
 
   test.describe('Authorization & Authentication', () => {
-    test('valid auth completes successfully', () => {
+    test('valid auth completes successfully', { tag: ['@regression'] }, () => {
       expect(contractBaseline.status).not.toBe(401);
       expect(contractBaseline.status).not.toBe(403);
     });
 
-    test('invalid token returns 400/401/403', async ({ request }) => {
+    test('invalid token returns 400/401/403', { tag: ['@security'] }, async ({ request }) => {
+      // inline: needs unique invalid headers
       const api = new CatalogApi(request);
       api['defaultHeaders'] = catalogSyncAuthHeaders({ 'x-token': 'bad_token_xyz' }) as any;
       const res = await api.syncProductsMultiLang(buildSyncProductsMultiLangPayload());
       expect([400, 401, 403]).toContain(res.status);
     });
 
-    test('missing x-retailer-id returns 400/401/403', async ({ request }) => {
+    test('missing x-retailer-id returns 400/401/403', { tag: ['@security'] }, async ({ request }) => {
+      // inline: needs unique invalid headers
       const api = new CatalogApi(request);
       api['defaultHeaders'] = {
-        'x-token': process.env['MARKETING_TOKEN'] ?? process.env['BEARER_TOKEN'] ?? '',
+        'x-token': process.env['X_TOKEN'] ?? '',
         'Content-Type': 'application/json', 'Accept': 'application/json',
       } as any;
       const res = await api.syncProductsMultiLang(buildSyncProductsMultiLangPayload());
@@ -169,7 +171,7 @@ test.describe('POST /catalogSyncService/products/multiLanguage @smoke @regressio
   });
 
   test.describe('Performance', () => {
-    test('multi-language sync responds within 15s', async ({ request }) => {
+    test('multi-language sync responds within 15s', { tag: ['@regression'] }, async ({ request }) => {
       const start = Date.now();
       await new CatalogApi(request).syncProductsMultiLang(buildSyncProductsMultiLangPayload());
       expect(Date.now() - start).toBeLessThan(15000);
@@ -177,13 +179,13 @@ test.describe('POST /catalogSyncService/products/multiLanguage @smoke @regressio
   });
 
   test.describe('Error Response Validation', () => {
-    test('error response always contains request_id', () => {
+    test('error response always contains request_id', { tag: ['@contract'] }, () => {
       if (errorEmptyArray.status >= 400) {
         expect(errorEmptyArray.body).toHaveProperty('request_id');
       }
     });
 
-    test('error code is a known error code', () => {
+    test('error code is a known error code', { tag: ['@contract'] }, () => {
       if (errorEmptyArray.status >= 400 && errorEmptyArray.body?.error) {
         const knownCodes = ['INVALID_INPUT_REQUEST', 'INVALID_PARAMETERS', 'INVALID_ACCESS', 'RATE_LIMIT_ERROR', 'INTERNAL_SERVER_ERROR'];
         expect(knownCodes).toContain(errorEmptyArray.body.error.code);

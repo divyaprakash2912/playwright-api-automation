@@ -30,7 +30,7 @@ let sharedWalletId = process.env['DEFAULT_WALLET_ID'] ?? '1234700';
 // ===========================================================================
 // CREATE TRANSACTION — POST /billing/v2/advertiser/{id}/transactions
 // ===========================================================================
-test.describe('POST /billing/v2/advertiser/{id}/transactions @smoke @regression @billing @contract', () => {
+test.describe('POST /billing/v2/advertiser/{id}/transactions @regression @billing', () => {
   let createResponse: ApiResponse;
   let getResponse: ApiResponse;
   let listResponse: ApiResponse;
@@ -118,7 +118,7 @@ test.describe('POST /billing/v2/advertiser/{id}/transactions @smoke @regression 
       expect(res.status).toBe(201);
     });
 
-    test('returns 201 with schema validation', () => {
+    test('returns 201 with schema validation', { tag: ['@contract'] }, () => {
       assertApiResponse(createResponse, 201, 'createTransaction');
     });
   });
@@ -142,7 +142,7 @@ test.describe('POST /billing/v2/advertiser/{id}/transactions @smoke @regression 
   // Contract — REST / Response codes
   // -------------------------------------------------------------------------
   test.describe('Contract — response schema', () => {
-    test('REST status codes: 201 for creation, 400 for validation, 409 for conflict', { tag: ['@contract', '@smoke'] }, async ({ request }) => {
+    test('REST status codes: 201 for creation, 400 for validation, 409 for conflict', { tag: ['@contract', '@smoke', '@sanity', '@integration'] }, async ({ request }) => {
       const api = new TransactionApi(request);
       const payload = buildTransactionPayload('TOPUP', { partner_transaction_id: uid('rest_std') });
 
@@ -211,7 +211,7 @@ test.describe('POST /billing/v2/advertiser/{id}/transactions @smoke @regression 
   // Idempotency
   // -------------------------------------------------------------------------
   test.describe('Idempotency — duplicate partner_transaction_id', () => {
-    test('Duplicate returns 409 and does not create new transaction', { tag: ['@contract', '@regression'] }, async ({ request }) => {
+    test('Duplicate returns 409 and does not create new transaction', { tag: ['@contract', '@regression', '@integration'] }, async ({ request }) => {
       const api = new TransactionApi(request);
       const payload = buildTransactionPayload('TOPUP', { partner_transaction_id: uid('idem') });
       const first = await api.create(ENV_ADVERTISER_ID, payload);
@@ -333,7 +333,7 @@ test.describe('POST /billing/v2/advertiser/{id}/transactions @smoke @regression 
   // Negative — auth
   // -------------------------------------------------------------------------
   test.describe('Negative — authentication', () => {
-    test('Missing x-token header returns 400/401/403', { tag: ['@contract'] }, async ({ request }) => {
+    test('Missing x-token header returns 400/401/403', { tag: ['@contract', '@security'] }, async ({ request }) => {
       // Negative: request omitted headers intentionally
       const url = `/billing/v2/advertiser/${ENV_ADVERTISER_ID}/transactions`;
       const res = await request.post(url, {
@@ -348,7 +348,7 @@ test.describe('POST /billing/v2/advertiser/{id}/transactions @smoke @regression 
 // ===========================================================================
 // GET SINGLE TRANSACTION
 // ===========================================================================
-test.describe('GET /billing/v2/advertiser/{id}/transactions/{txn_id} @smoke @regression @billing @contract', () => {
+test.describe('GET /billing/v2/advertiser/{id}/transactions/{txn_id} @regression @billing', () => {
   let getResponse: ApiResponse;
   let partnerTxnId: string;
   let osTxnId: string;
@@ -374,7 +374,7 @@ test.describe('GET /billing/v2/advertiser/{id}/transactions/{txn_id} @smoke @reg
   // Positive
   // -------------------------------------------------------------------------
   test.describe('Positive — retrieve existing transaction', () => {
-    test('returns 200 with all required v2 fields', { tag: ['@smoke', '@contract'] }, () => {
+    test('returns 200 with all required v2 fields', { tag: ['@smoke', '@contract', '@sanity'] }, () => {
       if (!getResponse) return;
       assertApiResponse(getResponse, 200, 'getTransaction');
     });
@@ -444,7 +444,7 @@ test.describe('GET /billing/v2/advertiser/{id}/transactions/{txn_id} @smoke @reg
   // Negative — authentication
   // -------------------------------------------------------------------------
   test.describe('Negative — authentication', () => {
-    test('Missing auth token returns 400/401/403', async ({ request }) => {
+    test('Missing auth token returns 400/401/403', { tag: ['@security'] }, async ({ request }) => {
       // Negative: raw request omits headers intentionally
       const url = `/billing/v2/advertiser/${ENV_ADVERTISER_ID}/transactions/${partnerTxnId ?? uid('noauth')}`;
       const res = await request.get(url, {
@@ -453,7 +453,7 @@ test.describe('GET /billing/v2/advertiser/{id}/transactions/{txn_id} @smoke @reg
       expect([400, 401, 403]).toContain(res.status());
     });
 
-    test('Invalid auth token is handled by API', async ({ request }) => {
+    test('Invalid auth token is handled by API', { tag: ['@security'] }, async ({ request }) => {
       // Negative: raw request with bad token
       const url = `/billing/v2/advertiser/${ENV_ADVERTISER_ID}/transactions/${partnerTxnId ?? uid('noauth')}`;
       const res = await request.get(url, {
@@ -470,7 +470,7 @@ test.describe('GET /billing/v2/advertiser/{id}/transactions/{txn_id} @smoke @reg
 // ===========================================================================
 // LIST TRANSACTIONS
 // ===========================================================================
-test.describe('GET /billing/v2/advertiser/{id}/transactions @smoke @regression @billing @contract', () => {
+test.describe('GET /billing/v2/advertiser/{id}/transactions @regression @billing', () => {
   let defaultResponse: ApiResponse;
   let filteredTypeResponse: ApiResponse;
   let filteredMultiTypeResponse: ApiResponse;
@@ -524,28 +524,28 @@ test.describe('GET /billing/v2/advertiser/{id}/transactions @smoke @regression @
   // Positive
   // -------------------------------------------------------------------------
   test.describe('Positive — valid requests', () => {
-    test('Default 7-day range returns 200 with valid schema', { tag: ['@smoke'] }, () => {
+    test('Default 7-day range returns 200 with valid schema', { tag: ['@smoke', '@sanity'] }, () => {
       assertApiResponse(defaultResponse, 200, 'listTransactions');
     });
 
-    test('Filter by single transaction type TOPUP', { tag: ['@regression'] }, () => {
+    test('Filter by single transaction type TOPUP', { tag: ['@regression', '@contract'] }, () => {
       assertApiResponse(filteredTypeResponse, 200, 'listTransactions');
     });
 
-    test('Filter by multiple transaction types (TOPUP,INCENTIVE)', { tag: ['@regression'] }, () => {
+    test('Filter by multiple transaction types (TOPUP,INCENTIVE)', { tag: ['@regression', '@contract'] }, () => {
       assertApiResponse(filteredMultiTypeResponse, 200, 'listTransactions');
     });
 
-    test('statuses filter returns only matching status', { tag: ['@regression', '@smoke'] }, () => {
+    test('statuses filter returns only matching status', { tag: ['@regression', '@contract'] }, () => {
       assertApiResponse(filteredStatusResponse, 200, 'listTransactions');
     });
 
-    test('wallet_id filter', { tag: ['@regression'] }, () => {
+    test('wallet_id filter', { tag: ['@regression', '@contract'] }, () => {
       assertApiResponse(filteredWalletResponse, 200, 'listTransactions');
     });
 
     for (const mode of PAYMENT_MODES) {
-      test(`mode=${mode} returns 200 with valid structure`, { tag: ['@smoke'] }, async ({ request }) => {
+      test(`mode=${mode} returns 200 with valid structure`, { tag: ['@regression', '@contract'] }, async ({ request }) => {
         const api = new TransactionApi(request);
         const res = await api.list(ENV_ADVERTISER_ID, { mode, limit: 5 });
         expect(res.status).toBe(200);
@@ -569,7 +569,7 @@ test.describe('GET /billing/v2/advertiser/{id}/transactions @smoke @regression @
         expect(result.length).toBeLessThanOrEqual(5);
       });
 
-      test(`mode=${mode}: pagination offset — pages are non-overlapping`, async ({ request }) => {
+      test(`mode=${mode}: pagination offset — pages are non-overlapping`, { tag: ['@integration'] }, async ({ request }) => {
         const api = new TransactionApi(request);
         const p1 = await api.list(ENV_ADVERTISER_ID, {
           from_date: daysAgoMs(30), to_date: Date.now(), mode, limit: 2, offset: 0,
@@ -606,7 +606,7 @@ test.describe('GET /billing/v2/advertiser/{id}/transactions @smoke @regression @
       });
     }
 
-    test('Combined SPEND,INCENTIVE_SPEND filter', { tag: ['@regression'] }, () => {
+    test('Combined SPEND,INCENTIVE_SPEND filter', { tag: ['@regression', '@contract'] }, () => {
       assertApiResponse(filteredSpendResponse, 200, 'listTransactions');
     });
   });
@@ -627,7 +627,7 @@ test.describe('GET /billing/v2/advertiser/{id}/transactions @smoke @regression @
       }
     });
 
-    test('Offset pagination — pages are non-overlapping', async ({ request }) => {
+    test('Offset pagination — pages are non-overlapping', { tag: ['@integration'] }, async ({ request }) => {
       const api = new TransactionApi(request);
       const p1 = await api.list(ENV_ADVERTISER_ID, {
         from_date: daysAgoMs(30), to_date: Date.now(), limit: 2, offset: 0,
@@ -886,7 +886,7 @@ test.describe('GET /billing/v2/advertiser/{id}/transactions @smoke @regression @
   // Negative — authentication
   // -------------------------------------------------------------------------
   test.describe('Negative — authentication', () => {
-    test('Missing auth token returns 400/401/403', async ({ request }) => {
+    test('Missing auth token returns 400/401/403', { tag: ['@security'] }, async ({ request }) => {
       // Negative: raw request omits headers intentionally
       const url = `/billing/v2/advertiser/${ENV_ADVERTISER_ID}/transactions`;
       const res = await request.get(url, {
@@ -896,7 +896,7 @@ test.describe('GET /billing/v2/advertiser/{id}/transactions @smoke @regression @
       expect([400, 401, 403]).toContain(res.status());
     });
 
-    test('Invalid auth token is handled by API', async ({ request }) => {
+    test('Invalid auth token is handled by API', { tag: ['@security'] }, async ({ request }) => {
       // Negative: raw request with bad token
       const url = `/billing/v2/advertiser/${ENV_ADVERTISER_ID}/transactions`;
       const res = await request.get(url, {

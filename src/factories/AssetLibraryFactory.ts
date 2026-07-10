@@ -9,7 +9,7 @@ export function assetLibraryHeaders(
   token?: string,
   overrides: Record<string, string> = {},
 ): Record<string, string> {
-  const bearerToken = token ?? process.env['ASSET_LIBRARY_TOKEN'] ?? '';
+  const bearerToken = token ?? process.env['X_TOKEN'] ?? '';
   return {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${bearerToken}`,

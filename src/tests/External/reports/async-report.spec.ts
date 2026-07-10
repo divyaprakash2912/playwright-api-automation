@@ -5,7 +5,7 @@ import { buildReportPayload, buildAsyncReportPayload, daysAgo, relativeDateRange
 
 const STABLE_DATE = { start_date: daysAgo(30), end_date: daysAgo(1) };
 
-test.describe('POST /reports/v2/advertiser/{id}/async @smoke @regression @contract @reports', () => {
+test.describe('POST /reports/v2/advertiser/{id}/async @regression @reports', () => {
   let minimalResponse: ApiResponse;
   let fullFeaturedResponse: ApiResponse;
 
@@ -29,7 +29,7 @@ test.describe('POST /reports/v2/advertiser/{id}/async @smoke @regression @contra
   });
 
   test.describe('Positive — valid requests', () => {
-    test('minimal payload returns 202', () => {
+    test('minimal payload returns 202', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(minimalResponse, 202, 'asyncReport');
     });
 
@@ -127,19 +127,19 @@ test.describe('POST /reports/v2/advertiser/{id}/async @smoke @regression @contra
   });
 
   test.describe('Contract — response schema', () => {
-    test('response passes async report schema', () => {
+    test('response passes async report schema', { tag: ['@contract'] }, () => {
       assertApiResponse(minimalResponse, 202, 'asyncReport');
     });
 
-    test('status in creation response is always QUEUED', () => {
+    test('status in creation response is always QUEUED', { tag: ['@contract'] }, () => {
       expect(minimalResponse.body.result.status).toBe('QUEUED');
     });
 
-    test('status is one of known job status enum values', () => {
+    test('status is one of known job status enum values', { tag: ['@contract'] }, () => {
       expect(JOB_STATUSES).toContain(minimalResponse.body.result.status);
     });
 
-    test('created_at is valid ISO-8601 timestamp', () => {
+    test('created_at is valid ISO-8601 timestamp', { tag: ['@contract'] }, () => {
       const created = minimalResponse.body.result.created_at;
       expect(typeof created).toBe('string');
       expect(Number.isNaN(Date.parse(created))).toBe(false);
@@ -298,14 +298,14 @@ test.describe('POST /reports/v2/advertiser/{id}/async @smoke @regression @contra
   });
 
   test.describe('Negative — authentication', () => {
-    test('missing auth token returns 400/401/403', async ({ request }) => {
+    test('missing auth token returns 400/401/403', { tag: ['@security'] }, async ({ request }) => {
       const api = new ReportApi(request);
       api['defaultHeaders'] = { 'Content-Type': 'application/json' } as any;
       const res = await api.asyncReport(buildReportPayload());
       expect([400, 401, 403]).toContain(res.status);
     });
 
-    test('invalid auth token does not return 500', async ({ request }) => {
+    test('invalid auth token does not return 500', { tag: ['@security'] }, async ({ request }) => {
       const api = new ReportApi(request);
       api['defaultHeaders'] = reportAuthHeaders({ 'x-token': 'bad_token_xyz' }) as any;
       const res = await api.asyncReport(buildReportPayload());

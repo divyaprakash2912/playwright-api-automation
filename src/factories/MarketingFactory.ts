@@ -21,7 +21,7 @@ import type {
 // Env defaults
 // ---------------------------------------------------------------------------
 
-const MARKETING_TOKEN  = process.env['MARKETING_TOKEN']        ?? process.env['BEARER_TOKEN']          ?? '';
+const MARKETING_TOKEN  = process.env['X_TOKEN']  ?? '';
 const RETAILER_ID      = process.env['DEFAULT_RETAILER_ID']    ?? Config.retailerID;
 const WALLET_ID        = process.env['DEFAULT_WALLET_ID']      ?? Config.walletID;
 const INVENTORY_ID     = parseInt(process.env['DEFAULT_INVENTORY_ID']            ?? '55036', 10);

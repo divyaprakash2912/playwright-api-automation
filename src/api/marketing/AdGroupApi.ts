@@ -22,11 +22,7 @@ export class AdGroupApi {
   private readonly client: AuthClient;
 
   constructor(request: APIRequestContext) {
-    this.client = new AuthClient(
-      request,
-      Config.baseUrl,
-      process.env['MARKETING_TOKEN'] ?? process.env['BEARER_TOKEN'] ?? '',
-    );
+    this.client = new AuthClient(request, Config.baseUrl);
     Object.assign(this.client['defaultHeaders'], {
       'x-retailer-id': DEFAULT_RETAILER_ID,
       'Content-Type':  'application/json',

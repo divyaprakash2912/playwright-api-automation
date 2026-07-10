@@ -18,7 +18,7 @@ const cache: {
 
 const DEFAULT_ADVERTISER_ID = process.env['DEFAULT_ADVERTISER_ID'] ?? '';
 
-test.describe('Marketing V2 AdGroup Lifecycle @smoke @regression @marketing', () => {
+test.describe('Marketing V2 AdGroup Lifecycle @regression @marketing', () => {
   test.beforeAll(async ({ request }) => {
     const campaignApi = new CampaignApi(request);
     const adGroupApi = new AdGroupApi(request);

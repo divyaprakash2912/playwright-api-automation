@@ -13,7 +13,7 @@ import {
 const BASE_URL = process.env.BASE_URL ?? 'http://test.onlinesales.ai';
 
 test.describe('POST /asset-library/assets — Upload Asset', () => {
-  test.describe('Positive Tests — Successful Uploads @smoke @contract @asset-library', () => {
+  test.describe('Positive Tests — Successful Uploads @contract @asset-library', () => {
     let imageUploadResponse: ApiResponse;
     let videoUploadResponse: ApiResponse;
     let documentUploadResponse: ApiResponse;
@@ -82,7 +82,7 @@ test.describe('POST /asset-library/assets — Upload Asset', () => {
       testCache.clear();
     });
 
-    test('UA-P01: Upload image asset returns 201', () => {
+    test('UA-P01: Upload image asset returns 201', { tag: ['@smoke', '@sanity'] }, () => {
       assertApiResponse(imageUploadResponse, 201, 'asset');
     });
 

@@ -10,7 +10,7 @@ import {
   buildUpdateCampaignPayload,
 } from '@/factories/BrandAdsFactory';
 
-test.describe('BrandAds Campaign Operations @smoke @regression @brand-ads', () => {
+test.describe('BrandAds Campaign Operations @regression @brand-ads', () => {
   let api: BrandAdsApi;
   let campaignId: string | number | undefined;
   let createResponse: ApiResponse;
@@ -45,17 +45,17 @@ test.describe('BrandAds Campaign Operations @smoke @regression @brand-ads', () =
   });
 
   test.describe('POST createCampaigns', () => {
-    test('returns 200 and validates schema', () => {
+    test('returns 200 and validates schema', { tag: ['@smoke', '@sanity', '@contract'] }, () => {
       assertApiResponse(createResponse, 200, 'brandAdsCampaign');
     });
-    test('response contains campaign id', () => {
+    test('response contains campaign id', { tag: ['@contract'] }, () => {
       expect(campaignId).toBeDefined();
     });
-    test('response contains name', () => {
+    test('response contains name', { tag: ['@contract'] }, () => {
       const body = createResponse.body as any;
       expect(body.name || body.data?.name).toBeDefined();
     });
-    test('response contains status', () => {
+    test('response contains status', { tag: ['@contract'] }, () => {
       const body = createResponse.body as any;
       expect(body.status || body.data?.status).toBeDefined();
     });
@@ -86,8 +86,8 @@ test.describe('BrandAds Campaign Operations @smoke @regression @brand-ads', () =
   });
 
   test.describe('GET fetchCampaigns', () => {
-    test('returns 200', () => { expect(fetchResponse.status).toBe(200); });
-    test('returns list of campaigns', () => {
+    test('returns 200', { tag: ['@sanity'] }, () => { expect(fetchResponse.status).toBe(200); });
+    test('returns list of campaigns', { tag: ['@contract'] }, () => {
       const body = fetchResponse.body as any;
       expect(body.data || body.campaigns || Array.isArray(body)).toBeTruthy();
     });
